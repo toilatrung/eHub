@@ -1,5 +1,5 @@
 ﻿# Đóng gói eGovAI thành bộ cài một tệp: dist\eGovAI-Setup-0.1.0.exe
-# Cách dùng (tại thư mục gốc dự án):
+# Cách dùng (tại thư mục apps\egovai; hoặc `pnpm package:egovai` ở gốc eHub):
 #   powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1            # build đầy đủ
 #   powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1 -SkipApp   # chỉ biên dịch lại bộ cài
 #   ... -AgyPath <path>  # chỉ định đường dẫn tệp agy.exe để đóng gói kèm (mặc định tự tìm)

@@ -15,7 +15,7 @@ Không có cách nào "lách" SAC bằng mã nguồn. Cách khắc phục đúng
 
 ## 2. Script đã hỗ trợ ký số
 
-`installer\build-installer.ps1` (qua `installer\codesign.ps1`) sẽ, khi đã cấu hình chứng thư:
+`apps\egovai\installer\build-installer.ps1` (qua `apps\egovai\installer\codesign.ps1`) sẽ, khi đã cấu hình chứng thư:
 
 1. Ký mọi tệp `*.exe`, `*.dll`, `*.node`, `*.sys`, `*.ocx` trong `build\stage\eGovAI` (kể cả trong `resources\app\node_modules`) **sau** bước đổi biểu tượng và **trước** khi nén `payload.zip`. Tệp đã có chữ ký hợp lệ (ví dụ `d3dcompiler_47.dll` do Microsoft ký) được giữ nguyên.
 2. Ký `uninstall.exe` trước khi nhúng vào bộ cài.
@@ -25,7 +25,7 @@ Tất cả dùng SHA-256 và tem thời gian RFC 3161 (`/fd SHA256 /tr <url> /td
 
 - Chưa cấu hình: script in **cảnh báo màu vàng** rằng bản build chưa ký và vẫn tiếp tục.
 - `-RequireSign`: dừng với lỗi nếu chưa cấu hình.
-- `scripts\release.ps1` mặc định gọi build với `-RequireSign`, sau đó kiểm tra `Get-AuthenticodeSignature` của bộ cài phải là `Valid` và có tem thời gian, rồi mới tạo GitHub Release. Dùng `-AllowUnsigned` để bỏ qua (không khuyến nghị).
+- `apps\egovai\scripts\release.ps1` mặc định gọi build với `-RequireSign`, sau đó kiểm tra `Get-AuthenticodeSignature` của bộ cài phải là `Valid` và có tem thời gian, rồi mới tạo GitHub Release. Dùng `-AllowUnsigned` để bỏ qua (không khuyến nghị).
 
 Bộ cài và trình gỡ cài cũng được gắn thông tin phiên bản (CompanyName, ProductName, FileVersion lấy từ `package.json`) qua tệp sinh tự động `build\AssemblyInfo.*.cs`.
 
@@ -68,8 +68,8 @@ Ví dụ phiên PowerShell:
 ```powershell
 $env:EGOVAI_SIGN_DLIB     = 'C:\tools\trusted-signing\bin\x64\Azure.CodeSigning.Dlib.dll'
 $env:EGOVAI_SIGN_METADATA = 'C:\tools\trusted-signing\metadata.json'
-pnpm package          # build có ký
-pnpm release          # phát hành (bắt buộc ký)
+pnpm package:egovai   # build có ký
+pnpm release:egovai   # phát hành (bắt buộc ký)
 ```
 
 **Không bao giờ** commit tệp `.pfx`, mật khẩu hay `AZURE_CLIENT_SECRET` vào kho mã. Lưu ý: với cấu hình `pfx`, mật khẩu được truyền cho `signtool /p` nên có thể thấy được trong danh sách tiến trình của chính máy build — chỉ dùng trên máy build tin cậy.
@@ -110,11 +110,11 @@ Không cần gói EV: không còn được SmartScreen tin ngay, Smart App Contr
    ```powershell
    Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumbprint, NotAfter
    $env:EGOVAI_SIGN_THUMBPRINT = '<thumbprint>'
-   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-signing.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File apps\egovai\scripts\check-signing.ps1
    ```
 
    `check-signing.ps1` tìm signtool, kiểm tra chứng thư (còn hạn, có khóa riêng, đúng loại Code Signing) và ký thử một bản sao tạm.
-6. Phát hành: `pnpm release` (bắt buộc ký, tự kiểm tra chữ ký + tem thời gian trước khi tải lên GitHub Release). Bản v0.3.0 hiện có là bản chưa ký — cần phát hành bản mới (ví dụ 0.3.1) để thay.
+6. Phát hành: `pnpm release:egovai` (bắt buộc ký, tự kiểm tra chữ ký + tem thời gian trước khi tải lên GitHub Release). Bản v0.3.0 hiện có là bản chưa ký — cần phát hành bản mới (ví dụ 0.3.1) để thay.
 
 Lưu ý:
 
