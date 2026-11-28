@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": [
+    "src/edition.d.ts",
+    "src/main/**/*",
+    "src/preload/**/*",
+    "tests/**/*"
+  ],
+  "exclude": [
+    "tests/editResend.test.ts",
+    "tests/projectConversations.test.ts",
+    "tests/interactivePrompt.test.ts"
+  ]
+}

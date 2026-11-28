@@ -1,11 +1,11 @@
-# Build bộ cài eGovAI trên GitHub Actions và ký số qua SignPath (chứng thư SignPath Foundation).
+# eHub — build bộ cài eGovAI (apps/egovai) trên GitHub Actions và ký số qua SignPath (chứng thư SignPath Foundation).
 # Chỉ chạy khi bấm tay (Actions → "Build & ký bộ cài" → Run workflow) — không tự chạy khi push.
 # Cần cấu hình trước (xem docs/code-signing.md, mục SignPath):
 #   - Secret   SIGNPATH_API_TOKEN        : API token của CI user trên SignPath
 #   - Variable SIGNPATH_ORGANIZATION_ID  : Organization ID trên SignPath
 #   - Trên SignPath: project "eGovAI", signing policy "release-signing",
 #     artifact configuration "app-files" và "installer" (nội dung ở .signpath/artifact-configurations/)
-name: Build & ký bộ cài
+name: Build & ký bộ cài eGovAI
 
 on:
   workflow_dispatch:
@@ -57,14 +57,14 @@ jobs:
 
       - name: Pha 1 — ghép ứng dụng, gom tệp cần ký
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-installer.ps1 -Phase Stage
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/egovai/installer/build-installer.ps1 -Phase Stage
 
       - name: Tải lên tệp cần ký
         id: upload-app
         uses: actions/upload-artifact@v4
         with:
           name: app-unsigned
-          path: build/to-sign/
+          path: apps/egovai/build/to-sign/
           if-no-files-found: error
 
       - name: SignPath — ký tệp ứng dụng
@@ -78,18 +78,18 @@ jobs:
           github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 7200
-          output-artifact-directory: build/signed
+          output-artifact-directory: apps/egovai/build/signed
 
       - name: Pha 2 — ghép bộ cài từ tệp đã ký
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer/build-installer.ps1 -Phase Bundle -SignedDir build/signed -RequireSign
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/egovai/installer/build-installer.ps1 -Phase Bundle -SignedDir apps/egovai/build/signed -RequireSign
 
       - name: Tải lên bộ cài cần ký
         id: upload-setup
         uses: actions/upload-artifact@v4
         with:
           name: setup-unsigned
-          path: dist/eGovAI-Setup-*.exe
+          path: apps/egovai/dist/eGovAI-Setup-*.exe
           if-no-files-found: error
 
       - name: SignPath — ký bộ cài
@@ -103,27 +103,27 @@ jobs:
           github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 7200
-          output-artifact-directory: dist/signed
+          output-artifact-directory: apps/egovai/dist/signed
 
       - name: Kiểm tra chữ ký và tính SHA-256
         id: verify
         shell: pwsh
         run: |
-          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          $exe = Join-Path 'dist/signed' "eGovAI-Setup-$version.exe"
+          $version = (Get-Content apps/egovai/package.json -Raw | ConvertFrom-Json).version
+          $exe = Join-Path 'apps/egovai/dist/signed' "eGovAI-Setup-$version.exe"
           $sig = Get-AuthenticodeSignature $exe
           Write-Host "Trạng thái: $($sig.Status) — $($sig.SignerCertificate.Subject)"
           if ($sig.Status -ne 'Valid') { throw "Bộ cài chưa có chữ ký hợp lệ: $($sig.Status)" }
           if (-not $sig.TimeStamperCertificate) { throw 'Chữ ký thiếu tem thời gian.' }
           $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
-          "$hash *eGovAI-Setup-$version.exe" | Out-File dist/signed/SHA256SUMS.txt -Encoding ascii
+          "$hash *eGovAI-Setup-$version.exe" | Out-File apps/egovai/dist/signed/SHA256SUMS.txt -Encoding ascii
           "version=$version" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Lưu bộ cài đã ký
         uses: actions/upload-artifact@v4
         with:
           name: eGovAI-Setup-${{ steps.verify.outputs.version }}-signed
-          path: dist/signed/
+          path: apps/egovai/dist/signed/
 
       - name: Tải lên GitHub Release
         if: ${{ inputs.upload_to_release }}
@@ -132,4 +132,4 @@ jobs:
         shell: pwsh
         run: |
           $v = '${{ steps.verify.outputs.version }}'
-          gh release upload "v$v" "dist/signed/eGovAI-Setup-$v.exe" dist/signed/SHA256SUMS.txt --clobber
+          gh release upload "v$v" "apps/egovai/dist/signed/eGovAI-Setup-$v.exe" apps/egovai/dist/signed/SHA256SUMS.txt --clobber

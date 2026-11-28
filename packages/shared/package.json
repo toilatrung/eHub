@@ -1,0 +1,14 @@
+{
+  "name": "@ehub/shared",
+  "version": "0.3.0",
+  "private": true,
+  "description": "eHub — kiểu dữ liệu và tiện ích dùng chung (docBlocks, draftMarkdown, docEdits, aiPresets…), không phụ thuộc Electron",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

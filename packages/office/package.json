@@ -1,0 +1,18 @@
+{
+  "name": "@ehub/office",
+  "version": "0.3.0",
+  "private": true,
+  "description": "eHub — công cụ Office cho AI: xlsx_* (SheetJS), mô hình bảng tính, cầu nối máy chủ MCP GenOffice/eOffice",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ehub/shared": "workspace:*",
+    "xlsx": "^0.18.5"
+  }
+}
