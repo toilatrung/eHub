@@ -102,6 +102,22 @@ export function parseAgyNdjsonLine(
     const step = parsed.step_update
     const stepIndex = step.step_index ?? 0
 
+    // Bước lỗi hệ thống (VD máy chủ quá tải 503 khi lõi đang tự thử lại, kể cả khi lỗi gắn vào
+    // bước agent_response đang viết dở): báo trạng thái, không kết thúc lượt — adapter quyết định
+    // có chuyển mô hình dự phòng hay không.
+    if (step.step_type !== 'tool') {
+      const stepError = (step as { error?: unknown }).error
+      const errorText =
+        typeof stepError === 'string'
+          ? stepError
+          : stepError && typeof stepError === 'object' && 'message' in stepError
+            ? String((stepError as { message?: unknown }).message ?? '')
+            : ''
+      if (errorText && isOverloadError(errorText) && !step.text_delta) {
+        return { type: 'status', conversationId, messageId, message: errorText }
+      }
+    }
+
     if (step.step_type === 'agent_response') {
       if (typeof step.text_delta === 'string' && step.text_delta.length > 0) {
         return {
@@ -143,19 +159,6 @@ export function parseAgyNdjsonLine(
         messageId,
         toolCall
       }
-    }
-
-    // Bước lỗi hệ thống (VD máy chủ quá tải 503 khi lõi đang tự thử lại): báo trạng thái,
-    // không kết thúc lượt — adapter quyết định có chuyển mô hình dự phòng hay không.
-    const stepError = (step as { error?: unknown }).error
-    const errorText =
-      typeof stepError === 'string'
-        ? stepError
-        : stepError && typeof stepError === 'object' && 'message' in stepError
-          ? String((stepError as { message?: unknown }).message ?? '')
-          : ''
-    if (errorText && isOverloadError(errorText)) {
-      return { type: 'status', conversationId, messageId, message: errorText }
     }
 
     return null

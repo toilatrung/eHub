@@ -9,16 +9,18 @@ import { getAgyBinaryPath, parseAgyModelsOutput } from './agyBinary'
 import { NdjsonLineBuffer, parseAgyNdjsonLine } from './ndjsonParser'
 import {
   agyTranscriptPath,
+  backoffDelayMs,
   buildFallbackPrompt,
+  chooseFallbackKind,
   defaultAgyBrainRoot,
   describeModel,
   effortForModel,
   fileSizeOrZero,
+  friendlyOverloadError,
   isOverloadError,
   pickStrongFallbackModel,
   pickSummaryModel,
-  readNewOverloadErrors,
-  type FallbackKind
+  readNewOverloadErrors
 } from './overloadFallback'
 
 const execFileAsync = promisify(execFile)
@@ -216,17 +218,41 @@ export function buildSessionKey(binaryPath: string, payload: SendPromptPayload):
   })
 }
 
+/**
+ * Trạng thái của MỘT lượt hỏi của người dùng, giữ nguyên qua các lần chuyển mô hình dự phòng
+ * (mỗi lần chuyển là một tiến trình agy mới nhưng cùng tin nhắn trả lời trên giao diện).
+ */
+interface FallbackChain {
+  conversationId: string
+  /** Mô hình/mức suy luận người dùng chọn cho lượt này. */
+  originalModel?: string
+  originalEffort?: SendPromptPayload['effort']
+  /** Toàn văn lời nhắc của lượt (để gửi lại khi chưa có mã hội thoại lõi). */
+  composedPrompt: string
+  /** Các mô hình đã thử ('' = mô hình mặc định). */
+  tried: string[]
+  /** Số lần đã chuyển/thử lại. */
+  switches: number
+  /** Phần câu trả lời đã hiện cho người dùng (để mô hình mới viết tiếp, không lặp). */
+  textSoFar: string
+  /** Đã có ít nhất một bước công cụ hoàn tất (việc chính đã làm). */
+  didWork: boolean
+  /** Người dùng bấm Dừng / gửi tin mới — huỷ mọi lần chuyển đang chờ. */
+  cancelled: boolean
+}
+
 interface ActiveTurn {
   messageId: string
   onEvent: (event: AgyStreamEvent) => void
   gotResultOrError: boolean
-  /** Đã có ít nhất một bước công cụ hoàn tất trong lượt này (việc chính đã làm). */
-  didWork: boolean
+  /** Lượt kết thúc vì lỗi quá tải (chờ chuyển mô hình, không báo lỗi). */
+  endedByOverload: boolean
   /** Các lỗi quá tải đã thấy (khử trùng giữa stdout và nhật ký phiên). */
   seenOverloads: Set<string>
   fallbackStarted: boolean
   watchTimer: ReturnType<typeof setInterval> | null
   transcriptOffset: number
+  chain: FallbackChain
 }
 
 interface PersistentAgySession {
@@ -268,11 +294,17 @@ export interface AgyAdapterOptions {
   brainRootDir?: string
   /** Danh sách mô hình khả dụng (default: chạy `agy models`). */
   listModelsFn?: (binaryPath: string) => Promise<Array<{ id: string }>>
+  /** Số lần chuyển/thử lại tối đa cho một lượt khi máy chủ quá tải (default: 3). */
+  maxModelSwitches?: number
+  /** Thời gian chờ cơ sở trước lần thử lại thứ 2 trở đi, tăng gấp đôi mỗi lần (default: 2000ms). */
+  retryBaseDelayMs?: number
 }
 
 const DEFAULT_IDLE_TTL_MS = 10 * 60 * 1000
 const DEFAULT_MAX_SESSIONS = 3
 const DEFAULT_OVERLOAD_POLL_MS = 2000
+const DEFAULT_MAX_MODEL_SWITCHES = 3
+const DEFAULT_RETRY_BASE_DELAY_MS = 2000
 
 async function listAgyModels(binaryPath: string): Promise<Array<{ id: string }>> {
   const { stdout } = await execFileAsync(binaryPath, ['models'], {
@@ -282,18 +314,43 @@ async function listAgyModels(binaryPath: string): Promise<Array<{ id: string }>>
   return parseAgyModelsOutput(stdout)
 }
 
-function newTurn(messageId: string, onEvent: (event: AgyStreamEvent) => void): ActiveTurn {
+function newChain(payload: SendPromptPayload, composedPrompt: string): FallbackChain {
+  return {
+    conversationId: payload.conversationId,
+    originalModel: payload.modelId,
+    originalEffort: payload.effort,
+    composedPrompt,
+    tried: [payload.modelId ?? ''],
+    switches: 0,
+    textSoFar: '',
+    didWork: false,
+    cancelled: false
+  }
+}
+
+function newTurn(
+  messageId: string,
+  onEvent: (event: AgyStreamEvent) => void,
+  chain: FallbackChain
+): ActiveTurn {
   return {
     messageId,
     onEvent,
     gotResultOrError: false,
-    didWork: false,
+    endedByOverload: false,
     seenOverloads: new Set(),
     fallbackStarted: false,
     watchTimer: null,
-    transcriptOffset: 0
+    transcriptOffset: 0,
+    chain
   }
 }
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    const t = setTimeout(resolve, ms)
+    t.unref?.()
+  })
 
 export class AgyCliAdapter {
   private sessions = new Map<string, PersistentAgySession>()
@@ -306,7 +363,11 @@ export class AgyCliAdapter {
   private readonly overloadPollMs: number
   private readonly brainRootDir: string
   private readonly listModelsFn: (binaryPath: string) => Promise<Array<{ id: string }>>
+  private readonly maxModelSwitches: number
+  private readonly retryBaseDelayMs: number
   private modelsCache = new Map<string, Promise<Array<{ id: string }>>>()
+  /** Lượt đang xử lý của từng hội thoại (kể cả lúc đang chờ chuyển mô hình, chưa có tiến trình). */
+  private activeChains = new Map<string, FallbackChain>()
 
   constructor(options?: AgyAdapterOptions) {
     this.keepAlive = options?.keepAlive ?? true
@@ -318,6 +379,8 @@ export class AgyCliAdapter {
     this.overloadPollMs = options?.overloadPollMs ?? DEFAULT_OVERLOAD_POLL_MS
     this.brainRootDir = options?.brainRootDir ?? defaultAgyBrainRoot()
     this.listModelsFn = options?.listModelsFn ?? listAgyModels
+    this.maxModelSwitches = options?.maxModelSwitches ?? DEFAULT_MAX_MODEL_SWITCHES
+    this.retryBaseDelayMs = options?.retryBaseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS
   }
 
   private getModels(binaryPath: string): Promise<Array<{ id: string }>> {
@@ -464,88 +527,161 @@ export class AgyCliAdapter {
     session: PersistentAgySession,
     turn: ActiveTurn,
     message: string,
-    modelId?: string
+    extra?: { modelId?: string; resume?: boolean; transient?: boolean }
   ): void {
     turn.onEvent({
       type: 'status',
       conversationId: session.conversationId,
       messageId: turn.messageId,
       message,
-      modelId
+      ...(extra?.modelId ? { modelId: extra.modelId } : {}),
+      ...(extra?.resume ? { resume: true } : {}),
+      ...(extra?.transient ? { transient: true } : {})
     })
   }
 
-  private handleOverload(session: PersistentAgySession, turn: ActiveTurn, errorText: string): void {
-    if (session.activeTurn !== turn) return
-    const key = errorText.trim()
-    if (turn.seenOverloads.has(key)) return
-    turn.seenOverloads.add(key)
+  private releaseChain(chain: FallbackChain): void {
+    if (this.activeChains.get(chain.conversationId) === chain) {
+      this.activeChains.delete(chain.conversationId)
+    }
+  }
 
+  /** Hết cách: báo lỗi thân thiện (giữ nguyên phần đã trả lời trên giao diện). */
+  private failChain(session: PersistentAgySession, turn: ActiveTurn, rawError: string): void {
+    this.releaseChain(turn.chain)
+    if (turn.chain.cancelled) return
+    turn.onEvent({
+      type: 'error',
+      conversationId: session.conversationId,
+      messageId: turn.messageId,
+      error: friendlyOverloadError(rawError, turn.chain.tried)
+    })
+  }
+
+  /**
+   * Máy chủ báo quá tải.
+   * - `terminal = false`: lõi vẫn chạy và đang tự thử lại (đọc từ nhật ký phiên / stdout).
+   * - `terminal = true`: lượt đã kết thúc bằng lỗi quá tải (sự kiện lỗi, tiến trình thoát).
+   */
+  private handleOverload(
+    session: PersistentAgySession,
+    turn: ActiveTurn,
+    errorText: string,
+    terminal = false
+  ): void {
+    if (!terminal) {
+      if (session.activeTurn !== turn) return
+      const key = errorText.trim()
+      if (turn.seenOverloads.has(key)) return
+      turn.seenOverloads.add(key)
+    } else {
+      turn.endedByOverload = true
+    }
+    // Đã có một lần chuyển đang được chuẩn bị cho lượt này — lần đó sẽ xử lý tiếp.
+    if (turn.fallbackStarted) return
+
+    const chain = turn.chain
     const current = describeModel(session.payload.modelId)
-    if (!this.overloadFallback || !session.allowFallback || turn.fallbackStarted) {
-      this.emitStatus(
-        session,
-        turn,
-        `Máy chủ mô hình ${current} đang quá tải — lõi AI đang tự thử lại (lần ${turn.seenOverloads.size}).`
-      )
+    const canSwitch =
+      this.overloadFallback &&
+      session.allowFallback &&
+      !chain.cancelled &&
+      chain.switches < this.maxModelSwitches
+
+    if (!canSwitch) {
+      if (terminal) {
+        this.failChain(session, turn, errorText)
+      } else {
+        this.emitStatus(
+          session,
+          turn,
+          `Máy chủ của mô hình ${current} đang bận — lõi AI đang tự thử lại (lần ${turn.seenOverloads.size}), vui lòng chờ thêm ít phút…`,
+          { transient: true }
+        )
+      }
       return
     }
 
     turn.fallbackStarted = true
-    const kind: FallbackKind = turn.didWork ? 'summary' : 'continue'
     this.emitStatus(
       session,
       turn,
-      `Máy chủ mô hình ${current} đang quá tải — đang chuyển sang mô hình dự phòng…`
+      `Máy chủ của mô hình ${current} đang quá tải — eGovAI đang chuyển sang mô hình khác, phần đã làm được giữ nguyên…`,
+      { transient: true }
     )
-    void this.startFallback(session, turn, kind)
+    void this.startFallback(session, turn)
   }
 
-  private async startFallback(
-    session: PersistentAgySession,
-    turn: ActiveTurn,
-    kind: FallbackKind
-  ): Promise<void> {
-    const models = await this.getModels(session.binaryPath)
-    // Lượt có thể đã xong (lõi tự thử lại thành công) hoặc người dùng đã dừng trong lúc chờ.
-    if (session.activeTurn !== turn || session.closed) return
+  /** Lượt cũ đã tự hoàn tất (lõi thử lại thành công) hoặc người dùng đã dừng → không chuyển nữa. */
+  private fallbackNoLongerNeeded(session: PersistentAgySession, turn: ActiveTurn): boolean {
+    if (turn.chain.cancelled) return true
+    if (turn.endedByOverload) return false
+    return session.activeTurn !== turn || turn.gotResultOrError
+  }
 
-    const current = session.payload.modelId
-    const target =
-      kind === 'summary'
-        ? pickSummaryModel(current, models)
-        : pickStrongFallbackModel(current, models)
-    const agyConversationId = session.agyConversationId
-    if (!target || !agyConversationId) {
+  private async startFallback(session: PersistentAgySession, turn: ActiveTurn): Promise<void> {
+    const chain = turn.chain
+    const models = await this.getModels(session.binaryPath)
+    if (this.fallbackNoLongerNeeded(session, turn)) return
+
+    const kind = chooseFallbackKind(chain.didWork, chain.textSoFar)
+    const pick = kind === 'summary' ? pickSummaryModel : pickStrongFallbackModel
+    // Hết mô hình khác dòng (hoặc không đọc được danh sách) → thử lại chính mô hình ban đầu.
+    const picked = pick(chain.originalModel, models, chain.tried)
+    const target = picked ?? chain.originalModel ?? ''
+    const isRetrySameModel = chain.tried.includes(target)
+
+    let delay = backoffDelayMs(chain.switches, this.retryBaseDelayMs)
+    if (isRetrySameModel) delay = Math.max(delay, this.retryBaseDelayMs)
+    if (delay > 0) {
       this.emitStatus(
         session,
         turn,
-        `Không có mô hình dự phòng phù hợp — lõi AI đang tự thử lại với ${describeModel(current)}.`
+        `Máy chủ AI vẫn đang bận — eGovAI sẽ thử lại với ${describeModel(target)} sau ${Math.ceil(delay / 1000)} giây…`,
+        { transient: true }
       )
-      return
+      await sleep(delay)
+      if (this.fallbackNoLongerNeeded(session, turn)) return
     }
 
-    this.killSession(session)
+    // Dừng tiến trình cũ (đang tự thử lại) — không báo lỗi/dừng cho lượt này.
+    if (!session.closed) this.killSession(session)
 
-    this.emitStatus(
-      session,
-      turn,
-      kind === 'summary'
-        ? `Máy chủ ${describeModel(current)} quá tải sau khi đã làm xong việc chính — chuyển sang ${target} để viết phần tóm tắt.`
-        : `Máy chủ ${describeModel(current)} quá tải — chuyển sang ${target} để xử lý tiếp.`,
-      target
-    )
+    chain.switches += 1
+    chain.tried.push(target)
 
+    const prevLabel = describeModel(session.payload.modelId)
+    const targetLabel = describeModel(target)
+    const message = isRetrySameModel
+      ? `Đang thử lại với ${targetLabel} (lần ${chain.switches})…`
+      : kind === 'summary'
+        ? `Máy chủ ${prevLabel} quá tải sau khi đã làm xong việc chính — chuyển sang ${targetLabel} để viết phần trả lời.`
+        : kind === 'resume'
+          ? `Máy chủ ${prevLabel} quá tải khi đang viết — ${targetLabel} viết tiếp phần còn lại.`
+          : `Máy chủ ${prevLabel} quá tải — chuyển sang ${targetLabel} để xử lý tiếp.`
+    this.emitStatus(session, turn, message, {
+      modelId: target || undefined,
+      resume: kind === 'resume'
+    })
+
+    const agyConversationId = session.agyConversationId
     const fallbackPayload: SendPromptPayload = {
       ...session.payload,
       messageId: turn.messageId,
-      modelId: target,
+      modelId: target || undefined,
       agyConversationId,
-      effort: effortForModel(target)
+      effort: target === (chain.originalModel ?? '') ? chain.originalEffort : effortForModel(target)
     }
-    this.spawnWorker(session.binaryPath, fallbackPayload, buildFallbackPrompt(kind), turn.onEvent, {
+    // Chưa có mã hội thoại lõi (lỗi ngay khi khởi động) → gửi lại toàn văn lời nhắc ban đầu.
+    const prompt = agyConversationId
+      ? buildFallbackPrompt(kind, chain.textSoFar)
+      : kind === 'resume'
+        ? `${chain.composedPrompt}\n\n${buildFallbackPrompt('resume', chain.textSoFar)}`
+        : chain.composedPrompt
+    this.spawnWorker(session.binaryPath, fallbackPayload, prompt, turn.onEvent, {
       oneShot: true,
-      allowFallback: false
+      allowFallback: true,
+      chain
     })
   }
 
@@ -569,6 +705,10 @@ export class AgyCliAdapter {
     const preambleKey = computeSessionPreambleKey(payload)
     const existing = this.sessions.get(payload.conversationId)
 
+    // Tin nhắn mới thay thế mọi lần chuyển mô hình còn đang chờ của lượt trước.
+    const prevChain = this.activeChains.get(payload.conversationId)
+    if (prevChain) prevChain.cancelled = true
+
     // Fast path: reuse warm persistent agy.exe worker for this conversation (~0ms startup overhead).
     if (existing && this.canReuseSession(existing, sessionKey, payload)) {
       this.clearIdleTimer(existing)
@@ -577,10 +717,13 @@ export class AgyCliAdapter {
       existing.lastUsedAt = Date.now()
       existing.stderrText = ''
       existing.payload = payload
-      const turn = newTurn(payload.messageId, onEvent)
+      existing.allowFallback = true
+      const composedPrompt = buildComposedPrompt(payload, { omitSessionPreamble })
+      const chain = newChain(payload, buildComposedPrompt(payload))
+      this.activeChains.set(payload.conversationId, chain)
+      const turn = newTurn(payload.messageId, onEvent, chain)
       existing.activeTurn = turn
       this.startOverloadWatch(existing, turn)
-      const composedPrompt = buildComposedPrompt(payload, { omitSessionPreamble })
       existing.child.stdin.write(buildAgyStdinMessage(composedPrompt), 'utf8')
       return
     }
@@ -596,11 +739,15 @@ export class AgyCliAdapter {
 
     this.evictIdleSessionIfNeeded()
 
-    this.spawnWorker(binaryPath, payload, buildComposedPrompt(payload), onEvent, {
+    const composedPrompt = buildComposedPrompt(payload)
+    const chain = newChain(payload, composedPrompt)
+    this.activeChains.set(payload.conversationId, chain)
+    this.spawnWorker(binaryPath, payload, composedPrompt, onEvent, {
       oneShot: !this.keepAlive,
       allowFallback: true,
       sessionKey,
-      preambleKey
+      preambleKey,
+      chain
     })
   }
 
@@ -609,7 +756,13 @@ export class AgyCliAdapter {
     payload: SendPromptPayload,
     composedPrompt: string,
     onEvent: (event: AgyStreamEvent) => void,
-    opts: { oneShot: boolean; allowFallback: boolean; sessionKey?: string; preambleKey?: string }
+    opts: {
+      oneShot: boolean
+      allowFallback: boolean
+      sessionKey?: string
+      preambleKey?: string
+      chain: FallbackChain
+    }
   ): void {
     const args = buildAgyCliArgs(payload)
 
@@ -636,7 +789,7 @@ export class AgyCliAdapter {
       payload,
       agyConversationId: payload.agyConversationId,
       lastPreambleKey: opts.preambleKey ?? computeSessionPreambleKey(payload),
-      activeTurn: newTurn(payload.messageId, onEvent),
+      activeTurn: newTurn(payload.messageId, onEvent, opts.chain),
       lastUsedAt: Date.now(),
       idleTimer: null,
       closed: false,
@@ -685,13 +838,17 @@ export class AgyCliAdapter {
       }
 
       if (event.type === 'tool_update' && event.toolCall.state === 'DONE') {
-        turn.didWork = true
+        turn.chain.didWork = true
+      }
+      if (event.type === 'text_delta') {
+        turn.chain.textSoFar += event.delta
       }
 
       if (event.type === 'result') {
         if (event.agyConversationId) {
           session.agyConversationId = event.agyConversationId
         }
+        this.releaseChain(turn.chain)
         finishTurn(turn)
         session.lastUsedAt = Date.now()
         this.scheduleIdleClose(session)
@@ -701,6 +858,13 @@ export class AgyCliAdapter {
 
       if (event.type === 'error') {
         finishTurn(turn)
+        // Lượt kết thúc vì máy chủ quá tải → chuyển mô hình / thử lại thay vì hiện lỗi thô.
+        if (isOverloadError(event.error)) {
+          this.closeSessionGracefully(session)
+          this.handleOverload(session, turn, event.error, true)
+          return
+        }
+        this.releaseChain(turn.chain)
         turn.onEvent(event)
         this.closeSessionGracefully(session)
         return
@@ -762,6 +926,7 @@ export class AgyCliAdapter {
 
       if (!turn.gotResultOrError) {
         if (code === 0) {
+          this.releaseChain(turn.chain)
           turn.onEvent({
             type: 'result',
             conversationId: payload.conversationId,
@@ -772,6 +937,12 @@ export class AgyCliAdapter {
         } else {
           const cleanErr =
             session.stderrText.trim() || `Tiến trình lõi AI thoát với mã lỗi ${code}.`
+          turn.gotResultOrError = true
+          if (isOverloadError(cleanErr)) {
+            this.handleOverload(session, turn, cleanErr, true)
+            return
+          }
+          this.releaseChain(turn.chain)
           turn.onEvent({
             type: 'error',
             conversationId: payload.conversationId,
@@ -788,14 +959,20 @@ export class AgyCliAdapter {
   }
 
   abort(conversationId: string): boolean {
+    const chain = this.activeChains.get(conversationId)
+    if (chain) {
+      chain.cancelled = true
+      this.activeChains.delete(conversationId)
+    }
     const session = this.sessions.get(conversationId)
-    if (!session) return false
+    if (!session) return Boolean(chain)
     this.killSession(session)
     return true
   }
 
   abortAll(): void {
-    for (const conversationId of Array.from(this.sessions.keys())) {
+    const ids = new Set([...this.sessions.keys(), ...this.activeChains.keys()])
+    for (const conversationId of ids) {
       this.abort(conversationId)
     }
   }

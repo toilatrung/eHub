@@ -180,6 +180,8 @@ export interface ChatMessage {
   error?: string
   /** Ghi chú trạng thái từ ứng dụng (VD "máy chủ quá tải, đã chuyển sang mô hình nhanh"). */
   statusNote?: string
+  /** statusNote chỉ là ghi chú tạm (đang thử lại), xoá khi lượt hoàn tất. */
+  statusNoteTransient?: boolean
 }
 
 export interface Conversation {
@@ -416,6 +418,10 @@ export type AgyStreamEvent =
       message: string
       /** Mô hình đang trả lời sau khi chuyển (nếu có). */
       modelId?: string
+      /** Mô hình mới viết TIẾP phần đang dở (không tách đoạn mới). */
+      resume?: boolean
+      /** Ghi chú tạm (đang thử lại/đang chờ) — ẩn đi khi lượt hoàn tất. */
+      transient?: boolean
     }
 
 // ---- Phase 4: Document, Excel, Diff, AI WorkDir, Terminal, Scheduler & Customizations ----

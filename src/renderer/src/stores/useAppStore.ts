@@ -1126,7 +1126,9 @@ export const useAppStore = create<AppState>((set, get) => ({
                 ...msg,
                 content: finalContent,
                 usage: event.usage ?? msg.usage,
-                status: 'done' as const
+                status: 'done' as const,
+                // Ghi chú tạm ("đang thử lại…") không còn đúng khi đã xong.
+                ...(msg.statusNoteTransient ? { statusNote: undefined, statusNoteTransient: undefined } : {})
               }
             }
 
@@ -1138,7 +1140,8 @@ export const useAppStore = create<AppState>((set, get) => ({
               return {
                 ...msg,
                 status: 'error' as const,
-                error: event.error
+                error: event.error,
+                ...(msg.statusNoteTransient ? { statusNote: undefined, statusNoteTransient: undefined } : {})
               }
 
             case 'aborted':
@@ -1152,13 +1155,18 @@ export const useAppStore = create<AppState>((set, get) => ({
               }
 
             case 'status':
-              // Máy chủ quá tải / đã chuyển mô hình dự phòng. Khi mô hình mới bắt đầu viết,
-              // tách đoạn để phần tóm tắt không dính vào câu đang viết dở.
+              // Máy chủ quá tải / đã chuyển mô hình dự phòng. Khi mô hình mới bắt đầu viết phần
+              // tóm tắt, tách đoạn để không dính vào câu đang viết dở; còn khi mô hình mới viết
+              // TIẾP phần dở (resume) thì nối liền, giữ nguyên nội dung đã hiện.
               return {
                 ...msg,
                 statusNote: event.message,
+                statusNoteTransient: event.transient ? true : undefined,
                 content:
-                  event.modelId && msg.content.trim().length > 0 && !msg.content.endsWith('\n\n')
+                  event.modelId &&
+                  !event.resume &&
+                  msg.content.trim().length > 0 &&
+                  !msg.content.endsWith('\n\n')
                     ? `${msg.content.replace(/\s+$/, '')}\n\n`
                     : msg.content
               }
