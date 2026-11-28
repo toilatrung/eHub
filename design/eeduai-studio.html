@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eEduAI Studio — Trợ lý AI & Văn phòng cho Giáo viên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root {
+  --canvas: #f5f7f7;
+  --surface: #ffffff;
+  --sunken: #eef2f2;
+  --sunken-2: #e4eaea;
+  --line: rgba(15, 38, 36, 0.08);
+  --line-strong: rgba(15, 38, 36, 0.15);
+  --ink: #131c1b;
+  --muted: #526260;
+  --faint: #7f8f8c;
+
+  --brand: #0b6b63;
+  --brand-hover: #08544e;
+  --brand-soft: rgba(11, 107, 99, 0.09);
+  --brand-ring: rgba(11, 107, 99, 0.24);
+
+  --gold: #f2c230;
+  --gold-soft: #fff8de;
+  --gold-border: #e5b726;
+  --gold-ink: #6e5200;
+
+  --ok: #1a7f4b;
+  --ok-soft: #e6f5ed;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+
+  --doc-blue: #1d4ed8;
+  --doc-blue-soft: #e8efff;
+  --sheet-green: #15803d;
+  --sheet-green-soft: #e4f6ea;
+  --slide-orange: #c2410c;
+  --slide-orange-soft: #ffede5;
+  --exam-purple: #6d28d9;
+  --exam-purple-soft: #f0e9ff;
+
+  --shadow-xs: 0 1px 2px rgba(13, 31, 29, 0.05);
+  --shadow-sm: 0 1px 3px rgba(13, 31, 29, 0.06), 0 4px 12px -4px rgba(13, 31, 29, 0.08);
+  --shadow-md: 0 4px 12px -2px rgba(13, 31, 29, 0.08), 0 16px 32px -12px rgba(13, 31, 29, 0.14);
+  --shadow-paper: 0 2px 6px rgba(13, 31, 29, 0.07), 0 18px 40px -16px rgba(13, 31, 29, 0.18);
+
+  --f-display: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --f-sans: 'Inter', 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --f-serif: 'Tinos', 'Times New Roman', Georgia, serif;
+  --f-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --canvas: #0d1212;
+  --surface: #131a1a;
+  --sunken: #192222;
+  --sunken-2: #212d2c;
+  --line: rgba(210, 232, 229, 0.08);
+  --line-strong: rgba(210, 232, 229, 0.16);
+  --ink: #e9f0ef;
+  --muted: #9eb0ad;
+  --faint: #6c7e7b;
+
+  --brand: #26a69a;
+  --brand-hover: #35baa9;
+  --brand-soft: rgba(38, 166, 154, 0.14);
+  --brand-ring: rgba(38, 166, 154, 0.3);
+
+  --gold: #f2c230;
+  --gold-soft: rgba(242, 194, 48, 0.14);
+  --gold-border: rgba(242, 194, 48, 0.55);
+  --gold-ink: #ffd966;
+
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+
+  --doc-blue: #60a5fa;
+  --doc-blue-soft: rgba(96, 165, 250, 0.14);
+  --sheet-green: #4ade80;
+  --sheet-green-soft: rgba(74, 222, 128, 0.14);
+  --slide-orange: #fb923c;
+  --slide-orange-soft: rgba(251, 146, 60, 0.14);
+  --exam-purple: #a78bfa;
+  --exam-purple-soft: rgba(167, 139, 250, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-paper: 0 8px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 13.5px/1.5 var(--f-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--f-mono); }
+
+.press {
+  transition: transform 150ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.press:active:not(:disabled) { transform: scale(0.97); }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(120, 140, 136, 0.28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(120, 140, 136, 0.45); }
+
+/* ===== APP SHELL ===== */
+.app {
+  display: grid;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+/* Titlebar */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  z-index: 20;
+}
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 8px;
+}
+.brand-btn:hover { background: var(--sunken); }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0b6b63 0%, #149388 100%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(11, 107, 99, 0.3);
+}
+.brand-name {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.brand-name span { color: var(--brand); }
+.edition-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--faint);
+  font-size: 12.5px;
+  margin-left: 4px;
+}
+.crumb strong { color: var(--ink); font-weight: 600; }
+.spacer { flex: 1; }
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.tb-pill:hover { background: var(--sunken); }
+.tb-pill.ok {
+  border-color: transparent;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.icon-btn:hover { background: var(--sunken); color: var(--ink); }
+
+.seg {
+  display: inline-flex;
+  background: var(--sunken);
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.seg button {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.seg button.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Workspace Body */
+.workspace {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+.workspace.sidebar-collapsed {
+  grid-template-columns: 0px 1fr;
+}
+.workspace.sidebar-collapsed .sidebar {
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  border-right: 0;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 10px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  min-height: 0;
+  overflow-y: auto;
+  transition: opacity 150ms ease;
+}
+.new-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(11, 107, 99, 0.25);
+}
+.new-btn:hover { background: var(--brand-hover); }
+.new-btn kbd {
+  margin-left: auto;
+  font: 500 10.5px var(--f-mono);
+  opacity: 0.8;
+  background: rgba(255,255,255,0.16);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.side-sec { display: flex; flex-direction: column; gap: 3px; }
+.side-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--faint);
+}
+.side-hd button {
+  font-size: 11.5px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12.8px;
+  white-space: nowrap;
+  color: var(--muted);
+  text-align: left;
+}
+.nav-item:hover { background: var(--sunken); color: var(--ink); }
+.nav-item.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+.nav-item .badge {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--muted);
+}
+.nav-item.active .badge {
+  background: var(--surface);
+  color: var(--brand);
+}
+
+.class-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+}
+.class-pill:hover { background: var(--sunken); }
+.class-pill.active {
+  background: var(--brand-soft);
+  border-color: var(--brand-ring);
+  font-weight: 600;
+}
+.class-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.class-tag {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.side-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Main Stage */
+.stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.view {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.view.active {
+  display: flex;
+}
+
+/* ===== VIEW 1: HOME & AI HUB ===== */
+.home-layout {
+  display: grid;
+  grid-template-columns: 1fr 316px;
+  width: 100%;
+  min-height: 0;
+}
+.home-main {
+  overflow-y: auto;
+  padding: 28px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home-inner {
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-family: var(--f-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.hero-stats {
+  display: flex;
+  gap: 8px;
+}
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  box-shadow: var(--shadow-xs);
+}
+.stat-chip strong { color: var(--ink); }
+
+/* Quick Office+AI Cards */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.action-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+}
+.action-card:hover {
+  border-color: var(--brand-ring);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+.fmt-tag {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+.card-title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.card-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Composer */
+.composer-box {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.composer-box:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft), var(--shadow-sm);
+}
+.composer-box textarea {
+  width: 100%;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.composer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ctx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 500;
+}
+.ctx-chip.neutral {
+  background: var(--sunken);
+  color: var(--muted);
+}
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.btn-outline:hover { background: var(--sunken); }
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--brand-hover); }
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #3a2b00;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.prompt-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.prompt-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.prompt-pill:hover {
+  border-color: var(--brand-ring);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+/* Home Right Drawer */
+.home-aside {
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  padding: 18px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.aside-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.aside-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand);
+}
+.profile-kv {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 7px 10px;
+  font-size: 12.5px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--sunken);
+}
+.profile-kv span:nth-child(odd) { color: var(--muted); }
+.profile-kv span:nth-child(even) { font-weight: 500; }
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  width: 100%;
+  text-align: left;
+}
+.file-row:hover { border-color: var(--brand-ring); background: var(--sunken); }
+.file-row .meta { font-size: 11px; color: var(--faint); }
+
+.mem-card {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--sunken);
+  font-size: 12.5px;
+  line-height: 1.45;
+  border-left: 3px solid var(--brand);
+}
+.mem-card small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ===== SPLIT AI + OFFICE STUDIO ===== */
+.split-studio {
+  display: grid;
+  grid-template-columns: 312px 1fr;
+  width: 100%;
+  min-height: 0;
+}
+.chat-pane {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  min-height: 0;
+}
+.chat-head {
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 13px;
+}
+.chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.msg-user {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 9px 12px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.msg-ai {
+  align-self: flex-start;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tool-pill .dot-ok { color: var(--ok); font-weight: 700; }
+.tool-pill code { font-family: var(--f-mono); font-size: 11px; color: var(--brand); }
+.cite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.cite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.cite-chip:hover { filter: brightness(0.95); }
+.quick-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.quick-act {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.quick-act:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.chat-compose {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.chat-compose-inner {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--canvas);
+}
+.chat-compose-inner textarea {
+  flex: 1;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+/* Office Studio Pane (Right) */
+.office-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--canvas);
+}
+.office-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.doc-tabs {
+  display: flex;
+  gap: 3px;
+  background: var(--sunken);
+  padding: 3px;
+  border-radius: 8px;
+}
+.doc-tab {
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.doc-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Office Ribbon */
+.ribbon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.rb-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rb-btn:hover { background: var(--sunken); color: var(--ink); }
+.rb-btn.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.rb-sep { width: 1px; height: 18px; background: var(--line-strong); margin: 0 4px; }
+.rb-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+/* AI Diff Banner */
+.ai-diff-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--gold-soft);
+  border-bottom: 1px solid var(--gold-border);
+  font-size: 12.5px;
+  color: var(--gold-ink);
+}
+.ai-diff-bar.hidden { display: none; }
+.ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(242, 194, 48, 0.25);
+}
+
+/* Docs Paper Canvas */
+.docs-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.paper-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.a4-paper {
+  width: 100%;
+  max-width: 740px;
+  background: #ffffff;
+  color: #161b26;
+  padding: 48px 56px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-paper);
+  font-family: var(--f-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  outline: none;
+}
+html[data-theme="dark"] .a4-paper {
+  background: #1b2222;
+  color: #e7efef;
+}
+.a4-paper h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 0 0 4px;
+  letter-spacing: 0.3px;
+}
+.a4-subtitle {
+  text-align: center;
+  color: #526260;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+html[data-theme="dark"] .a4-subtitle { color: #9eb0ad; }
+.a4-section {
+  font-weight: 700;
+  margin: 14px 0 6px;
+  color: #0b6b63;
+  font-family: var(--f-display);
+  font-size: 13.5px;
+}
+html[data-theme="dark"] .a4-section { color: #4fd1c5; }
+.a4-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 14px;
+  font-size: 13.5px;
+}
+.a4-table th, .a4-table td {
+  border: 1px solid rgba(15, 38, 36, 0.22);
+  padding: 7px 10px;
+  vertical-align: top;
+}
+html[data-theme="dark"] .a4-table th, html[data-theme="dark"] .a4-table td {
+  border-color: rgba(210, 232, 229, 0.2);
+}
+.a4-table th {
+  background: rgba(11, 107, 99, 0.08);
+  font-family: var(--f-display);
+  font-size: 12.5px;
+  text-align: left;
+}
+.ai-changed-block {
+  background: var(--gold-soft);
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  transition: all 200ms ease;
+}
+.ai-changed-block.accepted {
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+.cite-inline {
+  font-family: var(--f-sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Side Inspector (5512 check or SGK) */
+.docs-side-panel {
+  width: 280px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.docs-side-panel.hidden { display: none; }
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--sunken);
+  font-size: 12.5px;
+}
+.check-ok { color: var(--ok); font-weight: 700; }
+
+/* ===== VIEW 3: eEdu SHEETS (GRADEBOOK + CHARTS) ===== */
+.formula-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 12px;
+}
+.fx-ref {
+  width: 68px;
+  padding: 6px 10px;
+  border-right: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--brand);
+  text-align: center;
+}
+.fx-label {
+  padding: 6px 10px;
+  color: var(--faint);
+  font-style: italic;
+  border-right: 1px solid var(--line);
+}
+.fx-val {
+  flex: 1;
+  padding: 6px 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheets-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.grid-scroll {
+  flex: 1;
+  overflow: auto;
+  background: var(--surface);
+}
+.xl-grid {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.xl-grid th, .xl-grid td {
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  height: 30px;
+}
+.xl-grid thead th {
+  position: sticky;
+  top: 0;
+  background: var(--sunken);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11.5px;
+  z-index: 2;
+}
+.xl-grid td.rh {
+  width: 34px;
+  text-align: center;
+  background: var(--sunken);
+  color: var(--faint);
+  font-size: 11.5px;
+}
+.xl-grid tr.col-head td:not(.rh) {
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-weight: 600;
+  font-family: var(--f-display);
+  font-size: 12px;
+}
+.xl-grid td.num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.xl-grid td.score-input {
+  padding: 0;
+  width: 52px;
+}
+.xl-grid td.score-input input {
+  width: 100%;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.xl-grid td.score-input input::-webkit-outer-spin-button,
+.xl-grid td.score-input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.xl-grid td.score-input input:focus {
+  box-shadow: inset 0 0 0 2px var(--brand);
+  background: var(--surface);
+}
+.xl-grid td.ai-cell {
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold-border);
+  font-size: 12px;
+}
+.xl-grid td.ai-cell.accepted {
+  background: transparent;
+  box-shadow: none;
+}
+.grade-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.grade-tot { background: var(--ok-soft); color: var(--ok); }
+.grade-kha { background: var(--doc-blue-soft); color: var(--doc-blue); }
+.grade-dat { background: var(--sunken-2); color: var(--muted); }
+.grade-chuadat { background: var(--danger-soft); color: var(--danger); }
+
+.chart-panel {
+  width: 244px;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.chart-panel.hidden { display: none; }
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.kpi-box {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--sunken);
+}
+.kpi-box small { display: block; font-size: 11px; color: var(--muted); }
+.kpi-box strong { font-size: 18px; font-family: var(--f-display); }
+
+.sheet-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--sunken);
+  border-top: 1px solid var(--line);
+}
+.sh-tab {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sh-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ===== VIEW 4: eEdu SLIDES ===== */
+.slides-workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  overflow: hidden;
+}
+.filmstrip {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.thumb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  width: 100%;
+}
+.thumb-preview {
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  border: 2px solid var(--line);
+  background: var(--sunken);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+}
+.thumb-card.active .thumb-preview {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.thumb-label {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  gap: 5px;
+}
+.thumb-card.active .thumb-label { color: var(--brand); font-weight: 600; }
+
+.slide-stage-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.slide-stage {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+.slide-canvas {
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 16/9;
+  border-radius: 14px;
+  padding: 32px 38px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.slide-canvas.theme-teal {
+  background: linear-gradient(155deg, #ffffff 0%, #eff8f6 100%);
+  color: #132220;
+  border: 1px solid rgba(11, 107, 99, 0.16);
+}
+.slide-canvas.theme-navy {
+  background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+}
+.slide-canvas.theme-board {
+  background: linear-gradient(155deg, #133c2e 0%, #0d2b21 100%);
+  color: #fefce8;
+}
+.speaker-notes {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding: 10px 18px;
+  font-size: 12.5px;
+}
+.speaker-notes strong { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ===== VIEW 5: EXAM MATRIX & BUILDER ===== */
+.exam-view {
+  flex-direction: column;
+  width: 100%;
+  background: var(--canvas);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--sunken);
+}
+.step-btn.done { background: var(--ok-soft); color: var(--ok); }
+.step-btn.active { background: var(--brand); color: #fff; font-weight: 600; }
+.exam-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 16px;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.field > span { color: var(--muted); font-weight: 500; }
+.field input[type="text"], .field select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: center;
+}
+.matrix-table th, .matrix-table td {
+  border: 1px solid var(--line-strong);
+  padding: 6px;
+}
+.matrix-table thead th { background: var(--sunken); font-weight: 600; }
+.matrix-num {
+  width: 42px;
+  text-align: center;
+  padding: 3px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--canvas);
+  font-variant-numeric: tabular-nums;
+}
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.score-pill.ok { background: var(--ok-soft); color: var(--ok); }
+.score-pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+/* ===== VIEW 6: LIBRARY, QBANK & CLASS MEMORY ===== */
+.hub-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  overflow: hidden;
+}
+.hub-col {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.chip-filter {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--sunken);
+  color: var(--muted);
+}
+.chip-filter.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #131c1b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show { display: flex; }
+
+/* Office Extra Controls: Popovers, Find Bar, Status Bar, Presentation Overlay */
+.office-subbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--sunken);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.office-subbar.hidden { display: none; }
+.office-subbar input {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 12px;
+}
+.office-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.math-popover {
+  position: absolute;
+  z-index: 40;
+  top: 92px;
+  left: 340px;
+  width: 320px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.math-popover.open { display: flex; }
+.math-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.math-chip {
+  padding: 5px 4px;
+  border-radius: 6px;
+  background: var(--sunken);
+  font-size: 12px;
+  text-align: center;
+  border: 1px solid transparent;
+}
+.math-chip:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.fx-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 6px 12px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+.xl-grid tr.sum-row td {
+  background: var(--sunken);
+  font-weight: 700;
+  border-top: 2px solid var(--line-strong);
+}
+.xl-grid td.cell-selected {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.slide-actions-row {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sunken);
+}
+.present-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0a0f0f;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+.present-overlay.open { display: flex; }
+.present-stage {
+  width: 100%;
+  max-width: 1120px;
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+  padding: 48px 56px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.present-hud {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d4e0de;
+  font-size: 13px;
+}
+
+@media print {
+  .titlebar, .sidebar, .chat-pane, .office-head, .ribbon, .office-subbar, .ai-diff-bar, .docs-side-panel, .office-statusbar, .toast {
+    display: none !important;
+  }
+  .app, .workspace, .stage, .view, .split-studio, .office-pane, .docs-canvas-wrap, .paper-scroll {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .a4-paper {
+    box-shadow: none !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  .home-layout { grid-template-columns: 1fr; }
+  .home-aside { display: none; }
+  .split-studio { grid-template-columns: 300px 1fr; }
+  .hub-grid { grid-template-columns: 1fr; overflow-y: auto; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  .split-studio { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP TITLEBAR -->
+  <header class="titlebar">
+    <button class="icon-btn press" id="toggleSidebarBtn" title="Ẩn/hiện thanh điều hướng">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+    </button>
+
+    <button class="brand-btn press" onclick="switchView('home')">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+      <span class="brand-name">e<span>Edu</span>AI</span>
+      <span class="edition-pill">Bản giáo viên</span>
+    </button>
+
+    <div class="crumb">
+      <span>/</span>
+      <strong id="crumbClass">Toán 8A1</strong>
+      <span>·</span>
+      <span id="crumbView">Trang chủ &amp; Trợ lý AI</span>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="tb-group">
+      <span class="tb-pill ok" title="Tên học sinh được tự động ẩn danh trước khi gửi tới mô hình AI">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        Che tên HS: Bật
+      </span>
+
+      <div class="seg" role="group" aria-label="Chế độ AI">
+        <button class="press" onclick="setAiMode(this,'Nhanh')">Nhanh</button>
+        <button class="press active" onclick="setAiMode(this,'Cân bằng')">Cân bằng</button>
+        <button class="press" onclick="setAiMode(this,'Chuyên sâu')">Chuyên sâu</button>
+      </div>
+
+      <button class="icon-btn press" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE BODY -->
+  <div class="workspace" id="workspace">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <button class="new-btn press" onclick="switchView('home'); document.getElementById('homePrompt').focus();">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Việc mới</span>
+        <kbd>Ctrl+N</kbd>
+      </button>
+
+      <div class="side-sec">
+        <div class="side-hd"><span>Không gian AI + Office</span></div>
+        <button class="nav-item press active" data-view="home" onclick="switchView('home')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Trang chủ trợ lý</span>
+        </button>
+        <button class="nav-item press" data-view="docs" onclick="switchView('docs')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>eEdu Docs · Giáo án</span>
+          <span class="badge">5512</span>
+        </button>
+        <button class="nav-item press" data-view="sheets" onclick="switchView('sheets')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+          <span>eEdu Sheets · Sổ điểm</span>
+          <span class="badge">TT22</span>
+        </button>
+        <button class="nav-item press" data-view="slides" onclick="switchView('slides')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>eEdu Slides · Bài giảng</span>
+          <span class="badge">5</span>
+        </button>
+        <button class="nav-item press" data-view="exam" onclick="switchView('exam')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Ra đề &amp; Ma trận</span>
+          <span class="badge">7991</span>
+        </button>
+      </div>
+
+      <div class="side-sec">
+        <div class="side-hd">
+          <span>Lớp đang dạy</span>
+          <button onclick="showToast('Đã mở hộp thoại thêm lớp / môn mới')">+ Thêm</button>
+        </div>
+        <button class="class-pill press active" onclick="selectClass(this, 'Toán 8A1', 'KNTT · 38 HS')">
+          <span class="class-dot" style="background:#0b6b63"></span>
+          <span>Toán 8A1</span>
+          <span class="class-tag">KNTT</span>
+        </button>
+        <button class="class-pill press" onclick="selectClass(this, 'Toán 8A2', 'KNTT · 36 HS')">
+          <span class="class-dot" style="background:#1d4ed8"></span>
+          <span>Toán 8A2</span>
+          <span class="class-tag">KNTT</span>
+        </button>
+        <button class="class-pill press" onclick="selectClass(this, 'Chủ nhiệm 8A1', 'HĐTN · 38 HS')">
+          <span class="class-dot" style="background:#d97706"></span>
+          <span>Chủ nhiệm 8A1</span>
+          <span class="class-tag">HĐTN</span>
+        </button>
+      </div>
+
+      <div class="side-sec">
+        <div class="side-hd"><span>Gần đây</span></div>
+        <button class="nav-item press" onclick="switchView('docs')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">KHBD Bài 3 – Hằng đẳng thức</span>
+        </button>
+        <button class="nav-item press" onclick="switchView('sheets')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Sổ điểm &amp; Nhận xét 8A1</span>
+        </button>
+        <button class="nav-item press" onclick="switchView('exam')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Đề giữa kỳ I – Toán 8</span>
+        </button>
+      </div>
+
+      <div class="side-foot">
+        <button class="nav-item press" data-view="library" onclick="switchView('library')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Thư viện SGK &amp; Trí nhớ</span>
+        </button>
+        <button class="nav-item press" onclick="showToast('Đang mở kho mẫu NĐ 30 & CV 5512')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Kho kỹ năng dạy học</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT STAGE -->
+    <main class="stage">
+
+      <!-- ==================== 1. HOME VIEW ==================== -->
+      <section class="view active" id="view-home">
+        <div class="home-layout">
+          <div class="home-main">
+            <div class="home-inner">
+              <div class="hero">
+                <div>
+                  <h1>Chào thầy cô, hôm nay lớp <span id="heroClass" style="color:var(--brand)">Toán 8A1</span> chuẩn bị gì?</h1>
+                  <p>Trợ lý AI bám SGK &amp; bộ công cụ văn phòng tích hợp — soạn giáo án, xử lý bảng điểm, làm slide và ra đề ngay trong một cửa sổ.</p>
+                </div>
+                <div class="hero-stats">
+                  <span class="stat-chip"><strong>3</strong> SGK đã lập chỉ mục</span>
+                  <span class="stat-chip"><strong>142</strong> câu hỏi ngân hàng</span>
+                </div>
+              </div>
+
+              <!-- 6 Office + AI Cards -->
+              <div class="card-grid">
+                <button class="action-card press" onclick="switchView('docs')">
+                  <div class="card-top">
+                    <div class="card-ic" style="background:var(--doc-blue-soft);color:var(--doc-blue)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </div>
+                    <span class="fmt-tag" style="background:var(--doc-blue-soft);color:var(--doc-blue)">DOCX · CV 5512</span>
+                  </div>
+                  <div class="card-title">Soạn giáo án &amp; Phiếu học tập</div>
+                  <div class="card-desc">Đủ 4 hoạt động, dẫn số trang SGK, vẽ hình minh họa &amp; kiểm tra tiêu chí 5512 tự động.</div>
+                </button>
+
+                <button class="action-card press" onclick="switchView('sheets')">
+                  <div class="card-top">
+                    <div class="card-ic" style="background:var(--sheet-green-soft);color:var(--sheet-green)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                    </div>
+                    <span class="fmt-tag" style="background:var(--sheet-green-soft);color:var(--sheet-green)">XLSX · TT 22</span>
+                  </div>
+                  <div class="card-title">Sổ điểm, Phổ điểm &amp; Nhận xét</div>
+                  <div class="card-desc">Thay Excel cơ bản: tính ĐTB hệ số, vẽ biểu đồ phổ điểm và tự sinh nhận xét cá nhân hóa.</div>
+                </button>
+
+                <button class="action-card press" onclick="switchView('slides')">
+                  <div class="card-top">
+                    <div class="card-ic" style="background:var(--slide-orange-soft);color:var(--slide-orange)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    </div>
+                    <span class="fmt-tag" style="background:var(--slide-orange-soft);color:var(--slide-orange)">PPTX · 16:9</span>
+                  </div>
+                  <div class="card-title">Bài giảng trình chiếu</div>
+                  <div class="card-desc">Biến giáo án thành bộ slide đẹp mắt, có sơ đồ trực quan, trò chơi khởi động &amp; ghi chú giảng.</div>
+                </button>
+
+                <button class="action-card press" onclick="switchView('exam')">
+                  <div class="card-top">
+                    <div class="card-ic" style="background:var(--exam-purple-soft);color:var(--exam-purple)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </div>
+                    <span class="fmt-tag" style="background:var(--exam-purple-soft);color:var(--exam-purple)">CV 7991 · 4 mã</span>
+                  </div>
+                  <div class="card-title">Ra đề theo ma trận &amp; Trộn đề</div>
+                  <div class="card-desc">Cân tổng 10 điểm, sinh câu Đúng/Sai &amp; Trả lời ngắn, kiểm chứng lời giải &amp; trộn 4 mã đề.</div>
+                </button>
+
+                <button class="action-card press" onclick="switchView('docs'); setDocTab('worksheet')">
+                  <div class="card-top">
+                    <div class="card-ic" style="background:var(--brand-soft);color:var(--brand)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    </div>
+                    <span class="fmt-tag" style="background:var(--brand-soft);color:var(--brand)">Phân hóa</span>
+                  </div>
+                  <div class="card-title">Phiếu học tập &amp; Rubric</div>
+                  <div class="card-desc">Chia 3 mức Cơ bản – Khá – Giỏi bám theo lỗ hổng kiến thức của lớp từ Trí nhớ lớp.</div>
+                </button>
+
+                <button class="action-card press" onclick="switchView('docs'); loadAdminTemplate()">
+                  <div class="card-top">
+                    <div class="card-ic" style="background:var(--gold-soft);color:var(--gold-ink)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M8 10h8M8 14h5"/></svg>
+                    </div>
+                    <span class="fmt-tag" style="background:var(--gold-soft);color:var(--gold-ink)">NĐ 30 · Lõi eGovAI</span>
+                  </div>
+                  <div class="card-title">Hồ sơ tổ CM &amp; Chủ nhiệm</div>
+                  <div class="card-desc">Kế hoạch dạy học, biên bản họp tổ, giấy mời họp phụ huynh đúng thể thức NĐ 30/2020.</div>
+                </button>
+              </div>
+
+              <!-- Smart Composer -->
+              <div class="composer-box">
+                <textarea id="homePrompt" rows="3" placeholder="Mô tả việc thầy cô cần chuẩn bị hoặc đính kèm file Word/Excel...">Soạn KHBD bài "Hằng đẳng thức đáng nhớ" cho lớp 8A1, 2 tiết, có trò chơi khởi động 5 phút và phiếu học tập phân hóa.</textarea>
+                <div class="composer-chips">
+                  <span class="ctx-chip" id="chipClass">Lớp: Toán 8A1</span>
+                  <span class="ctx-chip">SGK Toán 8 T1 (KNTT)</span>
+                  <span class="ctx-chip neutral">Trí nhớ lớp: Đang bật</span>
+                  <div class="spacer"></div>
+                  <button class="btn-outline press" onclick="showToast('Hỗ trợ thả trực tiếp .docx, .xlsx, .pptx, .pdf')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    Đính kèm
+                  </button>
+                  <button class="btn-primary press" onclick="launchFromHome()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    Thực hiện với AI
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Teacher Prompt Suggestions -->
+              <div class="prompt-strip">
+                <span style="font-size:12px;color:var(--faint)">Gợi ý nhanh:</span>
+                <button class="prompt-pill press" onclick="fillPrompt('Tính ĐTB học kỳ I và viết nhận xét cá nhân hóa theo TT 22 cho bảng điểm 8A1','sheets')">✨ Viết nhận xét sổ điểm 8A1</button>
+                <button class="prompt-pill press" onclick="fillPrompt('Chuyển giáo án Bài 3 thành 5 slide PowerPoint có hình vuông (a+b)²','slides')">🎞️ Tạo slide từ giáo án</button>
+                <button class="prompt-pill press" onclick="fillPrompt('Lập ma trận đề giữa kỳ I Toán 8 (90 phút) và trộn 4 mã đề theo CV 7991','exam')">📝 Ma trận &amp; Trộn 4 mã đề</button>
+                <button class="prompt-pill press" onclick="fillPrompt('Soạn biên bản họp tổ Toán – Tin tháng 11 chuẩn NĐ 30/2020','docs')">📄 Biên bản họp tổ CM</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Teaching Profile & Class Memory Drawer -->
+          <aside class="home-aside">
+            <div>
+              <div class="aside-title" style="margin-bottom:8px">
+                <span>Hồ sơ dạy học</span>
+                <button class="aside-link" onclick="showToast('Mở cài đặt hồ sơ giáo viên & trường học')">Sửa hồ sơ</button>
+              </div>
+              <div class="profile-kv">
+                <span>Trường</span><span>THCS Nguyễn Du</span>
+                <span>Môn / Khối</span><span>Toán · Lớp 8</span>
+                <span>Bộ sách</span><span>Kết nối tri thức</span>
+                <span>Mẫu KHBD</span><span>CV 5512 – PL IV</span>
+                <span>Đánh giá</span><span>Thông tư 22/2021</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="aside-title" style="margin-bottom:8px">
+                <span>Học liệu đang mở nhanh</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <button class="file-row press" onclick="switchView('docs')">
+                  <span class="fmt-tag" style="background:var(--doc-blue-soft);color:var(--doc-blue)">DOCX</span>
+                  <div style="min-width:0;flex:1"><div style="font-weight:500;font-size:12.5px">KHBD Bài 3 – Hằng đẳng thức.docx</div><div class="meta">Đã kiểm tra CV 5512 · 2 phút trước</div></div>
+                </button>
+                <button class="file-row press" onclick="switchView('sheets')">
+                  <span class="fmt-tag" style="background:var(--sheet-green-soft);color:var(--sheet-green)">XLSX</span>
+                  <div style="min-width:0;flex:1"><div style="font-weight:500;font-size:12.5px">Sổ điểm GK I – Toán 8A1.xlsx</div><div class="meta">10 HS · Có biểu đồ phổ điểm</div></div>
+                </button>
+                <button class="file-row press" onclick="switchView('slides')">
+                  <span class="fmt-tag" style="background:var(--slide-orange-soft);color:var(--slide-orange)">PPTX</span>
+                  <div style="min-width:0;flex:1"><div style="font-weight:500;font-size:12.5px">Bài giảng Bài 3 (5 slides).pptx</div><div class="meta">Kèm hình minh họa (a+b)²</div></div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="aside-title" style="margin-bottom:8px">
+                <span>Trí nhớ lớp <span id="asideClass">8A1</span></span>
+                <button class="aside-link" onclick="switchView('library')">Xem &amp; sửa</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <div class="mem-card">Đã dạy đến: <strong>Bài 3 – Hằng đẳng thức</strong><small>Nguồn: KHBD Bài 3 (đã duyệt)</small></div>
+                <div class="mem-card">Lớp còn yếu: <strong>khai triển (a − b)² dễ nhầm dấu</strong><small>Nguồn: Điểm 15′ Toán 8A1.xlsx</small></div>
+                <div class="mem-card">Thói quen dạy: <strong>Khởi động trò chơi 5 phút</strong><small>Nguồn: Ghi nhận từ 3 giáo án gần đây</small></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 2. eEdu DOCS (WORD STUDIO) ==================== -->
+      <section class="view" id="view-docs">
+        <div class="split-studio">
+          <!-- Chat Column -->
+          <div class="chat-pane">
+            <div class="chat-head">
+              <span>Trợ lý soạn thảo Docs</span>
+              <span class="edition-pill">Bám SGK KNTT</span>
+            </div>
+            <div class="chat-scroll" id="docsChatLog">
+              <div class="msg-user">Soạn KHBD bài "Hằng đẳng thức đáng nhớ" cho 8A1, 2 tiết, có trò chơi khởi động và phiếu học tập nhóm.</div>
+              <div class="msg-ai">
+                <span>Đã soạn giáo án chuẩn <strong>Phụ lục IV – CV 5512</strong> ở khung văn bản bên phải (đủ 4 hoạt động, 2 tiết).</span>
+                <div class="cite-row">
+                  <span style="font-size:11.5px;color:var(--muted)">Nguồn:</span>
+                  <button class="cite-chip press" onclick="toggleDocsSide('sgk')">SGK Toán 8 T1 · tr. 30</button>
+                  <button class="cite-chip press" onclick="toggleDocsSide('sgk')">tr. 33</button>
+                </div>
+                <span style="font-size:12px;color:var(--muted)">💡 <em>Trí nhớ lớp 8A1:</em> Em còn yếu (a−b)² nên đã nhấn mạnh ví dụ sửa lỗi dấu ở Hoạt động 2.</span>
+                <div class="quick-acts">
+                  <button class="quick-act press" onclick="setDocTab('worksheet')">Mở phiếu học tập</button>
+                  <button class="quick-act press" onclick="switchView('slides')">Sinh Slide bài giảng</button>
+                  <button class="quick-act press" onclick="switchView('exam')">Ra đề 15 phút</button>
+                </div>
+              </div>
+              <div class="msg-user">Thêm 3 bài tập phân hóa (cơ bản – khá – giỏi) vào phần Luyện tập.</div>
+              <div class="msg-ai">
+                <span class="tool-pill"><span class="dot-ok">✓</span> <code>docx_apply</code> · Hoạt động 3</span>
+                <span>Đã cập nhật riêng <strong>Hoạt động 3 – Luyện tập</strong> (tô vàng kim). Thầy cô bấm <strong>Giữ tất cả</strong> để chốt vào bản Word.</span>
+              </div>
+            </div>
+            <div class="chat-compose">
+              <div class="chat-compose-inner">
+                <textarea id="docsPrompt" rows="2" placeholder="Yêu cầu AI sửa 1 mục, ví dụ: Rút gọn HĐ1 còn 5 phút...">Rút gọn HĐ1 còn 5 phút và thêm câu hỏi trắc nghiệm nhanh</textarea>
+                <button class="btn-primary press" onclick="sendDocsChat()">Gửi</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Word Studio Pane -->
+          <div class="office-pane" style="position:relative">
+            <div class="office-head">
+              <div class="doc-tabs">
+                <button class="doc-tab active" data-doctab="lesson" onclick="setDocTab('lesson')">Giáo án (5512)</button>
+                <button class="doc-tab" data-doctab="worksheet" onclick="setDocTab('worksheet')">Phiếu học tập</button>
+                <button class="doc-tab" data-doctab="admin" onclick="setDocTab('admin')">Biên bản tổ CM</button>
+              </div>
+              <div class="spacer"></div>
+              <button class="btn-outline press" onclick="toggleDocsSide('check5512')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                Kiểm tra 5512 (6/6)
+              </button>
+              <button class="btn-outline press" onclick="toggleDocsSide('sgk')">SGK bên cạnh</button>
+              <button class="btn-outline press" onclick="window.print()">In / PDF</button>
+              <button class="btn-primary press" onclick="exportDocToWord()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Xuất Word
+              </button>
+            </div>
+
+            <!-- Office Word Ribbon -->
+            <div class="ribbon">
+              <button class="rb-btn" onclick="docCmd('undo')" title="Hoàn tác (Ctrl+Z)">↶</button>
+              <button class="rb-btn" onclick="docCmd('redo')" title="Làm lại (Ctrl+Y)">↷</button>
+              <span class="rb-sep"></span>
+              <select class="rb-select" onchange="applyDocBlock(this.value); this.value='p';">
+                <option value="p">Văn bản thường</option>
+                <option value="h2">Tiêu đề chính</option>
+                <option value="h3">Mục lớn (I, II...)</option>
+              </select>
+              <select class="rb-select" onchange="applyDocFont(this.value)">
+                <option value="'Tinos', 'Times New Roman', serif">Times New Roman (Chuẩn NĐ30)</option>
+                <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
+              </select>
+              <select class="rb-select" onchange="applyDocSize(this.value)">
+                <option value="15px">14 pt</option>
+                <option value="14px">13 pt</option>
+                <option value="16px">15 pt</option>
+              </select>
+              <span class="rb-sep"></span>
+              <button class="rb-btn" onclick="docCmd('bold')" title="In đậm"><b>B</b></button>
+              <button class="rb-btn" onclick="docCmd('italic')" title="In nghiêng"><i>I</i></button>
+              <button class="rb-btn" onclick="docCmd('underline')" title="Gạch chân"><u>U</u></button>
+              <button class="rb-btn" onclick="docCmd('hiliteColor','#fef08a')" title="Tô vàng đánh dấu">🖍</button>
+              <span class="rb-sep"></span>
+              <button class="rb-btn" onclick="docCmd('justifyLeft')" title="Căn trái">≡</button>
+              <button class="rb-btn" onclick="docCmd('justifyCenter')" title="Căn giữa">≣</button>
+              <button class="rb-btn" onclick="docCmd('insertUnorderedList')" title="Danh sách gạch đầu dòng">•≡</button>
+              <button class="rb-btn" onclick="docCmd('insertOrderedList')" title="Danh sách đánh số">1.≡</button>
+              <span class="rb-sep"></span>
+              <button class="rb-btn" onclick="toggleMathPopover()">∑ Công thức</button>
+              <button class="rb-btn" onclick="insertDocSnippet('table')">⊞ Bảng GV–HS</button>
+              <button class="rb-btn" onclick="insertDocSnippet('svg_square')">◈ Chèn hình AI</button>
+              <button class="rb-btn" onclick="toggleFindBar()">🔍 Tìm &amp; thay</button>
+            </div>
+
+            <!-- Math Symbol Quick Picker -->
+            <div class="math-popover" id="mathPopover">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12px">
+                <span>Chèn nhanh ký hiệu &amp; công thức</span>
+                <button onclick="toggleMathPopover()" style="color:var(--muted)">✕</button>
+              </div>
+              <div class="math-grid">
+                <button class="math-chip" onclick="insertMathText('(a + b)²')">(a + b)²</button>
+                <button class="math-chip" onclick="insertMathText('(a − b)²')">(a − b)²</button>
+                <button class="math-chip" onclick="insertMathText('a² − b²')">a² − b²</button>
+                <button class="math-chip" onclick="insertMathText('√x')">√x</button>
+                <button class="math-chip" onclick="insertMathText('≤')">≤</button>
+                <button class="math-chip" onclick="insertMathText('≥')">≥</button>
+                <button class="math-chip" onclick="insertMathText('≠')">≠</button>
+                <button class="math-chip" onclick="insertMathText('±')">±</button>
+                <button class="math-chip" onclick="insertMathText('∠ABC')">∠ABC</button>
+                <button class="math-chip" onclick="insertMathText('△ABC')">△ABC</button>
+                <button class="math-chip" onclick="insertMathText('π')">π</button>
+                <button class="math-chip" onclick="insertMathText('⇒')">⇒</button>
+              </div>
+            </div>
+
+            <!-- Find & Replace Subbar -->
+            <div class="office-subbar hidden" id="findReplaceBar">
+              <span>Tìm:</span>
+              <input id="findInput" placeholder="vd: 8A1 hoặc [Tên trường]">
+              <span>Thay bằng:</span>
+              <input id="replaceInput" placeholder="vd: 8A2">
+              <button class="btn-primary press" style="padding:4px 10px;font-size:11.5px" onclick="runFindReplace()">Thay tất cả</button>
+              <div class="spacer"></div>
+              <button onclick="toggleFindBar()" style="color:var(--muted)">Đóng</button>
+            </div>
+
+            <!-- AI Track Changes Banner -->
+            <div class="ai-diff-bar" id="docsDiffBar">
+              <span class="ai-dot"></span>
+              <span><strong>Thay đổi do AI:</strong> 1 mục vừa cập nhật (Hoạt động 3 – Luyện tập phân hóa)</span>
+              <div class="spacer"></div>
+              <button class="btn-outline press" style="padding:4px 10px;font-size:12px" onclick="resolveDocDiff(false)">Hoàn tác</button>
+              <button class="btn-primary press" style="padding:4px 10px;font-size:12px" onclick="resolveDocDiff(true)">Giữ tất cả</button>
+            </div>
+
+            <!-- Document Canvas + Optional Inspector -->
+            <div class="docs-canvas-wrap">
+              <div class="paper-scroll">
+                <article class="a4-paper" id="docPaper" contenteditable="true" oninput="updateDocStats()">
+                  <!-- Populated by JS -->
+                </article>
+              </div>
+              <aside class="docs-side-panel hidden" id="docsSidePanel"></aside>
+            </div>
+
+            <div class="office-statusbar" id="docsStatusBar">
+              <span>Khổ A4 · Times New Roman</span>
+              <span id="docWordCount">0 từ</span>
+              <span id="docPageEst">~1 trang</span>
+              <div class="spacer"></div>
+              <span style="color:var(--ok)">✓ Đã lưu tự động cục bộ</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. eEdu SHEETS (GRADEBOOK + CHARTS) ==================== -->
+      <section class="view" id="view-sheets">
+        <div class="split-studio">
+          <!-- AI Data Co-pilot -->
+          <div class="chat-pane">
+            <div class="chat-head">
+              <span>Trợ lý Bảng điểm &amp; Excel</span>
+              <span class="edition-pill">eEdu Sheets</span>
+            </div>
+            <div class="chat-scroll" id="sheetsChatLog">
+              <div class="msg-user">Tính điểm trung bình theo hệ số TT 22 (TX×1, GK×2, CK×3), xếp loại và viết nhận xét học kỳ cho lớp 8A1.</div>
+              <div class="msg-ai">
+                <span class="tool-pill"><span class="dot-ok">✓</span> <code>xlsx_inspect</code> · 10 HS · 8 cột</span>
+                <span class="tool-pill"><span class="dot-ok">✓</span> <code>xlsx_write_cells</code> · Công thức ĐTB &amp; Nhận xét</span>
+                <span>Đã áp dụng công thức <code class="mono">=ROUND((TX1+TX2+GK*2+CK*3)/7,1)</code>, xếp loại và sinh nhận xét cá nhân hóa (tô vàng kim ở cột I–J).</span>
+                <div style="font-size:12px;color:var(--ok);background:var(--ok-soft);padding:6px 9px;border-radius:7px">
+                  🛡️ Tên học sinh đã được mã hóa thành <strong>HS-01..HS-10</strong> trước khi AI viết nhận xét.
+                </div>
+                <div class="quick-acts">
+                  <button class="quick-act press" onclick="filterWeakStudents()">Lọc HS dưới 5.0</button>
+                  <button class="quick-act press" onclick="regenerateComments()">Viết lại nhận xét súc tích</button>
+                  <button class="quick-act press" onclick="toggleChartPanel(true)">Mở biểu đồ phổ điểm</button>
+                </div>
+              </div>
+            </div>
+            <div class="chat-compose">
+              <div class="chat-compose-inner">
+                <textarea id="sheetsPrompt" rows="2" placeholder="Yêu cầu AI xử lý bảng tính...">Lập danh sách 3 em cần phụ đạo hằng đẳng thức</textarea>
+                <button class="btn-primary press" onclick="sendSheetsChat()">Gửi</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spreadsheet Studio -->
+          <div class="office-pane">
+            <div class="office-head">
+              <span class="fmt-tag" style="background:var(--sheet-green-soft);color:var(--sheet-green)">XLSX</span>
+              <strong style="font-size:13px">Sổ điểm GK I – Toán 8A1.xlsx</strong>
+              <span class="edition-pill" id="sheetSaveState">Đã lưu</span>
+              <div class="spacer"></div>
+              <input type="file" id="csvImportInput" accept=".csv,.tsv,.txt" style="display:none" onchange="importCsvFile(this)">
+              <button class="btn-outline press" onclick="document.getElementById('csvImportInput').click()">Nhập CSV</button>
+              <button class="btn-outline press" onclick="toggleChartPanel()">📊 Phổ điểm</button>
+              <button class="btn-primary press" onclick="exportSheetsToCsv()">Xuất Excel (.csv)</button>
+            </div>
+
+            <div class="ribbon">
+              <button class="rb-btn" onclick="addStudentRow()" title="Thêm 1 học sinh mới">+ Thêm HS</button>
+              <button class="rb-btn" onclick="addSampleScoreBoost()" title="Cộng điểm khuyến khích +0.5">∑ Tính lại</button>
+              <button class="rb-btn" id="filterWeakBtn" onclick="filterWeakStudents()">▤ Lọc HS &lt; 5.0</button>
+              <button class="rb-btn" onclick="sortByAvg()">⇅ Sắp xếp ĐTB</button>
+              <span class="rb-sep"></span>
+              <button class="rb-btn" onclick="toggleDecimalPrecision()" id="decBtn">0.0 / 0.00</button>
+              <button class="rb-btn active" id="condFmtBtn" onclick="toggleCondFmt()">🎨 Tô màu điểm yếu</button>
+              <button class="rb-btn" onclick="regenerateComments()">✨ AI viết nhận xét</button>
+            </div>
+
+            <!-- Formula Bar (live editable!) -->
+            <div class="formula-bar">
+              <div class="fx-ref" id="fxRef">G2</div>
+              <div class="fx-label">fx</div>
+              <input class="fx-input" id="fxFormulaInput" value="=ROUND((C2+D2+E2*2+F2*3)/7, 1)" onkeydown="if(event.key==='Enter') applyFormulaBar()" title="Nhập công thức (=SUM, =AVERAGE, =MAX, =MIN) rồi nhấn Enter">
+            </div>
+
+            <!-- AI Diff Bar -->
+            <div class="ai-diff-bar" id="sheetsDiffBar">
+              <span class="ai-dot"></span>
+              <span><strong>AI đã điền 10 ô nhận xét TT 22</strong> — bấm ô điểm để sửa hoặc dán dữ liệu từ Excel</span>
+              <div class="spacer"></div>
+              <button class="btn-outline press" style="padding:4px 10px;font-size:12px" onclick="resolveSheetsDiff(false)">Xóa cột AI</button>
+              <button class="btn-gold press" style="padding:4px 10px;font-size:12px" onclick="resolveSheetsDiff(true)">Giữ tất cả</button>
+            </div>
+
+            <!-- Grid + Live Chart -->
+            <div class="sheets-body">
+              <div class="grid-scroll">
+                <table class="xl-grid" id="gradeTable">
+                  <thead>
+                    <tr>
+                      <th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gradeBody"></tbody>
+                </table>
+              </div>
+              <aside class="chart-panel" id="chartPanel"></aside>
+            </div>
+
+            <div class="sheet-tabs-bar">
+              <button class="sh-tab active" data-shtab="grades" onclick="switchSheetTab('grades', this)">Điểm Toán 8A1</button>
+              <button class="sh-tab" data-shtab="summary" onclick="switchSheetTab('summary', this)">Thống kê tổng hợp</button>
+              <button class="sh-tab" onclick="switchView('exam')">Ma trận đề GK I</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. eEdu SLIDES (POWERPOINT) ==================== -->
+      <section class="view" id="view-slides">
+        <div class="split-studio">
+          <div class="chat-pane">
+            <div class="chat-head">
+              <span>Trợ lý thiết kế Slide</span>
+              <span class="edition-pill">eEdu Slides</span>
+            </div>
+            <div class="chat-scroll" id="slidesChatLog">
+              <div class="msg-user">Tạo bộ slide bài giảng Bài 3 – Hằng đẳng thức từ giáo án, có trò chơi khởi động và hình trực quan (a+b)².</div>
+              <div class="msg-ai">
+                <span class="tool-pill"><span class="dot-ok">✓</span> <code>pptx_create</code> · 5 slides 16:9</span>
+                <span class="tool-pill"><span class="dot-ok">✓</span> <code>visualize</code> · Hình học (a+b)²</span>
+                <span>Đã tạo 5 slide kèm ghi chú lời giảng cho từng trang. Thầy cô có thể đổi màu bảng phấn / khoa học ở thanh trên.</span>
+                <div class="quick-acts">
+                  <button class="quick-act press" onclick="selectSlide(1)">Xem trò chơi khởi động</button>
+                  <button class="quick-act press" onclick="selectSlide(2)">Xem hình minh họa (a+b)²</button>
+                  <button class="quick-act press" onclick="setSlideTheme('board')">Đổi nền bảng phấn</button>
+                </div>
+              </div>
+            </div>
+            <div class="chat-compose">
+              <div class="chat-compose-inner">
+                <textarea id="slidesPrompt" rows="2" placeholder="Ví dụ: Thêm 1 câu hỏi trắc nghiệm ở slide cuối...">Thêm hiệu ứng gợi ý đáp án từng bước</textarea>
+                <button class="btn-primary press" onclick="showToast('AI đã cập nhật hiệu ứng hiển thị từng bước!')">Gửi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="office-pane">
+            <div class="office-head">
+              <span class="fmt-tag" style="background:var(--slide-orange-soft);color:var(--slide-orange)">PPTX</span>
+              <strong style="font-size:13px">Bài giảng Bài 3 – Hằng đẳng thức.pptx</strong>
+              <div class="spacer"></div>
+              <div class="seg">
+                <button class="active" onclick="setSlideTheme('teal',this)">Ngọc lam</button>
+                <button onclick="setSlideTheme('navy',this)">Học thuật tối</button>
+                <button onclick="setSlideTheme('board',this)">Bảng phấn</button>
+              </div>
+              <button class="btn-outline press" onclick="openPresentationMode()">▶ Trình chiếu (F5)</button>
+              <button class="btn-primary press" onclick="exportSlidesHtml()">Xuất bài giảng</button>
+            </div>
+
+            <div class="slide-actions-row">
+              <button class="rb-btn" onclick="addNewSlide('content')">+ Thêm slide mới</button>
+              <button class="rb-btn" onclick="addNewSlide('quiz')">+ Slide câu hỏi nhanh</button>
+              <button class="rb-btn" onclick="duplicateCurrentSlide()">⧉ Nhân bản</button>
+              <button class="rb-btn" onclick="moveCurrentSlide(-1)">↑ Lên</button>
+              <button class="rb-btn" onclick="moveCurrentSlide(1)">↓ Xuống</button>
+              <button class="rb-btn" onclick="deleteCurrentSlide()" style="color:var(--danger)">✕ Xóa slide</button>
+              <div class="spacer"></div>
+              <span style="font-size:11.5px;color:var(--muted);align-self:center">Bấm trực tiếp lên slide để sửa chữ</span>
+            </div>
+
+            <div class="slides-workspace">
+              <div class="filmstrip" id="slideFilmstrip"></div>
+              <div class="slide-stage-col">
+                <div class="slide-stage">
+                  <div class="slide-canvas theme-teal" id="slideCanvas"></div>
+                </div>
+                <div class="speaker-notes" id="speakerNotes"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. EXAM MATRIX & BUILDER ==================== -->
+      <section class="view exam-view" id="view-exam">
+        <div class="stepper">
+          <button class="step-btn done press" onclick="setExamStep(1)">1 · Phạm vi &amp; cấu trúc ✓</button>
+          <button class="step-btn active press" id="examStepBtn2" onclick="setExamStep(2)">2 · Ma trận tự cân 10đ</button>
+          <button class="step-btn press" id="examStepBtn3" onclick="setExamStep(3)">3 · Sinh câu &amp; Deep Solve</button>
+          <button class="step-btn press" id="examStepBtn4" onclick="setExamStep(4)">4 · Trộn 4 mã đề &amp; xuất</button>
+          <div class="spacer"></div>
+          <span class="score-pill ok" id="matrixScorePill">Tổng điểm: 10.0 / 10.0 ✓</span>
+        </div>
+
+        <div class="exam-body">
+          <!-- Left Config Form -->
+          <aside class="panel-card">
+            <div style="font-family:var(--f-display);font-weight:700;font-size:14.5px">Cấu trúc đề (CV 7991)</div>
+            <label class="field">
+              <span>Thời gian làm bài</span>
+              <select id="examDuration" onchange="showToast('Đã cập nhật định mức câu hỏi cho ' + this.value)">
+                <option>90 phút (Giữa kỳ / Cuối kỳ)</option>
+                <option>45 phút (1 tiết)</option>
+                <option>15 phút (Thường xuyên)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Phạm vi kiến thức</span>
+              <input type="text" value="Chương I – II (SGK Toán 8 KNTT)">
+            </label>
+            <div class="field">
+              <span>Định dạng câu hỏi</span>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" checked> Phần I – Nhiều lựa chọn (0.25đ/câu)</label>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" checked> Phần II – Đúng / Sai (1.0đ/câu)</label>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" checked> Phần III – Trả lời ngắn (0.5đ/câu)</label>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox"> Phần IV – Tự luận</label>
+            </div>
+            <div class="field">
+              <span>Kiểm soát chất lượng AI</span>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" checked> Bám SGK trong Thư viện</label>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" checked> Tránh câu đã ra 2 năm gần đây</label>
+              <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" checked> Tự kiểm thử đáp án (Deep Solve)</label>
+            </div>
+            <button class="btn-primary press" style="margin-top:auto;justify-content:center" onclick="setExamStep(3)">Sinh đề theo ma trận →</button>
+          </aside>
+
+          <!-- Right Dynamic Exam Stage -->
+          <section class="panel-card" id="examMainPanel"></section>
+        </div>
+      </section>
+
+      <!-- ==================== 6. LIBRARY, QBANK & CLASS MEMORY ==================== -->
+      <section class="view" id="view-library">
+        <div class="hub-grid">
+          <div class="hub-col">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <h2 style="margin:0;font-family:var(--f-display);font-size:16px">Thư viện SGK &amp; tài liệu</h2>
+              <button class="btn-primary press" onclick="showToast('Chọn file PDF/DOCX để lập chỉ mục cục bộ')">+ Thêm</button>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--muted)">AI chỉ trả lời bám theo nguồn ở đây và dẫn rõ số trang. Xử lý hoàn toàn trên máy.</p>
+            <input type="text" id="libSearch" oninput="filterLib(this.value)" placeholder="Tìm trong SGK (vd: bình phương, hằng đẳng thức)..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--canvas)">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="file-row"><span class="fmt-tag" style="background:var(--danger-soft);color:var(--danger)">PDF</span><div style="flex:1"><strong>SGK Toán 8 – Tập 1 (KNTT)</strong><div class="meta">116 trang · Đã lập chỉ mục</div></div><span style="color:var(--ok);font-size:12px;font-weight:600">Sẵn sàng</span></div>
+              <div class="file-row"><span class="fmt-tag" style="background:var(--danger-soft);color:var(--danger)">PDF</span><div style="flex:1"><strong>Chương trình GDPT 2018 – Toán</strong><div class="meta">Yêu cầu cần đạt · Đã lập chỉ mục</div></div><span style="color:var(--ok);font-size:12px;font-weight:600">Sẵn sàng</span></div>
+              <div class="file-row"><span class="fmt-tag" style="background:var(--doc-blue-soft);color:var(--doc-blue)">DOCX</span><div style="flex:1"><strong>Kế hoạch giáo dục tổ Toán</strong><div class="meta">Phân phối chương trình HK I</div></div><span style="color:var(--ok);font-size:12px;font-weight:600">Sẵn sàng</span></div>
+            </div>
+            <div id="libSearchResults" style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+              <div style="font-weight:600;font-size:12.5px">Trích đoạn tìm thấy</div>
+              <div class="mem-card"><strong>SGK Toán 8 T1 · tr. 33</strong> — “Bình phương của một hiệu bằng bình phương số thứ nhất trừ hai lần tích của số thứ nhất và số thứ hai cộng bình phương số thứ hai.”</div>
+            </div>
+          </div>
+
+          <div class="hub-col">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <h2 style="margin:0;font-family:var(--f-display);font-size:16px">Ngân hàng câu hỏi</h2>
+              <button class="btn-outline press" onclick="showToast('Hỗ trợ nhập hàng loạt từ Word/Excel')">Nhập Excel</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button class="chip-filter active">Hằng đẳng thức</button>
+              <button class="chip-filter">Biết / Hiểu</button>
+              <button class="chip-filter">Chưa dùng năm nay</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+              <div style="padding:10px;border-radius:9px;border:1px solid var(--line)">
+                <strong>Câu 1.</strong> Khai triển (2x − 1)<sup>2</sup>.
+                <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Biết · Trả lời ngắn · Đã dùng: Đề 15′ HK I</div>
+              </div>
+              <div style="padding:10px;border-radius:9px;border:1px solid var(--line)">
+                <strong>Câu 2.</strong> Cho A = (x + 2)<sup>2</sup> − (x − 2)<sup>2</sup>. Xét 4 mệnh đề Đúng/Sai...
+                <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Hiểu · Đúng/Sai · <span style="color:var(--ok)">✓ Đã kiểm chứng Deep Solve</span></div>
+              </div>
+              <div id="dedupeCard" style="padding:10px;border-radius:9px;background:var(--gold-soft);border:1px solid var(--gold-border)">
+                <strong>Câu 3.</strong> Tính nhanh 101<sup>2</sup> − 99<sup>2</sup>.
+                <div style="font-size:11.5px;color:var(--gold-ink);margin:4px 0 8px">⚠️ Gần trùng với Câu #18 đã có trong ngân hàng</div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn-primary press" style="padding:4px 9px;font-size:11.5px" onclick="resolveDedupe('Đã gộp thành 1 câu chuẩn')">Gộp trùng</button>
+                  <button class="btn-outline press" style="padding:4px 9px;font-size:11.5px" onclick="resolveDedupe('Đã giữ cả hai biến thể')">Giữ cả hai</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hub-col">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <h2 style="margin:0;font-family:var(--f-display);font-size:16px">Trí nhớ lớp <span id="memColClass">8A1</span></h2>
+              <button class="btn-outline press" onclick="addMemoryNote()">+ Thêm ghi chú</button>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--muted)">AI tự nhớ tiến độ, điểm yếu của lớp &amp; phong cách dạy của thầy cô. Có thể sửa hoặc xóa bất kỳ dòng nào.</p>
+            <div id="memoryList" style="display:flex;flex-direction:column;gap:8px"></div>
+            <label style="margin-top:auto;display:flex;gap:8px;align-items:center;padding:10px;border-radius:9px;background:var(--ok-soft);color:var(--ok);font-size:12.5px;font-weight:500">
+              <input type="checkbox" checked> Không lưu họ tên thật của học sinh vào trí nhớ AI
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FULLSCREEN PRESENTATION OVERLAY -->
+<div class="present-overlay" id="presentOverlay">
+  <div class="present-stage slide-canvas theme-teal" id="presentStage"></div>
+  <div class="present-hud">
+    <button class="btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2)" onclick="stepPresentation(-1)">← Slide trước</button>
+    <span id="presentCounter" class="num">1 / 5</span>
+    <button class="btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2)" onclick="stepPresentation(1)">Slide tiếp →</button>
+    <button class="btn-gold" onclick="closePresentationMode()">Thoát (Esc)</button>
+  </div>
+</div>
+
+<script>
+// ========== STATE ==========
+const state = {
+  currentView: 'home',
+  currentClass: 'Toán 8A1',
+  docTab: 'lesson',
+  docDiffResolved: false,
+  docsSide: null,
+  sheetsDiffResolved: false,
+  sheetTab: 'grades',
+  filterWeak: false,
+  condFmt: true,
+  decimals: 1,
+  showChart: true,
+  selectedCell: { ref: 'G2', formula: '=ROUND((C2+D2+E2*2+F2*3)/7, 1)', rowIdx: 0, col: 'avg' },
+  slideIndex: 0,
+  slideTheme: 'teal',
+  examStep: 2,
+  examCode: '101',
+  students: [
+    { id: 'HS-01', name: 'Nguyễn Minh An', tx1: 8.5, tx2: 9.0, gk: 8.5, ck: 9.0, aiNote: 'Nắm chắc hằng đẳng thức, trình bày cẩn thận; tiếp tục phát huy bài nâng cao.' },
+    { id: 'HS-02', name: 'Trần Bảo Châu', tx1: 7.5, tx2: 8.0, gk: 7.5, ck: 8.0, aiNote: 'Học đều, cần rèn thêm tốc độ biến đổi biểu thức.' },
+    { id: 'HS-03', name: 'Lê Hoàng Dũng', tx1: 4.5, tx2: 5.0, gk: 4.0, ck: 4.5, aiNote: 'Hay nhầm dấu khi khai triển (a−b)²; cần kèm thêm phiếu bài tập cơ bản.' },
+    { id: 'HS-04', name: 'Phạm Gia Hân', tx1: 9.0, tx2: 9.5, gk: 9.0, ck: 9.5, aiNote: 'Tư duy toán tốt, tích cực hỗ trợ nhóm học tập.' },
+    { id: 'HS-05', name: 'Vũ Đức Khang', tx1: 6.0, tx2: 6.5, gk: 6.0, ck: 6.5, aiNote: 'Đạt chuẩn kiến thức cơ bản, chú ý kiểm tra lại dấu ngoặc.' },
+    { id: 'HS-06', name: 'Hoàng Thảo Linh', tx1: 7.0, tx2: 7.5, gk: 8.0, ck: 7.5, aiNote: 'Có tiến bộ rõ ở bài kiểm tra giữa kỳ.' },
+    { id: 'HS-07', name: 'Đỗ Quốc Minh', tx1: 4.0, tx2: 4.5, gk: 4.5, ck: 4.0, aiNote: 'Cần phụ đạo lại 7 hằng đẳng thức đáng nhớ trước khi sang chương phân tích đa thức.' },
+    { id: 'HS-08', name: 'Ngô Ngọc Nhi', tx1: 8.0, tx2: 8.5, gk: 8.0, ck: 8.5, aiNote: 'Chăm chỉ, nắm vững kiến thức trọng tâm.' },
+    { id: 'HS-09', name: 'Bùi Tuấn Phong', tx1: 5.5, tx2: 6.0, gk: 5.0, ck: 5.5, aiNote: 'Cần làm thêm bài tập nhận dạng hằng đẳng thức.' },
+    { id: 'HS-10', name: 'Đặng Khánh Vy', tx1: 6.5, tx2: 7.0, gk: 7.5, ck: 7.0, aiNote: 'Tiếp thu ổn định, tích cực phát biểu xây dựng bài.' }
+  ],
+  matrix: [
+    { topic: 'Đa thức nhiều biến', mc: [3, 2, 0], tf: [1, 0, 0], sa: [1, 1, 0] },
+    { topic: 'Hằng đẳng thức đáng nhớ', mc: [4, 2, 1], tf: [0, 1, 0], sa: [1, 1, 0] },
+    { topic: 'Phân tích đa thức thành nhân tử', mc: [2, 1, 1], tf: [0, 0, 1], sa: [0, 1, 1] }
+  ],
+  memories: [
+    { text: 'Đã dạy đến Bài 3 – Hằng đẳng thức đáng nhớ', source: 'KHBD Bài 3 (đã duyệt)' },
+    { text: 'Lớp còn yếu: khai triển bình phương một hiệu (dễ sai dấu)', source: 'Điểm 15′ Toán 8A1.xlsx' },
+    { text: 'Phong cách GV: Khởi động trò chơi nhóm 5 phút đầu giờ', source: '3 giáo án gần đây' }
+  ]
+};
+
+// ========== NAVIGATION & THEME ==========
+const VIEW_LABELS = {
+  home: 'Trang chủ & Trợ lý AI',
+  docs: 'eEdu Docs · Soạn giáo án',
+  sheets: 'eEdu Sheets · Sổ điểm & Phổ điểm',
+  slides: 'eEdu Slides · Bài giảng',
+  exam: 'Ra đề & Ma trận (CV 7991)',
+  library: 'Thư viện SGK & Trí nhớ lớp'
+};
+
+function switchView(view) {
+  state.currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  document.getElementById('crumbView').textContent = VIEW_LABELS[view] || view;
+}
+
+function selectClass(btn, name) {
+  state.currentClass = name;
+  document.querySelectorAll('.class-pill').forEach(el => el.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('crumbClass').textContent = name;
+  document.getElementById('heroClass').textContent = name;
+  document.getElementById('asideClass').textContent = name.replace('Toán ', '').replace('Chủ nhiệm ', '');
+  document.getElementById('memColClass').textContent = name.replace('Toán ', '').replace('Chủ nhiệm ', '');
+  document.getElementById('chipClass').textContent = 'Lớp: ' + name;
+  showToast('Đã chuyển ngữ cảnh sang lớp ' + name);
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  showToast(next === 'dark' ? 'Đã bật giao diện Tối dịu mắt' : 'Đã bật giao diện Sáng');
+}
+
+function setAiMode(btn, mode) {
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast('Chế độ AI: ' + mode);
+}
+
+document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+  document.getElementById('workspace').classList.toggle('sidebar-collapsed');
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function fillPrompt(text, targetView) {
+  document.getElementById('homePrompt').value = text;
+  document.getElementById('homePrompt').dataset.target = targetView;
+}
+
+function launchFromHome() {
+  const target = document.getElementById('homePrompt').dataset.target || 'docs';
+  switchView(target);
+  showToast('AI đang mở không gian làm việc phù hợp...');
+}
+
+// ========== eEdu DOCS ==========
+const DOC_TEMPLATES = {
+  lesson: `
+    <h2>KẾ HOẠCH BÀI DẠY</h2>
+    <div class="a4-subtitle"><strong>Bài 3: HẰNG ĐẲNG THỨC ĐÁNG NHỚ</strong> · Môn Toán lớp 8 · Thời gian: 2 tiết</div>
+    <div class="a4-section">I. MỤC TIÊU</div>
+    <p><strong>1. Kiến thức:</strong> Nhận biết và viết được các hằng đẳng thức bình phương của một tổng, bình phương của một hiệu, hiệu hai bình phương <span class="cite-inline" onclick="toggleDocsSide('sgk')">SGK tr. 30</span>.</p>
+    <p><strong>2. Năng lực:</strong> Tư duy và lập luận toán học; giao tiếp toán học khi thảo luận nhóm và giải thích lỗi sai.</p>
+    <p><strong>3. Phẩm chất:</strong> Chăm chỉ, trung thực, trách nhiệm trong hoạt động nhóm.</p>
+    <div class="a4-section">II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU</div>
+    <p>Máy chiếu, 06 bộ thẻ trò chơi <em>"Ghép đôi hằng đẳng thức"</em>, Phiếu học tập số 1–2.</p>
+    <div class="a4-section">III. TIẾN TRÌNH DẠY HỌC</div>
+    <table class="a4-table">
+      <thead><tr><th style="width:42%">Hoạt động của GV &amp; HS</th><th>Nội dung &amp; Sản phẩm dự kiến</th></tr></thead>
+      <tbody>
+        <tr><td><strong>HĐ 1: Mở đầu (5 phút)</strong><br>GV chia 4 nhóm ghép thẻ cặp biểu thức tương đương.</td><td>HS nhận ra (a + b)<sup>2</sup> ≠ a<sup>2</sup> + b<sup>2</sup>, hình thành nhu cầu tìm công thức tổng quát.</td></tr>
+        <tr><td><strong>HĐ 2: Hình thành kiến thức (20 phút)</strong><br>HS quan sát diện tích hình vuông cạnh (a + b) <span class="cite-inline" onclick="toggleDocsSide('sgk')">SGK tr. 31</span>. Lưu ý HS lớp 8A1 tránh quên dấu trừ ở (a − b)<sup>2</sup>.</td><td>
+          <div style="display:flex;align-items:center;gap:12px">
+            <svg width="92" height="92" viewBox="0 0 120 120">
+              <rect x="8" y="8" width="64" height="64" fill="#d7f0ec" stroke="#0b6b63" stroke-width="1.5"/>
+              <rect x="72" y="8" width="40" height="64" fill="#eef4ff" stroke="#1d4ed8"/>
+              <rect x="8" y="72" width="64" height="40" fill="#eef4ff" stroke="#1d4ed8"/>
+              <rect x="72" y="72" width="40" height="40" fill="#fff3c4" stroke="#c99a00"/>
+              <text x="40" y="45" font-size="13" text-anchor="middle" fill="#08514b" font-weight="bold">a²</text>
+              <text x="92" y="45" font-size="12" text-anchor="middle" fill="#1d4ed8">ab</text>
+              <text x="40" y="96" font-size="12" text-anchor="middle" fill="#1d4ed8">ab</text>
+              <text x="92" y="96" font-size="13" text-anchor="middle" fill="#6e5200" font-weight="bold">b²</text>
+            </svg>
+            <div style="font-size:13px">Hình vuông cạnh (a + b) gồm 4 mảnh: (a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>.</div>
+          </div>
+        </td></tr>
+      </tbody>
+    </table>
+    <div id="aiDocBlock" class="ai-changed-block">
+      <strong>HĐ 3: Luyện tập phân hóa (15 phút)</strong> — <em>AI vừa bổ sung theo yêu cầu</em><br>
+      • <strong>Mức Cơ bản:</strong> Khai triển (x + 3)<sup>2</sup> và (2x − 1)<sup>2</sup>.<br>
+      • <strong>Mức Khá:</strong> Tính nhanh 99<sup>2</sup> và 101<sup>2</sup> − 99<sup>2</sup>.<br>
+      • <strong>Mức Giỏi:</strong> Chứng minh x<sup>2</sup> − 4x + 5 &gt; 0 với mọi số thực x.
+    </div>
+    <p><strong>HĐ 4: Vận dụng (5 phút)</strong> — HS về nhà đo kích thước sân trường hình vuông mở rộng thêm 2m mỗi cạnh và viết biểu thức diện tích mới.</p>
+  `,
+  worksheet: `
+    <h2>PHIẾU HỌC TẬP SỐ 1 – TOÁN 8A1</h2>
+    <div class="a4-subtitle">Chủ đề: Bình phương một tổng, một hiệu · Thời gian: 12 phút · Nhóm: ______</div>
+    <table class="a4-table">
+      <thead><tr><th>Mức độ</th><th>Nhiệm vụ học tập</th><th style="width:120px">Tự đánh giá</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Cơ bản</strong></td><td>Điền vào chỗ trống:<br>a) (x + 5)<sup>2</sup> = x<sup>2</sup> + … + 25<br>b) (2y − 3)<sup>2</sup> = … − 12y + 9</td><td>☐ Đạt<br>☐ Cần sửa</td></tr>
+        <tr><td><strong>Khá</strong></td><td>Phát hiện lỗi sai của bạn Nam: (x − 4)<sup>2</sup> = x<sup>2</sup> − 4x + 16. Hãy sửa lại cho đúng.</td><td>☐ Đạt<br>☐ Cần sửa</td></tr>
+        <tr><td><strong>Vận dụng</strong></td><td>Tính nhanh diện tích tấm bìa hình vuông cạnh 98 cm bằng hằng đẳng thức.</td><td>☐ Đạt<br>☐ Cần sửa</td></tr>
+      </tbody>
+    </table>
+  `,
+  admin: `
+    <table class="a4-table" style="border:none">
+      <tbody>
+        <tr>
+          <td style="border:none;text-align:center;width:45%">TRƯỜNG THCS NGUYỄN DU<br><strong>TỔ TOÁN – TIN HỌC</strong><br>———</td>
+          <td style="border:none;text-align:center"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br><strong>Độc lập – Tự do – Hạnh phúc</strong><br>———</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>BIÊN BẢN HỌP TỔ CHUYÊN MÔN THÁNG 11</h2>
+    <div class="a4-subtitle">Về việc sinh hoạt chuyên môn theo nghiên cứu bài học (Chủ đề Hằng đẳng thức)</div>
+    <p><strong>1. Thời gian, địa điểm:</strong> 14h00 ngày 28/11/2026 tại phòng Hội đồng sư phạm.</p>
+    <p><strong>2. Thành phần:</strong> 08/08 giáo viên tổ Toán – Tin học có mặt đầy đủ.</p>
+    <p><strong>3. Nội dung thảo luận:</strong> Thống nhất phân hóa phiếu học tập cho học sinh còn nhầm dấu khi khai triển (a − b)<sup>2</sup>; dự giờ tiết chuyên đề tại lớp 8A1.</p>
+  `
+};
+
+function setDocTab(tab) {
+  state.docTab = tab;
+  document.querySelectorAll('.doc-tab').forEach(b => b.classList.toggle('active', b.dataset.doctab === tab));
+  document.getElementById('docPaper').innerHTML = DOC_TEMPLATES[tab];
+  document.getElementById('docsDiffBar').classList.toggle('hidden', tab !== 'lesson' || state.docDiffResolved);
+  updateDocStats();
+}
+function loadAdminTemplate() { setDocTab('admin'); }
+
+function updateDocStats() {
+  const txt = (document.getElementById('docPaper').innerText || '').trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  document.getElementById('docWordCount').textContent = `${words} từ`;
+  document.getElementById('docPageEst').textContent = `~${Math.max(1, Math.ceil(words / 350))} trang A4`;
+}
+
+function downloadBlob(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function exportDocToWord() {
+  const titleMap = { lesson: 'KHBD-Bai3-HangDangThuc', worksheet: 'Phieu-hoc-tap-8A1', admin: 'Bien-ban-hop-to-CM' };
+  const body = document.getElementById('docPaper').innerHTML;
+  const wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page{size:A4;margin:20mm 15mm 20mm 30mm}body{font-family:'Times New Roman',serif;font-size:14pt;line-height:1.5}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:6px 8px;vertical-align:top}h2{text-align:center}</style></head><body>${body}</body></html>`;
+  downloadBlob(`${titleMap[state.docTab] || 'Tai-lieu'}.doc`, '\ufeff' + wordHtml, 'application/msword;charset=utf-8');
+  showToast('Đã tải xuống tệp Word (.doc) chuẩn A4!');
+}
+
+function resolveDocDiff(accept) {
+  const blk = document.getElementById('aiDocBlock');
+  if (!blk) return;
+  if (accept) {
+    blk.classList.add('accepted');
+    state.docDiffResolved = true;
+    document.getElementById('docsDiffBar').classList.add('hidden');
+    showToast('Đã giữ phần Luyện tập phân hóa vào bản chính thức');
+  } else {
+    blk.remove();
+    state.docDiffResolved = true;
+    document.getElementById('docsDiffBar').classList.add('hidden');
+    showToast('Đã hoàn tác thay đổi của AI');
+  }
+  updateDocStats();
+}
+
+function docCmd(cmd, val = null) { document.execCommand(cmd, false, val); updateDocStats(); }
+function applyDocBlock(tag) { document.execCommand('formatBlock', false, tag); }
+function applyDocFont(f) { document.getElementById('docPaper').style.fontFamily = f; }
+function applyDocSize(s) { document.getElementById('docPaper').style.fontSize = s; }
+function toggleMathPopover() { document.getElementById('mathPopover').classList.toggle('open'); }
+function insertMathText(sym) {
+  document.getElementById('docPaper').focus();
+  document.execCommand('insertText', false, ' ' + sym + ' ');
+  document.getElementById('mathPopover').classList.remove('open');
+  updateDocStats();
+}
+function toggleFindBar() { document.getElementById('findReplaceBar').classList.toggle('hidden'); }
+function runFindReplace() {
+  const findVal = document.getElementById('findInput').value;
+  const repVal = document.getElementById('replaceInput').value;
+  if (!findVal) return;
+  const paper = document.getElementById('docPaper');
+  const escaped = findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const count = (paper.innerHTML.match(new RegExp(escaped, 'g')) || []).length;
+  paper.innerHTML = paper.innerHTML.split(findVal).join(repVal);
+  updateDocStats();
+  showToast(`Đã thay thế ${count} vị trí "${findVal}"`);
+}
+function insertDocSnippet(kind) {
+  const paper = document.getElementById('docPaper');
+  if (kind === 'svg_square') {
+    paper.insertAdjacentHTML('beforeend', `<div style="margin:10px 0;padding:10px;border:1px dashed #0b6b63;border-radius:6px;display:flex;align-items:center;gap:12px"><svg width="88" height="88" viewBox="0 0 120 120"><polygon points="15,100 105,100 15,20" fill="#e6f2f0" stroke="#0b6b63" stroke-width="2"/><rect x="15" y="88" width="12" height="12" fill="none" stroke="#0b6b63"/></svg><span style="font-size:13px">Hình minh họa tam giác vuông ABC (vuông tại A) do AI tạo.</span></div>`);
+  } else {
+    paper.insertAdjacentHTML('beforeend', '<table class="a4-table"><thead><tr><th>Hoạt động của GV</th><th>Hoạt động của HS</th></tr></thead><tbody><tr><td>Giao nhiệm vụ...</td><td>Thảo luận nhóm...</td></tr></tbody></table>');
+  }
+  updateDocStats();
+  showToast('Đã chèn vào cuối tài liệu');
+}
+
+function toggleDocsSide(mode) {
+  const panel = document.getElementById('docsSidePanel');
+  if (state.docsSide === mode && !panel.classList.contains('hidden')) {
+    panel.classList.add('hidden');
+    state.docsSide = null;
+    return;
+  }
+  state.docsSide = mode;
+  panel.classList.remove('hidden');
+  if (mode === 'check5512') {
+    panel.innerHTML = `
+      <div style="font-family:var(--f-display);font-weight:700;font-size:14px">Kiểm tra theo CV 5512</div>
+      <div class="check-item"><span class="check-ok">✓</span><div><strong>Mục tiêu 3 thành phần</strong><br><span style="color:var(--muted)">Đủ Kiến thức, Năng lực, Phẩm chất</span></div></div>
+      <div class="check-item"><span class="check-ok">✓</span><div><strong>Thiết bị &amp; học liệu</strong><br><span style="color:var(--muted)">Đã liệt kê phiếu &amp; bộ thẻ</span></div></div>
+      <div class="check-item"><span class="check-ok">✓</span><div><strong>HĐ 1: Mở đầu</strong><br><span style="color:var(--muted)">Có tình huống tạo nhu cầu</span></div></div>
+      <div class="check-item"><span class="check-ok">✓</span><div><strong>HĐ 2: Hình thành KT</strong><br><span style="color:var(--muted)">Có hình trực quan &amp; dẫn SGK</span></div></div>
+      <div class="check-item"><span class="check-ok">✓</span><div><strong>HĐ 3: Luyện tập</strong><br><span style="color:var(--muted)">Phân hóa 3 mức độ</span></div></div>
+      <div class="check-item"><span class="check-ok">✓</span><div><strong>HĐ 4: Vận dụng</strong><br><span style="color:var(--muted)">Gắn thực tế đo sân trường</span></div></div>
+    `;
+  } else {
+    panel.innerHTML = `
+      <div style="font-family:var(--f-display);font-weight:700;font-size:14px">SGK Toán 8 – Tập 1 (KNTT)</div>
+      <div class="mem-card"><strong>Trang 30 · Khởi động</strong><br>Tính diện tích hình vuông có cạnh là (a + b) theo hai cách khác nhau để rút ra (a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup>.</div>
+      <div class="mem-card"><strong>Trang 33 · Bình phương một hiệu</strong><br>(a − b)<sup>2</sup> = a<sup>2</sup> − 2ab + b<sup>2</sup>. Lưu ý học sinh thường viết nhầm thành a<sup>2</sup> − b<sup>2</sup>.</div>
+    `;
+  }
+}
+
+function sendDocsChat() {
+  const inp = document.getElementById('docsPrompt');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const log = document.getElementById('docsChatLog');
+  log.insertAdjacentHTML('beforeend', `<div class="msg-user">${txt}</div><div class="msg-ai"><span class="tool-pill"><span class="dot-ok">✓</span> <code>docx_apply</code> · Đã áp dụng</span><span>Đã cập nhật theo yêu cầu "${txt}" ngay trong trang soạn thảo bên phải.</span></div>`);
+  log.scrollTop = log.scrollHeight;
+  inp.value = '';
+  showToast('AI đã cập nhật văn bản');
+}
+
+// ========== eEdu SHEETS (WITH LIVE FORMULA ENGINE & CSV) ==========
+function calcAvg(s) {
+  const factor = Math.pow(10, state.decimals);
+  return Math.round(((s.tx1 + s.tx2 + s.gk * 2 + s.ck * 3) / 7) * factor) / factor;
+}
+function classifyGrade(avg) {
+  if (avg >= 8.0) return { label: 'Tốt', cls: 'grade-tot' };
+  if (avg >= 6.5) return { label: 'Khá', cls: 'grade-kha' };
+  if (avg >= 5.0) return { label: 'Đạt', cls: 'grade-dat' };
+  return { label: 'Chưa đạt', cls: 'grade-chuadat' };
+}
+
+function getColValues(colLetter) {
+  const map = { C: 'tx1', D: 'tx2', E: 'gk', F: 'ck' };
+  if (colLetter === 'G') return state.students.map(calcAvg);
+  const k = map[colLetter];
+  return k ? state.students.map(s => s[k]) : [];
+}
+
+function evalSheetFormula(expr) {
+  if (!expr || !expr.startsWith('=')) return expr;
+  try {
+    let body = expr.slice(1).trim().toUpperCase();
+    body = body.replace(/(SUM|AVERAGE|MAX|MIN)\(([A-Z])(\d+):([A-Z])(\d+)\)/g, (_, fn, c1, r1, c2, r2) => {
+      const vals = getColValues(c1).slice(Math.max(0, Number(r1) - 2), Number(r2) - 1);
+      if (!vals.length) return 0;
+      if (fn === 'SUM') return vals.reduce((a, b) => a + b, 0);
+      if (fn === 'AVERAGE') return vals.reduce((a, b) => a + b, 0) / vals.length;
+      if (fn === 'MAX') return Math.max(...vals);
+      if (fn === 'MIN') return Math.min(...vals);
+      return 0;
+    });
+    body = body.replace(/\b([CDEFG])(\d+)\b/g, (_, col, row) => {
+      const idx = Number(row) - 2;
+      const s = state.students[idx];
+      if (!s) return 0;
+      if (col === 'G') return calcAvg(s);
+      const map = { C: 'tx1', D: 'tx2', E: 'gk', F: 'ck' };
+      return s[map[col]] ?? 0;
+    });
+    body = body.replace(/\bROUND\(/g, '((v,d)=>Math.round(v*Math.pow(10,d))/Math.pow(10,d))(');
+    const val = Function(`"use strict"; return (${body});`)();
+    return Number.isFinite(val) ? Number(val.toFixed(state.decimals)) : '#ERR';
+  } catch {
+    return '#ERR';
+  }
+}
+
+function renderGradebook() {
+  const tbody = document.getElementById('gradeBody');
+  if (state.sheetTab === 'summary') {
+    const avgs = state.students.map(calcAvg);
+    const avgClass = (avgs.reduce((a, b) => a + b, 0) / avgs.length).toFixed(2);
+    const cntTot = avgs.filter(x => x >= 8).length;
+    const cntKha = avgs.filter(x => x >= 6.5 && x < 8).length;
+    const cntDat = avgs.filter(x => x >= 5 && x < 6.5).length;
+    const cntChua = avgs.filter(x => x < 5).length;
+    tbody.innerHTML = `
+      <tr class="col-head"><td class="rh">1</td><td>Lớp</td><td>Sĩ số</td><td>Tốt (≥8)</td><td>Khá</td><td>Đạt</td><td>Chưa đạt</td><td>ĐTB lớp</td><td>Tỉ lệ đạt</td><td>Đề xuất của AI</td></tr>
+      <tr><td class="rh">2</td><td><strong>Toán 8A1</strong></td><td class="num-cell">${avgs.length}</td><td class="num-cell">${cntTot}</td><td class="num-cell">${cntKha}</td><td class="num-cell">${cntDat}</td><td class="num-cell" style="color:var(--danger);font-weight:700">${cntChua}</td><td class="num-cell"><strong>${avgClass}</strong></td><td class="num-cell">${Math.round(((avgs.length - cntChua) / avgs.length) * 100)}%</td><td>Tổ chức ôn tập phụ đạo nhóm (a − b)² cho ${cntChua} HS</td></tr>
+      <tr><td class="rh">3</td><td><strong>Toán 8A2</strong></td><td class="num-cell">36</td><td class="num-cell">11</td><td class="num-cell">14</td><td class="num-cell">9</td><td class="num-cell">2</td><td class="num-cell"><strong>7.24</strong></td><td class="num-cell">94%</td><td>Tiến độ ổn định, có thể tăng bài vận dụng thực tế</td></tr>
+    `;
+    renderChartPanel();
+    return;
+  }
+
+  let list = state.students.map((s, idx) => ({ ...s, origIdx: idx, avg: calcAvg(s) }));
+  if (state.filterWeak) list = list.filter(s => s.avg < 5.0);
+
+  let html = `<tr class="col-head"><td class="rh">1</td><td style="white-space:nowrap">Mã</td><td style="white-space:nowrap">Họ và tên</td><td>TX1</td><td>TX2</td><td>GK (×2)</td><td>CK (×3)</td><td>ĐTB</td><td style="white-space:nowrap">Xếp loại</td><td style="min-width:250px">Nhận xét AI (TT 22)</td></tr>`;
+  list.forEach((s, i) => {
+    const rowNum = i + 2;
+    const g = classifyGrade(s.avg);
+    const aiCls = state.sheetsDiffResolved ? 'ai-cell accepted' : 'ai-cell';
+    const avgBg = state.condFmt ? (s.avg < 5 ? 'background:var(--danger-soft);color:var(--danger)' : s.avg >= 8 ? 'background:var(--ok-soft);color:var(--ok)' : '') : '';
+    html += `<tr>
+      <td class="rh">${rowNum}</td>
+      <td class="mono" style="color:var(--faint);white-space:nowrap">${s.id}</td>
+      <td style="font-weight:500;white-space:nowrap" contenteditable="true" onblur="state.students[${s.origIdx}].name=this.innerText.trim()">${s.name}</td>
+      <td class="score-input"><input type="number" step="0.5" min="0" max="10" value="${s.tx1}" onchange="updateScore(${s.origIdx},'tx1',this.value)" onfocus="selectFormula('C${rowNum}',${s.tx1},${s.origIdx},'tx1')"></td>
+      <td class="score-input"><input type="number" step="0.5" min="0" max="10" value="${s.tx2}" onchange="updateScore(${s.origIdx},'tx2',this.value)" onfocus="selectFormula('D${rowNum}',${s.tx2},${s.origIdx},'tx2')"></td>
+      <td class="score-input"><input type="number" step="0.5" min="0" max="10" value="${s.gk}" onchange="updateScore(${s.origIdx},'gk',this.value)" onfocus="selectFormula('E${rowNum}',${s.gk},${s.origIdx},'gk')"></td>
+      <td class="score-input"><input type="number" step="0.5" min="0" max="10" value="${s.ck}" onchange="updateScore(${s.origIdx},'ck',this.value)" onfocus="selectFormula('F${rowNum}',${s.ck},${s.origIdx},'ck')"></td>
+      <td class="num-cell" style="font-weight:700;cursor:pointer;${avgBg}" onclick="selectFormula('G${rowNum}','=ROUND((C${rowNum}+D${rowNum}+E${rowNum}*2+F${rowNum}*3)/7, ${state.decimals})',${s.origIdx},'avg')">${s.avg.toFixed(state.decimals)}</td>
+      <td style="white-space:nowrap"><span class="grade-badge ${g.cls}">${g.label}</span></td>
+      <td class="${aiCls}" contenteditable="true" onblur="state.students[${s.origIdx}].aiNote=this.innerText.trim()">${s.aiNote}</td>
+    </tr>`;
+  });
+
+  const lastR = list.length + 1;
+  if (list.length > 0) {
+    const avgTx1 = evalSheetFormula(`=AVERAGE(C2:C${lastR})`);
+    const avgTx2 = evalSheetFormula(`=AVERAGE(D2:D${lastR})`);
+    const avgGk = evalSheetFormula(`=AVERAGE(E2:E${lastR})`);
+    const avgCk = evalSheetFormula(`=AVERAGE(F2:F${lastR})`);
+    const avgAll = evalSheetFormula(`=AVERAGE(G2:G${lastR})`);
+    html += `<tr class="sum-row">
+      <td class="rh">${lastR + 1}</td><td></td><td>Trung bình lớp (=AVERAGE)</td>
+      <td class="num-cell" style="text-align:center">${avgTx1}</td>
+      <td class="num-cell" style="text-align:center">${avgTx2}</td>
+      <td class="num-cell" style="text-align:center">${avgGk}</td>
+      <td class="num-cell" style="text-align:center">${avgCk}</td>
+      <td class="num-cell" onclick="selectFormula('G${lastR + 1}','=AVERAGE(G2:G${lastR})')" style="cursor:pointer">${avgAll}</td>
+      <td colspan="2" style="font-weight:500;color:var(--muted)">Cao nhất: ${evalSheetFormula(`=MAX(G2:G${lastR})`)} · Thấp nhất: ${evalSheetFormula(`=MIN(G2:G${lastR})`)}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+  renderChartPanel();
+}
+
+function selectFormula(ref, formula, rowIdx, col) {
+  state.selectedCell = { ref, formula: String(formula), rowIdx, col };
+  document.getElementById('fxRef').textContent = ref;
+  document.getElementById('fxFormulaInput').value = formula;
+}
+
+function applyFormulaBar() {
+  const raw = document.getElementById('fxFormulaInput').value.trim();
+  const { rowIdx, col } = state.selectedCell;
+  const val = raw.startsWith('=') ? evalSheetFormula(raw) : parseFloat(raw);
+  if (rowIdx !== undefined && col && col !== 'avg' && Number.isFinite(val)) {
+    state.students[rowIdx][col] = Math.max(0, Math.min(10, val));
+    renderGradebook();
+    showToast(`Đã áp dụng công thức cho ${state.selectedCell.ref} = ${val}`);
+  } else {
+    showToast(`Kết quả công thức: ${val}`);
+  }
+}
+
+function addStudentRow() {
+  const n = state.students.length + 1;
+  const id = 'HS-' + String(n).padStart(2, '0');
+  state.students.push({ id, name: 'Học sinh mới ' + n, tx1: 7.0, tx2: 7.0, gk: 7.0, ck: 7.0, aiNote: 'Chưa có nhận xét AI.' });
+  renderGradebook();
+  showToast('Đã thêm dòng ' + id);
+}
+
+function switchSheetTab(tab, btn) {
+  state.sheetTab = tab;
+  document.querySelectorAll('.sh-tab[data-shtab]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGradebook();
+}
+
+function toggleDecimalPrecision() {
+  state.decimals = state.decimals === 1 ? 2 : 1;
+  renderGradebook();
+  showToast(`Định dạng số: ${state.decimals} chữ số thập phân`);
+}
+
+function toggleCondFmt() {
+  state.condFmt = !state.condFmt;
+  document.getElementById('condFmtBtn').classList.toggle('active', state.condFmt);
+  renderGradebook();
+}
+
+function exportSheetsToCsv() {
+  const rows = [['MaHS', 'HoTen', 'TX1', 'TX2', 'GK', 'CK', 'DTB', 'XepLoai', 'NhanXetAI']];
+  state.students.forEach(s => {
+    const avg = calcAvg(s).toFixed(state.decimals);
+    const g = classifyGrade(Number(avg)).label;
+    rows.push([s.id, `"${s.name}"`, s.tx1, s.tx2, s.gk, s.ck, avg, `"${g}"`, `"${s.aiNote.replace(/"/g, '""')}"`]);
+  });
+  const csv = '\ufeff' + rows.map(r => r.join(',')).join('\n');
+  downloadBlob('So-diem-Toan-8A1.csv', csv, 'text/csv;charset=utf-8');
+  showToast('Đã xuất Sổ điểm 8A1 (.csv mở trực tiếp bằng Excel)!');
+}
+
+function importCsvFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result).split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return;
+    const imported = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(/[,\t;]/).map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length >= 6) {
+        imported.push({
+          id: cols[0] || `HS-${String(i).padStart(2, '0')}`,
+          name: cols[1] || `Học sinh ${i}`,
+          tx1: parseFloat(cols[2]) || 0,
+          tx2: parseFloat(cols[3]) || 0,
+          gk: parseFloat(cols[4]) || 0,
+          ck: parseFloat(cols[5]) || 0,
+          aiNote: cols[8] || 'Đã nhập từ tệp CSV.'
+        });
+      }
+    }
+    if (imported.length) {
+      state.students = imported;
+      renderGradebook();
+      showToast(`Đã nhập ${imported.length} học sinh từ ${file.name}`);
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function updateScore(idx, key, val) {
+  const n = Math.max(0, Math.min(10, parseFloat(val) || 0));
+  state.students[idx][key] = n;
+  document.getElementById('sheetSaveState').textContent = 'Đã tự tính lại';
+  renderGradebook();
+}
+
+function renderChartPanel() {
+  const panel = document.getElementById('chartPanel');
+  panel.classList.toggle('hidden', !state.showChart);
+  if (!state.showChart) return;
+  const avgs = state.students.map(calcAvg);
+  const mean = (avgs.reduce((a, b) => a + b, 0) / avgs.length).toFixed(2);
+  const passRate = Math.round((avgs.filter(x => x >= 5).length / avgs.length) * 100);
+  const bins = [
+    { label: 'Tốt (≥8)', count: avgs.filter(x => x >= 8).length, color: '#1a7f4b' },
+    { label: 'Khá (6.5–7.9)', count: avgs.filter(x => x >= 6.5 && x < 8).length, color: '#1d4ed8' },
+    { label: 'Đạt (5–6.4)', count: avgs.filter(x => x >= 5 && x < 6.5).length, color: '#64748b' },
+    { label: 'Chưa đạt (<5)', count: avgs.filter(x => x < 5).length, color: '#b91c1c' }
+  ];
+  const maxC = Math.max(1, ...bins.map(b => b.count));
+
+  panel.innerHTML = `
+    <div style="font-family:var(--f-display);font-weight:700;font-size:14px">Thống kê phổ điểm 8A1</div>
+    <div class="kpi-grid">
+      <div class="kpi-box"><small>ĐTB cả lớp</small><strong class="num">${mean}</strong></div>
+      <div class="kpi-box"><small>Tỉ lệ đạt (≥5.0)</small><strong class="num" style="color:var(--ok)">${passRate}%</strong></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      ${bins.map(b => `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${b.label}</span><strong class="num">${b.count} HS</strong></div>
+          <div style="height:8px;border-radius:999px;background:var(--sunken);overflow:hidden">
+            <div style="height:100%;width:${(b.count / maxC) * 100}%;background:${b.color};border-radius:999px;transition:width 240ms ease"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="mem-card" style="margin-top:auto">
+      <strong>Gợi ý từ AI:</strong><br>Có ${bins[3].count} em dưới 5.0 (HS-03, HS-07). Thầy cô có thể bấm <em>Lọc HS &lt; 5.0</em> hoặc giao phiếu ôn tập cơ bản.
+    </div>
+  `;
+}
+
+function toggleChartPanel(force) {
+  state.showChart = typeof force === 'boolean' ? force : !state.showChart;
+  renderChartPanel();
+}
+function filterWeakStudents() {
+  state.filterWeak = !state.filterWeak;
+  document.getElementById('filterWeakBtn').classList.toggle('active', state.filterWeak);
+  renderGradebook();
+}
+function sortByAvg() {
+  state.students.sort((a, b) => calcAvg(a) - calcAvg(b));
+  renderGradebook();
+  showToast('Đã sắp xếp ĐTB từ thấp đến cao');
+}
+function addSampleScoreBoost() {
+  state.students.forEach(s => { s.tx2 = Math.min(10, Math.round((s.tx2 + 0.5) * 10) / 10); });
+  renderGradebook();
+  showToast('Đã cập nhật TX2 +0.5 và tính lại toàn bảng');
+}
+function regenerateComments() {
+  state.sheetsDiffResolved = false;
+  document.getElementById('sheetsDiffBar').classList.remove('hidden');
+  state.students.forEach(s => {
+    const avg = calcAvg(s);
+    s.aiNote = avg >= 8 ? 'Hoàn thành tốt chuẩn kiến thức, tư duy nhanh.' : avg >= 5 ? 'Đạt yêu cầu, cần rèn thêm độ chính xác phép tính.' : 'Cần phụ đạo ngay phần khai triển hằng đẳng thức cơ bản.';
+  });
+  renderGradebook();
+  showToast('AI đã viết lại nhận xét theo TT 22');
+}
+function resolveSheetsDiff(keep) {
+  state.sheetsDiffResolved = true;
+  document.getElementById('sheetsDiffBar').classList.add('hidden');
+  if (!keep) state.students.forEach(s => { s.aiNote = ''; });
+  renderGradebook();
+  showToast(keep ? 'Đã giữ toàn bộ nhận xét AI' : 'Đã xóa cột nhận xét AI');
+}
+function sendSheetsChat() {
+  const inp = document.getElementById('sheetsPrompt');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const log = document.getElementById('sheetsChatLog');
+  log.insertAdjacentHTML('beforeend', `<div class="msg-user">${txt}</div><div class="msg-ai"><span class="tool-pill"><span class="dot-ok">✓</span> <code>xlsx_query</code></span><span>2 học sinh cần phụ đạo: <strong>HS-03</strong> (ĐTB 4.4) và <strong>HS-07</strong> (ĐTB 4.2). Đã đánh dấu đỏ trong bảng.</span></div>`);
+  log.scrollTop = log.scrollHeight;
+  inp.value = '';
+}
+
+// ========== eEdu SLIDES ==========
+const SLIDES = [
+  {
+    title: 'Bài 3: Hằng đẳng thức đáng nhớ',
+    tag: 'Toán 8 · Kết nối tri thức',
+    body: `<div style="margin:auto 0"><div style="font-size:13px;opacity:.75;margin-bottom:8px">CHƯƠNG I · ĐẠI SỐ 8 · TIẾT 1–2</div><div style="font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1.2;margin-bottom:14px">NHỮNG HẰNG ĐẲNG THỨC<br>ĐÁNG NHỚ</div><div style="display:inline-flex;gap:10px;font-size:13px;padding:7px 14px;border-radius:999px;background:rgba(11,107,99,0.12)">Bình phương một tổng · Bình phương một hiệu · Hiệu hai bình phương</div></div>`,
+    notes: 'Giới thiệu nhanh mục tiêu tiết học: cuối giờ học sinh viết đúng và áp dụng được 3 hằng đẳng thức đầu tiên.'
+  },
+  {
+    title: 'Khởi động: Trò chơi Ghép đôi (5 phút)',
+    tag: 'Hoạt động 1 · Mở đầu',
+    body: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;margin:auto 0">
+      <div style="padding:16px;border-radius:12px;background:rgba(11,107,99,0.08);border:1px solid rgba(11,107,99,0.2)"><strong>Nhóm A / B đặt câu hỏi:</strong><br><br>Bạn Minh viết: (x + 2)<sup>2</sup> = x<sup>2</sup> + 4.<br>Theo em đúng hay sai? Vì sao?</div>
+      <div style="padding:16px;border-radius:12px;background:rgba(242,194,48,0.18);border:1.5px solid #e5b726"><strong>Thử nhanh với x = 1:</strong><br><br>Vế trái: (1 + 2)<sup>2</sup> = 9<br>Vế phải: 1<sup>2</sup> + 4 = 5 → <strong>Thiếu 4x!</strong></div>
+    </div>`,
+    notes: 'Cho 4 nhóm giơ thẻ nhanh trong 3 phút. Nhấn mạnh sai lầm phổ biến nhất là quên số hạng 2ab.'
+  },
+  {
+    title: 'Trực quan hóa: (a + b)² = a² + 2ab + b²',
+    tag: 'Hoạt động 2 · Hình thành kiến thức',
+    body: `<div style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;margin:auto 0">
+      <svg width="210" height="210" viewBox="0 0 120 120">
+        <rect x="8" y="8" width="64" height="64" fill="#d7f0ec" stroke="#0b6b63" stroke-width="1.5"/>
+        <rect x="72" y="8" width="40" height="64" fill="#dbeafe" stroke="#1d4ed8"/>
+        <rect x="8" y="72" width="64" height="40" fill="#dbeafe" stroke="#1d4ed8"/>
+        <rect x="72" y="72" width="40" height="40" fill="#fef08a" stroke="#ca8a04"/>
+        <text x="40" y="45" font-size="14" text-anchor="middle" fill="#08514b" font-weight="bold">a²</text>
+        <text x="92" y="45" font-size="13" text-anchor="middle" fill="#1d4ed8">ab</text>
+        <text x="40" y="96" font-size="13" text-anchor="middle" fill="#1d4ed8">ab</text>
+        <text x="92" y="96" font-size="14" text-anchor="middle" fill="#854d0e" font-weight="bold">b²</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:16px">
+        <div>• Diện tích hình vuông lớn: (a + b)<sup>2</sup></div>
+        <div>• Tổng 4 mảnh ghép: a<sup>2</sup> + ab + ab + b<sup>2</sup></div>
+        <div style="padding:10px 14px;border-radius:10px;background:rgba(11,107,99,0.12);font-weight:700;font-size:18px">(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></div>
+      </div>
+    </div>`,
+    notes: 'Chiếu hình cắt ghép diện tích hình vuông cạnh (a+b). Dẫn nguồn SGK Toán 8 T1 trang 31.'
+  },
+  {
+    title: 'Lưu ý sửa lỗi cho lớp 8A1: (a − b)²',
+    tag: 'Theo trí nhớ lớp 8A1',
+    body: `<div style="display:flex;flex-direction:column;gap:14px;margin:auto 0;font-size:17px">
+      <div style="padding:12px 16px;border-radius:10px;background:rgba(185,28,28,0.12)">❌ Hay nhầm dấu: (2x − 1)<sup>2</sup> = 4x<sup>2</sup> − 4x − 1</div>
+      <div style="padding:12px 16px;border-radius:10px;background:rgba(26,127,75,0.14)">✓ Đúng phải là: (2x − 1)<sup>2</sup> = (2x)<sup>2</sup> − 2·2x·1 + 1<sup>2</sup> = 4x<sup>2</sup> − 4x + 1</div>
+      <div style="font-size:14px;opacity:.8">Ghi nhớ: Bình phương của số thứ hai <strong>luôn mang dấu +</strong> (+b<sup>2</sup>).</div>
+    </div>`,
+    notes: 'Slide được AI tự động thêm dựa trên kết quả kiểm tra 15 phút trước đó của lớp 8A1.'
+  },
+  {
+    title: 'Luyện tập nhanh & Nhiệm vụ về nhà',
+    tag: 'Hoạt động 3–4 · Củng cố',
+    body: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:auto 0;font-size:15px">
+      <div style="padding:14px;border-radius:10px;border:1px solid currentColor;opacity:.9"><strong>Tại lớp (Phiếu số 1)</strong><br>1. (x + 3)<sup>2</sup><br>2. Tính nhanh 99<sup>2</sup><br>3. Chứng minh x<sup>2</sup> − 4x + 5 &gt; 0</div>
+      <div style="padding:14px;border-radius:10px;border:1px solid currentColor;opacity:.9"><strong>Về nhà</strong><br>Đo kích thước 1 đồ vật hình vuông và viết biểu thức diện tích khi tăng cạnh thêm 2 cm.</div>
+    </div>`,
+    notes: 'Phát phiếu học tập phân hóa theo 3 nhóm bàn.'
+  }
+];
+
+function renderSlides() {
+  const strip = document.getElementById('slideFilmstrip');
+  strip.innerHTML = SLIDES.map((s, idx) => `
+    <button class="thumb-card ${idx === state.slideIndex ? 'active' : ''}" onclick="selectSlide(${idx})">
+      <div class="thumb-preview">
+        <div style="font-size:9.5px;font-weight:700;line-height:1.25">${s.title}</div>
+        <div style="font-size:8.5px;color:var(--muted)">${s.tag}</div>
+      </div>
+      <div class="thumb-label"><span class="num">${idx + 1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.title}</span></div>
+    </button>
+  `).join('');
+
+  const cur = SLIDES[state.slideIndex];
+  const canvas = document.getElementById('slideCanvas');
+  canvas.className = 'slide-canvas theme-' + state.slideTheme;
+  canvas.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span contenteditable="true" onblur="SLIDES[state.slideIndex].tag=this.innerText.trim();renderSlideThumbsOnly()" style="font-size:12px;font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.05em;outline:none">${cur.tag}</span>
+      <span style="font-size:12px;opacity:.65">Toán 8A1 · Slide ${state.slideIndex + 1}/${SLIDES.length}</span>
+    </div>
+    ${state.slideIndex > 0 ? `<h2 contenteditable="true" onblur="SLIDES[state.slideIndex].title=this.innerText.trim();renderSlideThumbsOnly()" style="margin:6px 0 0;font-family:var(--f-display);font-size:24px;outline:none">${cur.title}</h2>` : ''}
+    <div contenteditable="true" onblur="SLIDES[state.slideIndex].body=this.innerHTML" style="outline:none;flex:1;display:flex;flex-direction:column;justify-content:center">${cur.body}</div>
+    <div style="font-size:11.5px;opacity:.6;display:flex;justify-content:space-between"><span>eEduAI Slides</span><span>SGK Kết nối tri thức</span></div>
+  `;
+  document.getElementById('speakerNotes').innerHTML = `<strong>Ghi chú giảng dạy (Speaker Notes):</strong><div contenteditable="true" onblur="SLIDES[state.slideIndex].notes=this.innerText" style="margin-top:3px;outline:none">${cur.notes}</div>`;
+}
+
+function renderSlideThumbsOnly() {
+  const strip = document.getElementById('slideFilmstrip');
+  strip.innerHTML = SLIDES.map((s, idx) => `
+    <button class="thumb-card ${idx === state.slideIndex ? 'active' : ''}" onclick="selectSlide(${idx})">
+      <div class="thumb-preview">
+        <div style="font-size:9.5px;font-weight:700;line-height:1.25">${s.title}</div>
+        <div style="font-size:8.5px;color:var(--muted)">${s.tag}</div>
+      </div>
+      <div class="thumb-label"><span class="num">${idx + 1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.title}</span></div>
+    </button>
+  `).join('');
+}
+
+function selectSlide(idx) { state.slideIndex = idx; renderSlides(); }
+function setSlideTheme(theme, btn) {
+  state.slideTheme = theme;
+  if (btn) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderSlides();
+}
+
+function addNewSlide(kind) {
+  const newSlide = kind === 'quiz'
+    ? {
+        title: 'Câu hỏi kiểm tra nhanh',
+        tag: 'Trắc nghiệm tương tác',
+        body: `<div style="display:flex;flex-direction:column;gap:10px;font-size:17px"><div>Khai triển nhanh biểu thức (3x − 2)<sup>2</sup>:</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="padding:10px;border-radius:8px;border:1px solid currentColor">A. 9x<sup>2</sup> − 4</div><div style="padding:10px;border-radius:8px;border:1px solid currentColor">B. 9x<sup>2</sup> − 6x + 4</div><div style="padding:10px;border-radius:8px;border:2px solid #0b6b63;font-weight:700">C. 9x<sup>2</sup> − 12x + 4 ✓</div><div style="padding:10px;border-radius:8px;border:1px solid currentColor">D. 3x<sup>2</sup> − 12x + 4</div></div></div>`,
+        notes: 'Cho học sinh giơ bảng con trong 30 giây.'
+      }
+    : {
+        title: 'Nội dung mới',
+        tag: 'Slide bổ sung',
+        body: `<div style="font-size:17px;line-height:1.7">• Bấm vào đây để nhập nội dung chính...<br>• Thêm ví dụ minh họa hoặc bài tập nhóm.</div>`,
+        notes: 'Ghi chú cho slide mới.'
+      };
+  SLIDES.splice(state.slideIndex + 1, 0, newSlide);
+  state.slideIndex += 1;
+  renderSlides();
+  showToast('Đã thêm slide mới');
+}
+
+function duplicateCurrentSlide() {
+  const copy = JSON.parse(JSON.stringify(SLIDES[state.slideIndex]));
+  copy.title += ' (bản sao)';
+  SLIDES.splice(state.slideIndex + 1, 0, copy);
+  state.slideIndex += 1;
+  renderSlides();
+  showToast('Đã nhân bản slide');
+}
+
+function moveCurrentSlide(dir) {
+  const target = state.slideIndex + dir;
+  if (target < 0 || target >= SLIDES.length) return;
+  const [item] = SLIDES.splice(state.slideIndex, 1);
+  SLIDES.splice(target, 0, item);
+  state.slideIndex = target;
+  renderSlides();
+}
+
+function deleteCurrentSlide() {
+  if (SLIDES.length <= 1) { showToast('Cần giữ lại ít nhất 1 slide'); return; }
+  SLIDES.splice(state.slideIndex, 1);
+  state.slideIndex = Math.max(0, state.slideIndex - 1);
+  renderSlides();
+  showToast('Đã xóa slide');
+}
+
+function openPresentationMode() {
+  document.getElementById('presentOverlay').classList.add('open');
+  renderPresentationStage();
+}
+function closePresentationMode() {
+  document.getElementById('presentOverlay').classList.remove('open');
+}
+function stepPresentation(delta) {
+  state.slideIndex = Math.max(0, Math.min(SLIDES.length - 1, state.slideIndex + delta));
+  renderPresentationStage();
+  renderSlides();
+}
+function renderPresentationStage() {
+  const cur = SLIDES[state.slideIndex];
+  const stage = document.getElementById('presentStage');
+  stage.className = 'present-stage slide-canvas theme-' + state.slideTheme;
+  stage.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px;font-weight:600;opacity:.75;text-transform:uppercase">${cur.tag}</span>
+      <span style="font-size:14px;opacity:.65">Toán 8A1 · ${state.slideIndex + 1}/${SLIDES.length}</span>
+    </div>
+    ${state.slideIndex > 0 ? `<h2 style="margin:8px 0 0;font-family:var(--f-display);font-size:32px">${cur.title}</h2>` : ''}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;font-size:1.15em">${cur.body}</div>
+    <div style="font-size:13px;opacity:.6;display:flex;justify-content:space-between"><span>eEduAI Slides</span><span>SGK Kết nối tri thức</span></div>
+  `;
+  document.getElementById('presentCounter').textContent = `${state.slideIndex + 1} / ${SLIDES.length}`;
+}
+
+function exportSlidesHtml() {
+  const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bai giang eEduAI</title><style>body{margin:0;background:#111;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px}.slide{width:960px;aspect-ratio:16/9;background:#fff;border-radius:12px;padding:40px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}@media print{.slide{page-break-after:always;border-radius:0;width:100%}}</style></head><body>${SLIDES.map((s,i)=>`<section class="slide"><div style="color:#0b6b63;font-weight:700">${s.tag} · Slide ${i+1}</div>${i>0?`<h1>${s.title}</h1>`:''}<div>${s.body}</div></section>`).join('')}</body></html>`;
+  downloadBlob('Bai-giang-Bai3-eEduSlides.html', html, 'text/html;charset=utf-8');
+  showToast('Đã xuất bộ slide trình chiếu (mở & in PDF trên mọi máy)!');
+}
+
+document.addEventListener('keydown', (e) => {
+  const overlayOpen = document.getElementById('presentOverlay').classList.contains('open');
+  if (overlayOpen) {
+    if (e.key === 'Escape') closePresentationMode();
+    else if (e.key === 'ArrowRight' || e.key === ' ') stepPresentation(1);
+    else if (e.key === 'ArrowLeft') stepPresentation(-1);
+  }
+});
+
+// ========== EXAM MATRIX & SHUFFLER ==========
+function calcMatrixTotals() {
+  let mc = 0, tf = 0, sa = 0;
+  state.matrix.forEach(r => {
+    mc += r.mc[0] + r.mc[1] + r.mc[2];
+    tf += r.tf[0] + r.tf[1] + r.tf[2];
+    sa += r.sa[0] + r.sa[1] + r.sa[2];
+  });
+  const totalScore = Math.round((mc * 0.25 + tf * 1.0 + sa * 0.5) * 100) / 100;
+  return { mc, tf, sa, totalScore };
+}
+
+function updateMatrixCell(rowIdx, group, lvlIdx, val) {
+  state.matrix[rowIdx][group][lvlIdx] = Math.max(0, parseInt(val, 10) || 0);
+  renderExamPanel();
+}
+
+function autoBalanceMatrix() {
+  state.matrix = [
+    { topic: 'Đa thức nhiều biến', mc: [3, 2, 0], tf: [1, 0, 0], sa: [1, 1, 0] },
+    { topic: 'Hằng đẳng thức đáng nhớ', mc: [4, 2, 1], tf: [0, 1, 0], sa: [1, 1, 0] },
+    { topic: 'Phân tích đa thức thành nhân tử', mc: [2, 1, 1], tf: [0, 0, 1], sa: [0, 1, 1] }
+  ];
+  renderExamPanel();
+  showToast('Đã tự cân ma trận về đúng 10.0 điểm!');
+}
+
+function exportExamWord() {
+  const { mc, tf, sa } = calcMatrixTotals();
+  const examHtml = `<html><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',serif;font-size:13.5pt}h2{text-align:center}</style></head><body><h2>ĐỀ KIỂM TRA GIỮA HỌC KỲ I – MÔN TOÁN 8 (MÃ ${state.examCode})</h2><p><strong>Phần I (${mc} câu):</strong> Trắc nghiệm nhiều lựa chọn...</p><p><strong>Phần II (${tf} câu):</strong> Trắc nghiệm Đúng/Sai...</p><p><strong>Phần III (${sa} câu):</strong> Trả lời ngắn...</p></body></html>`;
+  downloadBlob(`De-kiem-tra-Toan8-Ma-${state.examCode}.doc`, '\ufeff' + examHtml, 'application/msword;charset=utf-8');
+  showToast(`Đã tải xuống Đề kiểm tra Mã ${state.examCode} (.doc)!`);
+}
+
+function setExamStep(step) {
+  state.examStep = step;
+  ['2','3','4'].forEach(n => {
+    const b = document.getElementById('examStepBtn' + n);
+    b.classList.remove('active', 'done');
+    if (Number(n) < step) b.classList.add('done');
+    if (Number(n) === step) b.classList.add('active');
+  });
+  renderExamPanel();
+}
+
+function renderExamPanel() {
+  const { mc, tf, sa, totalScore } = calcMatrixTotals();
+  const pill = document.getElementById('matrixScorePill');
+  const isTen = Math.abs(totalScore - 10) < 0.01;
+  pill.className = 'score-pill ' + (isTen ? 'ok' : 'warn');
+  pill.textContent = `Tổng điểm: ${totalScore.toFixed(1)} / 10.0 ${isTen ? '✓' : '⚠ Chỉnh về 10đ'}`;
+
+  const panel = document.getElementById('examMainPanel');
+  if (state.examStep <= 2) {
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="font-family:var(--f-display);font-weight:700;font-size:15px">Ma trận đề tự cân điểm (sửa số câu trực tiếp)</div>
+        <div class="spacer"></div>
+        ${!isTen ? `<button class="btn-gold press" onclick="autoBalanceMatrix()">✨ Tự cân về 10.0đ</button>` : ''}
+        <button class="btn-outline press" onclick="switchView('sheets')">Mở trong eEdu Sheets</button>
+        <button class="btn-outline press" onclick="showToast('Đang tải bản đặc tả chuẩn CV 7991')">Xem bản đặc tả</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th rowspan="2" style="text-align:left;min-width:170px">Chủ đề / Nội dung</th>
+              <th colspan="3">Nhiều lựa chọn (0.25đ)</th>
+              <th colspan="3">Đúng / Sai (1.0đ)</th>
+              <th colspan="3">Trả lời ngắn (0.5đ)</th>
+            </tr>
+            <tr>
+              <th>Biết</th><th>Hiểu</th><th>VD</th>
+              <th>Biết</th><th>Hiểu</th><th>VD</th>
+              <th>Biết</th><th>Hiểu</th><th>VD</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.matrix.map((r, rIdx) => `
+              <tr>
+                <td style="text-align:left;font-weight:500">${r.topic}</td>
+                ${[0,1,2].map(l => `<td><input class="matrix-num" type="number" min="0" value="${r.mc[l]}" onchange="updateMatrixCell(${rIdx},'mc',${l},this.value)"></td>`).join('')}
+                ${[0,1,2].map(l => `<td><input class="matrix-num" type="number" min="0" value="${r.tf[l]}" onchange="updateMatrixCell(${rIdx},'tf',${l},this.value)"></td>`).join('')}
+                ${[0,1,2].map(l => `<td><input class="matrix-num" type="number" min="0" value="${r.sa[l]}" onchange="updateMatrixCell(${rIdx},'sa',${l},this.value)"></td>`).join('')}
+              </tr>
+            `).join('')}
+            <tr style="background:var(--brand-soft);font-weight:700">
+              <td style="text-align:left">Tổng cộng (${mc + tf + sa} câu · ${totalScore.toFixed(1)}đ)</td>
+              <td colspan="3">${mc} câu · ${(mc * 0.25).toFixed(2)}đ</td>
+              <td colspan="3">${tf} câu · ${(tf * 1.0).toFixed(2)}đ</td>
+              <td colspan="3">${sa} câu · ${(sa * 0.5).toFixed(2)}đ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mem-card">
+        <strong>Xem trước câu hỏi mẫu – Phần II (Đúng / Sai) · Deep Solve đã kiểm tra</strong><br>
+        Cho biểu thức A = (x + 2)<sup>2</sup> − (x − 2)<sup>2</sup>. Xét tính đúng/sai: <strong>a)</strong> A = 8x &nbsp; <strong>b)</strong> A không phụ thuộc x &nbsp; <strong>c)</strong> Khi x = 1 thì A = 8 &nbsp; <strong>d)</strong> A ≥ 0 với mọi x.
+        <details style="margin-top:6px"><summary style="cursor:pointer;color:var(--brand);font-weight:600">Xem lời giải từng bước (đã kiểm chứng với x = −1, 0, 2)</summary>
+          <div style="margin-top:4px;font-size:12.5px">B1. (x + 2)<sup>2</sup> − (x − 2)<sup>2</sup> = (x<sup>2</sup> + 4x + 4) − (x<sup>2</sup> − 4x + 4) = 8x.<br>B2. Vậy a) Đúng; b) Sai; c) Đúng; d) Sai (với x = −1 thì A = −8 &lt; 0). ✓</div>
+        </details>
+      </div>
+    `;
+  } else if (state.examStep === 3) {
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:var(--f-display);font-weight:700;font-size:15px">Bộ câu hỏi đã sinh (${mc + tf + sa} câu · Không trùng 2 năm qua)</div>
+        <button class="btn-primary press" onclick="setExamStep(4)">Tiếp: Trộn 4 mã đề →</button>
+      </div>
+      <div class="mem-card"><strong>Phần I · Câu 1 (Biết):</strong> Giá trị của 99<sup>2</sup> + 2·99 + 1 là: A. 9900 &nbsp; B. 10000 &nbsp; C. 9801 &nbsp; D. 10001 <span style="color:var(--ok)">[Đáp án: B]</span></div>
+      <div class="mem-card"><strong>Phần II · Câu 1 (Hiểu):</strong> Cho A = (x + 2)<sup>2</sup> − (x − 2)<sup>2</sup>. a) Đúng &nbsp; b) Sai &nbsp; c) Đúng &nbsp; d) Sai <span style="color:var(--ok)">✓ Deep Solve verified</span></div>
+      <div class="mem-card"><strong>Phần III · Câu 1 (Vận dụng):</strong> Giá trị nhỏ nhất của P = x<sup>2</sup> − 6x + 14 là bao nhiêu? <span style="color:var(--ok)">[Đáp án: 5]</span></div>
+    `;
+  } else {
+    const orders = { '101': ['Câu 1, 2, 3, 4', 'A-B-C-D'], '102': ['Câu 3, 1, 4, 2', 'C-A-D-B'], '103': ['Câu 4, 2, 1, 3', 'D-B-A-C'], '104': ['Câu 2, 4, 3, 1', 'B-D-C-A'] };
+    const cur = orders[state.examCode];
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="font-family:var(--f-display);font-weight:700;font-size:15px">Trộn 4 mã đề &amp; Phiếu đáp án chấm nhanh</div>
+        <div class="spacer"></div>
+        <div class="seg">
+          ${['101','102','103','104'].map(c => `<button class="${c===state.examCode?'active':''}" onclick="state.examCode='${c}';renderExamPanel()">Mã ${c}</button>`).join('')}
+        </div>
+        <button class="btn-primary press" onclick="exportExamWord()">Xuất đề Word (.doc)</button>
+      </div>
+      <div class="a4-paper" style="padding:28px 34px;max-width:100%">
+        <h2>ĐỀ KIỂM TRA GIỮA HỌC KỲ I – MÃ ĐỀ ${state.examCode}</h2>
+        <div class="a4-subtitle">Môn Toán 8 · Thời gian: 90 phút · Thứ tự câu đã trộn: ${cur[0]} · Đảo phương án: ${cur[1]}</div>
+        <p><strong>PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN (${mc} câu)</strong></p>
+        <p>Câu 1. Khai triển biểu thức (2x − 1)<sup>2</sup> ta được: ...</p>
+        <p><strong>PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI (${tf} câu)</strong></p>
+        <p>Câu 1. Cho biểu thức A = (x + 2)<sup>2</sup> − (x − 2)<sup>2</sup>...</p>
+      </div>
+    `;
+  }
+}
+
+// ========== LIBRARY & MEMORY ==========
+function renderMemories() {
+  document.getElementById('memoryList').innerHTML = state.memories.map((m, idx) => `
+    <div class="mem-card" style="display:flex;gap:8px;align-items:flex-start">
+      <div style="flex:1"><div>${m.text}</div><small>Nguồn: ${m.source}</small></div>
+      <button class="btn-outline press" style="padding:3px 7px;font-size:11px" onclick="deleteMemory(${idx})">Xóa</button>
+    </div>
+  `).join('');
+}
+function addMemoryNote() {
+  state.memories.unshift({ text: 'Ưu tiên bài tập thực tế gắn đo đạc sân trường', source: 'Giáo viên thêm thủ công' });
+  renderMemories();
+  showToast('Đã lưu vào Trí nhớ lớp');
+}
+function deleteMemory(idx) {
+  state.memories.splice(idx, 1);
+  renderMemories();
+}
+function resolveDedupe(msg) {
+  document.getElementById('dedupeCard').style.background = 'var(--ok-soft)';
+  document.getElementById('dedupeCard').style.borderColor = 'var(--ok)';
+  showToast(msg);
+}
+function filterLib(q) {
+  const res = document.getElementById('libSearchResults');
+  res.innerHTML = `<div style="font-weight:600;font-size:12.5px">Kết quả cho "${q || 'tất cả'}"</div>
+    <div class="mem-card"><strong>SGK Toán 8 T1 · tr. 33</strong> — “Bình phương của một hiệu bằng bình phương số thứ nhất trừ hai lần tích của số thứ nhất và số thứ hai cộng bình phương số thứ hai.”</div>`;
+}
+
+// ========== INIT ==========
+setDocTab('lesson');
+renderGradebook();
+renderSlides();
+renderExamPanel();
+renderMemories();
+</script>
+</body>
+</html>
