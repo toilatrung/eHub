@@ -8,12 +8,12 @@
 
 Ba phần mềm cùng chạy trên một lõi chung (Electron, chạy trên lõi Google Antigravity chính thức `agy.exe`).
 
-[![Phiên bản eGovAI](https://img.shields.io/github/v/release/toilatrung/eGovAI?label=eGovAI&color=B3121B)](https://github.com/toilatrung/eGovAI/releases/latest)
-[![Nền tảng](https://img.shields.io/badge/Windows-10%20%7C%2011%20(64--bit)-0078D4)](https://github.com/toilatrung/eGovAI/releases/latest)
+[![Phiên bản eGovAI](https://img.shields.io/github/v/release/toilatrung/eHub?label=eGovAI&color=B3121B)](https://github.com/toilatrung/eHub/releases/latest)
+[![Nền tảng](https://img.shields.io/badge/Windows-10%20%7C%2011%20(64--bit)-0078D4)](https://github.com/toilatrung/eHub/releases/latest)
 [![Giấy phép](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-F2C230)](LICENSE)
 [![Ký số](https://img.shields.io/badge/k%C3%BD%20s%E1%BB%91-SignPath-2E7D32)](#code-signing-policy)
 
-[**Tải eGovAI**](https://egovai.vercel.app) · [Bản phát hành](https://github.com/toilatrung/eGovAI/releases) · [Ghi chú phiên bản eGovAI](apps/egovai/docs/releases) · [Ký số bộ cài](docs/code-signing.md)
+[**Tải eGovAI**](https://egovai.vercel.app) · [Bản phát hành](https://github.com/toilatrung/eHub/releases) · [Ghi chú phiên bản eGovAI](apps/egovai/docs/releases) · [Ký số bộ cài](docs/code-signing.md)
 
 </div>
 
@@ -42,7 +42,7 @@ Tính năng chung của eGovAI và eEduAI (lấy từ lõi): chat với AI, tab 
 
 ## Cài đặt eGovAI
 
-1. Tải bộ cài `eGovAI-Setup-<phiên bản>.exe` tại **[egovai.vercel.app](https://egovai.vercel.app)** hoặc trang [Releases](https://github.com/toilatrung/eGovAI/releases/latest).
+1. Tải bộ cài `eGovAI-Setup-<phiên bản>.exe` tại **[egovai.vercel.app](https://egovai.vercel.app)** hoặc trang [Releases](https://github.com/toilatrung/eHub/releases/latest).
 2. Chạy bộ cài (Windows 10/11, 64-bit). Lõi AI `agy.exe` đã được đóng gói sẵn.
 3. Mở eGovAI, đăng nhập tài khoản Google và chọn thư mục dự án để bắt đầu.
 
@@ -130,7 +130,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 Bộ cài được build và ký trên GitHub Actions ([.github/workflows/release.yml](.github/workflows/release.yml)) từ mã nguồn trong kho này.
 
-- Committers and reviewers: [thành viên của kho](https://github.com/toilatrung/eGovAI/graphs/contributors)
+- Committers and reviewers: [thành viên của kho](https://github.com/toilatrung/eHub/graphs/contributors)
 - Approvers: [toilatrung](https://github.com/toilatrung)
 
 Mỗi yêu cầu ký đều phải được Approver phê duyệt thủ công trên SignPath. Các tệp do bên thứ ba phát hành đã có chữ ký riêng (ví dụ `agy.exe` của Google, `d3dcompiler_47.dll` của Microsoft) được giữ nguyên chữ ký gốc, không ký lại.
@@ -140,7 +140,7 @@ Mỗi yêu cầu ký đều phải được Approver phê duyệt thủ công tr
 Các ứng dụng eHub không tự gửi dữ liệu người dùng đi đâu, trừ các trường hợp sau:
 
 - Nội dung trò chuyện, tệp đính kèm và yêu cầu người dùng gửi cho AI được chuyển tới dịch vụ Google Antigravity thông qua lõi `agy.exe`, theo điều khoản của Google.
-- Khi khởi động, eGovAI gọi GitHub API (`api.github.com/repos/toilatrung/eGovAI/releases/latest`, không kèm thông tin cá nhân) để kiểm tra phiên bản mới.
+- Khi khởi động, eGovAI gọi GitHub API (`api.github.com/repos/toilatrung/eHub/releases/latest`, không kèm thông tin cá nhân) để kiểm tra phiên bản mới.
 - Trình duyệt tích hợp chỉ truy cập các trang mà người dùng (hoặc AI theo yêu cầu của người dùng) mở.
 
 Nhật ký kiểm toán và cài đặt được lưu cục bộ trên máy.

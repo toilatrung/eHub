@@ -113,8 +113,8 @@ footer nav{display:flex;gap:18px}
     <nav aria-label="Điều hướng">
       <a class="hide-sm" href="#tinh-nang">Tính năng</a>
       <a class="hide-sm" href="#cai-dat">Cài đặt</a>
-      <a class="hide-sm" href="https://github.com/toilatrung/eGovAI">GitHub</a>
-      <a class="dl" href="https://github.com/toilatrung/eGovAI/releases/latest" data-dl>Tải về</a>
+      <a class="hide-sm" href="https://github.com/toilatrung/eHub">GitHub</a>
+      <a class="dl" href="https://github.com/toilatrung/eHub/releases/latest" data-dl>Tải về</a>
     </nav>
   </div>
 </header>
@@ -125,7 +125,7 @@ footer nav{display:flex;gap:18px}
       <h1>Soạn văn bản, xử lý hồ sơ nhanh hơn với trợ lý AI</h1>
       <p>Viết tờ trình, công văn đúng thể thức Nghị định 30/2020/NĐ-CP, tổng hợp Word và Excel ngay trên máy tính. Tài liệu mật được chặn trước khi gửi đi.</p>
       <div class="cta">
-        <a class="btn" href="https://github.com/toilatrung/eGovAI/releases/latest" data-dl>
+        <a class="btn" href="https://github.com/toilatrung/eHub/releases/latest" data-dl>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
           Tải cho Windows
         </a>
@@ -172,7 +172,7 @@ footer nav{display:flex;gap:18px}
         <li><div><strong>Đăng nhập Google</strong>Mở eGovAI và xác thực tài khoản Google một lần.</div></li>
         <li><div><strong>Chọn thư mục &amp; bắt đầu</strong>Soạn văn bản trực tiếp, tra cứu web ngay trong ứng dụng.</div></li>
       </ol>
-      <p class="note">Bộ cài chưa được ký số nên Windows có thể cảnh báo khi chạy. <a href="https://github.com/toilatrung/eGovAI/blob/main/docs/code-signing.md">Xem hướng dẫn</a>.</p>
+      <p class="note">Bộ cài chưa được ký số nên Windows có thể cảnh báo khi chạy. <a href="https://github.com/toilatrung/eHub/blob/main/docs/code-signing.md">Xem hướng dẫn</a>.</p>
     </div>
   </section>
 </main>
@@ -181,8 +181,8 @@ footer nav{display:flex;gap:18px}
   <div class="wrap">
     <span>© 2026 eGovAI · Mã nguồn mở, giấy phép MIT · Không phải sản phẩm chính thức của cơ quan nhà nước</span>
     <nav aria-label="Liên kết">
-      <a href="https://github.com/toilatrung/eGovAI">Mã nguồn</a>
-      <a href="https://github.com/toilatrung/eGovAI/issues">Báo lỗi</a>
+      <a href="https://github.com/toilatrung/eHub">Mã nguồn</a>
+      <a href="https://github.com/toilatrung/eHub/issues">Báo lỗi</a>
     </nav>
   </div>
 </footer>
@@ -190,7 +190,7 @@ footer nav{display:flex;gap:18px}
 <script>
 // Trỏ nút "Tải" thẳng tới bộ cài của bản phát hành mới nhất; lỗi thì giữ link trang Releases.
 (function () {
-  fetch('https://api.github.com/repos/toilatrung/eGovAI/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+  fetch('https://api.github.com/repos/toilatrung/eHub/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rel) {
       var exe = (rel.assets || []).filter(function (a) { return /\.exe$/i.test(a.name); })[0];

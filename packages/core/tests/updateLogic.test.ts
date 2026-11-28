@@ -57,7 +57,7 @@ describe('compareVersions', () => {
   })
 })
 
-const DL = 'https://github.com/toilatrung/eGovAI/releases/download/v0.2.0/'
+const DL = 'https://github.com/toilatrung/eHub/releases/download/v0.2.0/'
 function release(over: Partial<GitHubRelease> = {}): GitHubRelease {
   return {
     tag_name: 'v0.2.0',
@@ -65,7 +65,7 @@ function release(over: Partial<GitHubRelease> = {}): GitHubRelease {
     body: '## Mới\n- Tự cập nhật',
     draft: false,
     prerelease: false,
-    html_url: 'https://github.com/toilatrung/eGovAI/releases/tag/v0.2.0',
+    html_url: 'https://github.com/toilatrung/eHub/releases/tag/v0.2.0',
     published_at: '2026-11-20T00:00:00Z',
     assets: [
       { name: 'eGovAI-Setup-0.2.0.exe', size: 123, browser_download_url: `${DL}eGovAI-Setup-0.2.0.exe` },

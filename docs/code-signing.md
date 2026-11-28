@@ -102,7 +102,7 @@ Không cần gói EV: không còn được SmartScreen tin ngay, Smart App Contr
 ### Các bước
 
 1. Mua gói *Code Signing in the cloud* (SimplySign) trên shop.certum.eu, kích hoạt chứng thư trong tài khoản Certum.
-2. Xác minh danh tính: Certum yêu cầu giấy tờ tùy thân (hộ chiếu/CCCD) và có thể xác minh qua video hoặc bên thứ ba (quy trình, thời gian **cần xác nhận**). Với gói Open Source cần thêm đường dẫn kho mã `https://github.com/toilatrung/eGovAI`.
+2. Xác minh danh tính: Certum yêu cầu giấy tờ tùy thân (hộ chiếu/CCCD) và có thể xác minh qua video hoặc bên thứ ba (quy trình, thời gian **cần xác nhận**). Với gói Open Source cần thêm đường dẫn kho mã `https://github.com/toilatrung/eHub`.
 3. Cài ứng dụng **SimplySign** trên điện thoại (sinh mã đăng nhập) và **SimplySign Desktop** trên máy build. Đăng nhập SimplySign Desktop → chứng thư xuất hiện trong `Cert:\CurrentUser\My`.
 4. Cài `signtool.exe`: Windows SDK, thành phần *Windows SDK Signing Tools for Desktop Apps* (hoặc gói NuGet `Microsoft.Windows.SDK.BuildTools`).
 5. Lấy thumbprint và kiểm tra:
@@ -135,7 +135,7 @@ Kho đã có sẵn mọi thứ phía mã nguồn:
 
 Việc bạn (chủ dự án) cần tự làm:
 
-1. Nộp đơn tại https://signpath.org (mục *Apply*), khai kho `github.com/toilatrung/eGovAI`, giấy phép MIT. Chờ duyệt (thời gian **cần xác nhận**).
+1. Nộp đơn tại https://signpath.org (mục *Apply*), khai kho `github.com/toilatrung/eHub`, giấy phép MIT. Chờ duyệt (thời gian **cần xác nhận**).
 2. Khi được duyệt, trên SignPath:
    - Tạo (hoặc kiểm tra) project slug **`eGovAI`**, signing policy slug **`release-signing`**, liên kết với GitHub trusted build system.
    - Thêm 2 artifact configuration slug **`app-files`** và **`installer`** từ hai tệp XML trên.

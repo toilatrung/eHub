@@ -1,7 +1,7 @@
 ﻿# Phát hành phiên bản mới của eGovAI lên GitHub.
 # Cách dùng (tại thư mục apps\egovai, hoặc `pnpm release:egovai` ở gốc eHub):
 # Tag giữ dạng v<version> (không tiền tố) vì bản eGovAI đã phát hành kiểm tra cập nhật theo
-# /releases/latest của kho toilatrung/eGovAI.
+# /releases/latest của kho toilatrung/eHub.
 #   1. Tăng "version" trong package.json, ví dụ 0.2.0
 #   2. Viết ghi chú phát hành vào docs\releases\v0.2.0.md
 #   3. powershell -ExecutionPolicy Bypass -File scripts\release.ps1

@@ -1,7 +1,7 @@
 /**
  * Release checker + updater.
  *
- * - Checks https://api.github.com/repos/toilatrung/eGovAI/releases/latest (no auth) on startup
+ * - Checks https://api.github.com/repos/toilatrung/eHub/releases/latest (no auth) on startup
  *   (after ~10s) and every 6h when `autoUpdateCheck` is on, plus on demand.
  * - Download → SHA-256 vs the release's SHA256SUMS.txt → Authenticode check → detached helper
  *   PowerShell that waits for this process to exit, runs `eGovAI-Setup-<v>.exe /S /dir=<install dir>`

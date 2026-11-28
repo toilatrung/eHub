@@ -10,7 +10,7 @@ const edition: Edition = {
   mcpServerName: 'egovai-desktop',
   mcpPort: 47821,
   tagline: 'Trợ lý AI cho cán bộ, công chức',
-  updateRepo: 'toilatrung/eGovAI',
+  updateRepo: 'toilatrung/eHub',
   installerPrefix: 'eGovAI-Setup-',
   audience: 'cán bộ, công chức cơ quan nhà nước'
 }

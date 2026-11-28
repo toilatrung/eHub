@@ -94,7 +94,7 @@ function Invoke-CodeSign($Cfg, [string[]]$Files, [switch]$Force) {
   $skipped = $Files.Count - $todo.Count
   if ($skipped -gt 0) { Write-Host "  Bỏ qua $skipped tệp đã có chữ ký hợp lệ." }
   if ($todo.Count -eq 0) { return }
-  $common = @('sign', '/fd', 'SHA256', '/tr', $Cfg.Timestamp, '/td', 'SHA256', '/d', 'eGovAI', '/du', 'https://github.com/toilatrung/eGovAI') + $Cfg.Args
+  $common = @('sign', '/fd', 'SHA256', '/tr', $Cfg.Timestamp, '/td', 'SHA256', '/d', 'eGovAI', '/du', 'https://github.com/toilatrung/eHub') + $Cfg.Args
   for ($i = 0; $i -lt $todo.Count; $i += 20) {
     $batch = $todo[$i..([Math]::Min($i + 19, $todo.Count - 1))]
     $batch | ForEach-Object { Write-Host "  ký  $_" }
