@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useEffect, useState } from 'react'
 import {
   ShieldAlert,
@@ -108,7 +109,7 @@ export function InteractivePromptBar(): React.JSX.Element | null {
             <div className="mt-0.5 whitespace-pre-wrap break-words text-xs leading-snug text-muted">
               {isScopeRequest && scopeApps.length > 0 ? (
                 <>
-                  eGovAI xin điều khiển{' '}
+                  {edition.productName} xin điều khiển{' '}
                   <strong className="font-semibold text-ink">{scopeApps.join(', ')}</strong>
                   {scopePurpose ? ` để: ${scopePurpose}` : ''}
                 </>

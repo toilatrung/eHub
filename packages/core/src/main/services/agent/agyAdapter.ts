@@ -50,6 +50,7 @@ export function formatVietnameseDate(d: Date): string {
  */
 export function buildDraftingRules(todayLabel?: string): string {
   const today = todayLabel ? ` Hôm nay là ${todayLabel}; ngày ban hành mặc định là hôm nay.` : ''
+  const editionRules = edition.extraPromptRules ? `\n${edition.extraPromptRules}` : ''
   return (
     '[Quy tắc soạn thảo văn bản: Khi người dùng yêu cầu soạn hoặc sửa một văn bản (công văn, tờ trình, báo cáo, kế hoạch, quyết định, thông báo, giấy mời, biên bản…), đặt TOÀN VĂN văn bản hoàn chỉnh trong ĐÚNG MỘT khối có dạng:\n' +
     '```egov-doc title="<Loại văn bản – trích yếu ngắn>"\n<toàn văn>\n```\n' +
@@ -60,7 +61,8 @@ export function buildDraftingRules(todayLabel?: string): string {
     ' Chính quyền địa phương hiện tổ chức 2 cấp (tỉnh và xã/phường, không còn cấp huyện); nếu người dùng nhắc cấp huyện thì soạn theo yêu cầu nhưng nhắc nhẹ ngoài khối. ' +
     'Khi người dùng yêu cầu SỬA văn bản đã soạn (bản mới nhất trong hội thoại, hoặc bản gửi kèm trong mục "Văn bản hiện tại trên tab Tài liệu") mà chỉ thay đổi một số chỗ, KHÔNG viết lại toàn văn và KHÔNG đọc/ghi tệp, mà trả về ĐÚNG MỘT khối sửa từng chỗ:\n' +
     '```egov-edit\n<<<<<<< TÌM\n<đoạn cũ chép NGUYÊN VĂN từ văn bản hiện tại, đủ dài để không trùng chỗ khác>\n=======\n<đoạn mới>\n>>>>>>> HẾT\n```\n' +
-    '(lặp nhiều cặp TÌM/HẾT trong cùng khối nếu sửa nhiều chỗ; phần mới để trống nghĩa là xoá đoạn đó; ứng dụng tự ghép thành văn bản hoàn chỉnh). Chỉ trả TOÀN VĂN trong khối egov-doc mới khi phải viết lại phần lớn văn bản, khi người dùng yêu cầu soạn lại, hoặc soạn văn bản khác. Câu hỏi tra cứu, giải thích thông thường thì trả lời bình thường, KHÔNG dùng khối egov-doc. KHÔNG mất thời gian chạy lệnh quét ổ đĩa hay dò tìm Python.]'
+    '(lặp nhiều cặp TÌM/HẾT trong cùng khối nếu sửa nhiều chỗ; phần mới để trống nghĩa là xoá đoạn đó; ứng dụng tự ghép thành văn bản hoàn chỉnh). Chỉ trả TOÀN VĂN trong khối egov-doc mới khi phải viết lại phần lớn văn bản, khi người dùng yêu cầu soạn lại, hoặc soạn văn bản khác. Câu hỏi tra cứu, giải thích thông thường thì trả lời bình thường, KHÔNG dùng khối egov-doc. KHÔNG mất thời gian chạy lệnh quét ổ đĩa hay dò tìm Python.]' +
+    editionRules
   )
 }
 
@@ -81,7 +83,7 @@ export function buildSessionPreamble(payload: SendPromptPayload): string[] {
   }
 
   sections.push(
-    '[Thanh Interactive Prompt hỏi ý kiến & phê duyệt: Khi cần người dùng phê duyệt kế hoạch, xác nhận thao tác quan trọng, chọn phương án hoặc bổ sung thông tin/hồ sơ còn thiếu giữa chừng, gọi công cụ MCP `desktop_ask_user` (máy chủ `egovai-desktop`) để hiện thanh Interactive Prompt ngay phía trên ô chat.]'
+    '[Thanh Interactive Prompt hỏi ý kiến & phê duyệt: Khi cần người dùng phê duyệt kế hoạch, xác nhận thao tác quan trọng, chọn phương án hoặc bổ sung thông tin/hồ sơ còn thiếu giữa chừng, gọi công cụ MCP `desktop_ask_user` (máy chủ `' + DESKTOP_MCP_SERVER_NAME + '`) để hiện thanh Interactive Prompt ngay phía trên ô chat.]'
   )
 
   sections.push(buildDraftingRules(payload.todayLabel ?? formatVietnameseDate(new Date())))
@@ -103,7 +105,7 @@ export function buildSessionPreamble(payload: SendPromptPayload): string[] {
       ? ' (4) TỐC ĐỘ THAO TÁC: Không suy luận dài dòng giữa các bước giao diện — hãy lập kế hoạch một lần ở đầu việc, gom tối đa các bước đoán trước được vào `desktop_batch` rồi thực thi gọn.'
       : ''
     sections.push(
-      '[Công cụ tra cứu web & điều khiển máy tính (máy chủ MCP `egovai-desktop` tích hợp Playwright + agent-desktop + chụp ảnh màn hình) luôn sẵn sàng theo nhu cầu — ứng dụng tự hỏi xác nhận người dùng 1 lần trước khi thực thi thao tác trên máy/trình duyệt: ' +
+      '[Công cụ tra cứu web & điều khiển máy tính (máy chủ MCP `' + DESKTOP_MCP_SERVER_NAME + '` tích hợp Playwright + agent-desktop + chụp ảnh màn hình) luôn sẵn sàng theo nhu cầu — ứng dụng tự hỏi xác nhận người dùng 1 lần trước khi thực thi thao tác trên máy/trình duyệt: ' +
         '(1) GOM THAO TÁC (`desktop_batch`): Luôn gom các bước đoán trước được vào 1 lệnh `desktop_batch` (VD: mở Notepad + chờ + gõ chữ: `[{action:"launch_app",app:"notepad.exe"},{action:"wait",ms:700},{action:"type",text:"xin chào"}]`) để giảm số lượt gọi mô hình; `desktop_batch` tự trả kèm trạng thái cuối nên không cần gọi thêm `desktop_snapshot`. ' +
         '(2) UIA TRƯỚC, ẢNH MÀN HÌNH DỰ PHÒNG: Ưu tiên `desktop_find` / cây UIA trước; nếu ứng dụng Electron (Zalo, Teams...) có cây UIA nghèo/thiếu phần tử thì dùng ngay `desktop_screenshot` (kèm `desktop_zoom` nếu chữ nhỏ) rồi dùng `desktop_click_at` theo tọa độ ảnh và `desktop_batch` (`type` không cần @ref sẽ nhập thẳng tiếng Việt vào ô đang focus). ' +
         '(3) TÁC VỤ WEB & TRA CỨU: Ưu tiên duyệt web trực tiếp trong Trình duyệt tích hợp ngay trong ứng dụng ' + edition.productName + ' qua (`web_open`, `web_snapshot`, `web_read_text`, `web_click`, `web_fill`, `web_close`) mà không cần mở trình duyệt ngoài hay dùng điều khiển máy tính. KHÔNG chạy chrome.exe hay agent-desktop qua run_command. Gọi thẳng các công cụ MCP này theo tham số: `web_open {url}`, `web_snapshot {}`, `web_read_text {maxChars?}`, `web_click {ref}` (mã @wN), `web_fill {ref, text, submit?}`, `web_close {}` — KHÔNG cần đọc tệp định nghĩa/schema công cụ trước khi gọi.' +

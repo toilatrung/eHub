@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -18,7 +19,7 @@ import {
   Scale
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { EgovMark } from '../brand/EgovLogo'
+import { EditionMark as EgovMark } from '../brand/EditionMark'
 import type { ChatMessage } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
 import {
@@ -381,7 +382,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
       {/* Header: mark, name and status share one baseline row */}
       <div className="flex h-7 items-center gap-2.5">
         <EgovMark size={26} />
-        <span className="font-brand text-[14px] font-bold tracking-[-0.01em] text-ink">eGovAI</span>
+        <span className="font-brand text-[14px] font-bold tracking-[-0.01em] text-ink">{edition.productName}</span>
         {isStreaming && (
           <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" />

@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUp,
@@ -28,7 +29,7 @@ import { useAppStore } from '../../stores/useAppStore'
 import { usePlanStore } from '../../stores/usePlanStore'
 import { MessageItem } from './MessageItem'
 import { ChipSelect } from './ChipSelect'
-import { EgovMark } from '../brand/EgovLogo'
+import { EditionMark } from '../brand/EditionMark'
 import { InteractivePromptBar } from '../interaction/InteractivePromptBar'
 import { useGlobalShortcuts } from '../../utils/globalShortcuts'
 import {
@@ -572,7 +573,7 @@ export function ChatCanvas(): React.JSX.Element {
       <div ref={viewportRef} className="min-h-0 flex-1 overflow-y-auto">
         {!activeProject ? (
           <div className="mx-auto flex h-full max-w-[520px] flex-col items-center justify-center px-5 text-center">
-            <EgovMark size={64} className="egov-enter mb-5" />
+            <EditionMark size={64} className="egov-enter mb-5" />
             <h1 className="egov-enter egov-enter-1 font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-balance">
               {t('chat.welcomeTitle')}
             </h1>
@@ -949,8 +950,8 @@ export function ChatCanvas(): React.JSX.Element {
                   options={[
                     {
                       value: '',
-                      label: 'eGovAI Autopilot',
-                      short: 'eGovAI Autopilot',
+                      label: `${edition.productName} Autopilot`,
+                      short: `${edition.productName} Autopilot`,
                       hint: 'Tự chọn mô hình phù hợp với Chế độ AI và công việc (khuyên dùng)'
                     },
                     ...modelFamilies.map((fam) => ({ value: fam.base, label: fam.label }))

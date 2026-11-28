@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -233,7 +234,7 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
             </div>
             <div className="max-w-sm space-y-1">
               <h3 className="text-[14px] font-semibold text-ink">
-                Trình duyệt tích hợp ngay trong eGovAI
+                Trình duyệt tích hợp ngay trong {edition.productName}
               </h3>
               <p className="text-[12.5px] leading-relaxed text-muted">
                 Trợ lý AI có thể mở, đọc và tra cứu trang web trực tiếp tại đây mà không cần mở trình duyệt ngoài. Bạn cũng có thể tự duyệt hoặc đăng nhập ngay trên khung này.

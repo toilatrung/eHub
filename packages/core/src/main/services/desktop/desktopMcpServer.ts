@@ -6,6 +6,7 @@ import { join } from 'path'
 import { execFile, spawn } from 'child_process'
 import { promisify } from 'util'
 import { shell } from 'electron'
+import edition from '@ehub/edition'
 import { getAgyBinaryPath } from '../agent/agyBinary'
 import { execAgentDesktopArgs } from './computerUseService'
 import type { InteractionManager } from './interactionManager'
@@ -24,8 +25,8 @@ import {
 
 const execFileAsync = promisify(execFile)
 
-export const DESKTOP_MCP_SERVER_NAME = 'egovai-desktop'
-export const PREFERRED_DESKTOP_MCP_PORT = 47821
+export const DESKTOP_MCP_SERVER_NAME = edition.mcpServerName
+export const PREFERRED_DESKTOP_MCP_PORT = edition.mcpPort
 
 export { parseAgyMcpList, type AgyMcpListEntry, type AgyMcpRunner } from '@ehub/office/agyMcp'
 import { parseAgyMcpList, type AgyMcpRunner } from '@ehub/office/agyMcp'

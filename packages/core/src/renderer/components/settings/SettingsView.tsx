@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useEffect, useMemo, useState } from 'react'
 import { curateModels } from '@ehub/shared/aiPresets'
 import {
@@ -695,7 +696,7 @@ export function SettingsView(): React.JSX.Element {
               <div>
                 <label className="block text-xs font-medium">Mô hình cụ thể (nâng cao)</label>
                 <p className="mt-0.5 text-[11px] text-faint">
-                  Để "eGovAI Autopilot" là đủ cho hầu hết công việc. Chọn một mô hình ở đây sẽ thay cho ô Chế độ AI
+                  Để "{edition.productName} Autopilot" là đủ cho hầu hết công việc. Chọn một mô hình ở đây sẽ thay cho ô Chế độ AI
                   (Nhanh / Cân bằng / Chuyên sâu) trong khung chat.
                 </p>
                 <select
@@ -707,7 +708,7 @@ export function SettingsView(): React.JSX.Element {
                       : 'border-line-strong bg-surface text-ink'
                   }`}
                 >
-                  <option value="">eGovAI Autopilot (khuyên dùng)</option>
+                  <option value="">{edition.productName} Autopilot (khuyên dùng)</option>
                   {curateModels(agyStatus?.models ?? [])
                     .flatMap((fam) => fam.variants.map((v) => v.id))
                     .concat(settings.defaultModelId ? [settings.defaultModelId] : [])
@@ -808,7 +809,7 @@ export function SettingsView(): React.JSX.Element {
                 Tự động sẵn sàng khi tra cứu web hoặc thao tác ứng dụng — chỉ hỏi xác nhận một lần
               </div>
               <div className="mt-0.5 text-[11px] text-faint">
-                Không cần bật công tắc thủ công. Khi trợ lý cần mở trình duyệt hoặc điều khiển ứng dụng trên máy, eGovAI sẽ hiện thông báo xin xác nhận một lần cho lượt làm việc đó; nếu bạn đồng ý, trợ lý sẽ thực hiện trọn vẹn.
+                Không cần bật công tắc thủ công. Khi trợ lý cần mở trình duyệt hoặc điều khiển ứng dụng trên máy, {edition.productName} sẽ hiện thông báo xin xác nhận một lần cho lượt làm việc đó; nếu bạn đồng ý, trợ lý sẽ thực hiện trọn vẹn.
               </div>
             </div>
 

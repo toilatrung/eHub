@@ -1,3 +1,5 @@
+// Đặt thư mục dữ liệu theo ấn bản trước khi bất kỳ service nào đọc userData.
+import './userDataPath'
 import {
   app,
   BrowserWindow,
@@ -43,7 +45,7 @@ import {
   checkComputerUseStatus,
   listDesktopWindows
 } from './services/desktop/computerUseService'
-import { DesktopMcpServer } from './services/desktop/desktopMcpServer'
+import { DESKTOP_MCP_SERVER_NAME, DesktopMcpServer } from './services/desktop/desktopMcpServer'
 import {
   IN_APP_BROWSER_PARTITION,
   InAppBrowserService,
@@ -286,7 +288,7 @@ function registerIpcHandlers(): void {
               type: 'error',
               conversationId: payload.conversationId,
               messageId: payload.messageId,
-              error: `Không kết nối được bộ điều khiển máy (MCP egovai-desktop)${mcpCheck.reason ? `: ${mcpCheck.reason}` : ''}. Vui lòng kiểm tra cấu hình MCP trong Cài đặt hoặc khởi động lại ứng dụng.`
+              error: `Không kết nối được bộ điều khiển máy (MCP ${DESKTOP_MCP_SERVER_NAME})${mcpCheck.reason ? `: ${mcpCheck.reason}` : ''}. Vui lòng kiểm tra cấu hình MCP trong Cài đặt hoặc khởi động lại ứng dụng.`
             })
           }
           return true
@@ -685,7 +687,7 @@ function registerIpcHandlers(): void {
 }
 
 app.whenReady().then(async () => {
-  // Keep the internal name: it decides the userData folder that holds saved projects and conversations.
+  // Tên nội bộ (User-Agent mặc định). Thư mục dữ liệu được ghim riêng trong ./userDataPath.
   app.setName(edition.appName)
   // Trình duyệt tích hợp dùng User-Agent Chrome chuẩn (bỏ "GoogleAI/…", "Electron/…")
   // để các cổng thông tin nhà nước không từ chối truy cập.

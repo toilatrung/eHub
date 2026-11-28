@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useState } from 'react'
 import { Clock, Plus, Play, Trash2, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import type { ScheduledTask } from '@ehub/shared/types'
@@ -99,7 +100,7 @@ export function ScheduledTasksTab({ isLight }: ScheduledTasksTabProps): React.JS
 
             <div>
               <label className="block text-[11px] text-faint">
-                Yêu cầu giao cho eGovAI thực hiện
+                Yêu cầu giao cho {edition.productName} thực hiện
               </label>
               <textarea
                 value={prompt}
@@ -155,7 +156,7 @@ export function ScheduledTasksTab({ isLight }: ScheduledTasksTabProps): React.JS
 
         {projectTasks.length === 0 ? (
           <div className="py-10 text-center text-xs text-faint">
-            Chưa có tác vụ định kỳ nào. Bạn có thể đặt lịch để eGovAI tự động rà soát tiến độ hoặc tổng hợp báo cáo theo chu kỳ.
+            Chưa có tác vụ định kỳ nào. Bạn có thể đặt lịch để {edition.productName} tự động rà soát tiến độ hoặc tổng hợp báo cáo theo chu kỳ.
           </div>
         ) : (
           projectTasks.map((task) => {

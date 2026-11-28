@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { EgovMark, EgovWordmark } from '../brand/EgovLogo'
+import { EditionMark as EgovMark, EditionWordmark as EgovWordmark } from '../brand/EditionMark'
 import { UpdateSection } from './UpdateSection'
 
 export function AboutPage({ isLight }: { isLight: boolean }): React.JSX.Element {

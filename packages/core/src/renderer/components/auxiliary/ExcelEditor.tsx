@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useEffect, useState } from 'react'
 import {
   Save,
@@ -248,7 +249,7 @@ export function ExcelEditor({ doc, isLight }: ExcelEditorProps): React.JSX.Eleme
                 `Hãy kiểm tra, đối chiếu số liệu và rà soát bảng tính "${doc.name}" này giúp tôi.`
               )
             }
-            title="Đưa bảng tính này vào khung chat để eGovAI xử lý"
+            title={`Đưa bảng tính này vào khung chat để ${edition.productName} xử lý`}
             className="press flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-blue-500"
           >
             <Sparkles className="h-3 w-3" />

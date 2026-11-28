@@ -867,7 +867,7 @@ export function describeSpreadsheetAttachments(paths: string[]): string | null {
   return (
     '[Bảng tính đính kèm (ứng dụng đã đọc sẵn cấu trúc):\n' +
     sheetsInfo.join('\n') +
-    '\nĐể đọc/tính/ghi bảng tính, DÙNG công cụ MCP `xlsx_inspect`, `xlsx_read_range`, `xlsx_query` (lọc, nhóm, tổng, đếm, trung bình), `xlsx_write_cells`, `xlsx_create` của máy chủ `egovai-desktop` — gọi thẳng theo tham số, không cần đọc schema. ' +
+    '\nĐể đọc/tính/ghi bảng tính, DÙNG công cụ MCP `xlsx_inspect`, `xlsx_read_range`, `xlsx_query` (lọc, nhóm, tổng, đếm, trung bình), `xlsx_write_cells`, `xlsx_create` của máy chủ MCP desktop của ứng dụng — gọi thẳng theo tham số, không cần đọc schema. ' +
     'KHÔNG tự viết PowerShell/Python để giải nén hay đọc XML của tệp .xlsx, KHÔNG tự cộng số liệu bằng tay — dùng xlsx_query để có số chính xác.]'
   )
 }

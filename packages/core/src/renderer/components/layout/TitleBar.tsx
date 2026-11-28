@@ -1,7 +1,7 @@
 import { PanelLeft, PanelRight, AlertCircle, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../stores/useAppStore'
-import { EgovMark, EgovWordmark } from '../brand/EgovLogo'
+import { EditionMark as EgovMark, EditionWordmark as EgovWordmark } from '../brand/EditionMark'
 
 function getInitials(name?: string, email?: string): string {
   const source = (name || email || 'E').trim()

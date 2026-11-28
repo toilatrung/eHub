@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { lazy, Suspense, useState } from 'react'
 import {
   FileText,
@@ -385,7 +386,7 @@ export function DocumentStudioTab({ isLight }: DocumentStudioTabProps): React.JS
               className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Gửi eGovAI xử lý</span>
+              <span>Gửi {edition.productName} xử lý</span>
             </button>
           </div>
         </div>

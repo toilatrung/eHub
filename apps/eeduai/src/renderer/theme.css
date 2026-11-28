@@ -1,0 +1,42 @@
+/* eEduAI — bảng màu theo mockup design/eeduai-studio.html (brand #0b6b63, vàng kim giữ nguyên).
+   Lõi ánh xạ blue-* / indigo-* của Tailwind sang màu thương hiệu, nên chỉ cần thay thang màu. */
+:root {
+  --color-blue-50: #eefaf8;
+  --color-blue-100: #d5f0eb;
+  --color-blue-200: #ace0d8;
+  --color-blue-300: #79c8be;
+  --color-blue-400: #3fa89c;
+  --color-blue-500: #168a7f;
+  --color-blue-600: #0b6b63;
+  --color-blue-700: #08544e;
+  --color-blue-800: #08443f;
+  --color-blue-900: #073834;
+  --color-blue-950: #03201e;
+  --color-indigo-50: #eefaf8;
+  --color-indigo-100: #d5f0eb;
+  --color-indigo-200: #ace0d8;
+  --color-indigo-300: #79c8be;
+  --color-indigo-400: #3fa89c;
+  --color-indigo-500: #168a7f;
+  --color-indigo-600: #0b6b63;
+  --color-indigo-700: #08544e;
+  --color-indigo-800: #08443f;
+  --color-indigo-900: #073834;
+  --color-indigo-950: #03201e;
+}
+
+:root,
+.light-theme {
+  --egov-canvas: #f5f7f7;
+  --egov-sunken: #eef2f2;
+  --egov-ink: #131c1b;
+  --egov-muted: #526260;
+  --egov-faint: #7f8f8c;
+  --egov-brand: #0b6b63;
+  --egov-brand-soft: rgba(11, 107, 99, 0.08);
+}
+
+.dark-theme {
+  --egov-brand: #3fa89c;
+  --egov-brand-soft: rgba(63, 168, 156, 0.14);
+}

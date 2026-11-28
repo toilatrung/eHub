@@ -3,8 +3,12 @@ import type { Edition } from '@ehub/shared/edition'
 const edition: Edition = {
   id: 'gov',
   productName: 'eGovAI',
-  // Giữ nguyên tên cũ: dữ liệu người dùng đã phát hành nằm ở %APPDATA%\GoogleAI.
   appName: 'GoogleAI',
+  // Dữ liệu của các bản eGovAI đã phát hành nằm ở %APPDATA%\egovai-desktop (tên gói cũ) — giữ nguyên.
+  userDataDir: 'egovai-desktop',
+  // Tên & cổng đã dùng từ các bản trước — giữ nguyên để không phải đăng ký lại với agy.
+  mcpServerName: 'egovai-desktop',
+  mcpPort: 47821,
   tagline: 'Trợ lý AI cho cán bộ, công chức',
   updateRepo: 'toilatrung/eGovAI',
   installerPrefix: 'eGovAI-Setup-',

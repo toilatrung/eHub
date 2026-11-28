@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useState } from 'react'
 import { ExternalLink, Copy, Check, Loader2, CheckCircle2, AlertCircle, X, ShieldCheck } from 'lucide-react'
 import { useAppStore } from '../../stores/useAppStore'
@@ -108,7 +109,7 @@ export function GoogleOAuthModal(): React.JSX.Element | null {
                 <div>
                   <div className="font-semibold">Đang chờ bạn xác nhận trên trình duyệt...</div>
                   <p className="mt-1 opacity-85">
-                    Trình duyệt sẽ mở trang đăng nhập Google chính thức. Sau khi bạn chọn tài khoản và nhấn <strong>Tiếp tục</strong>, eGovAI sẽ tự động kết nối ngay lập tức.
+                    Trình duyệt sẽ mở trang đăng nhập Google chính thức. Sau khi bạn chọn tài khoản và nhấn <strong>Tiếp tục</strong>, {edition.productName} sẽ tự động kết nối ngay lập tức.
                   </p>
                 </div>
               </div>

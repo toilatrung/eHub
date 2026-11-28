@@ -1,0 +1,40 @@
+{
+  "name": "@ehub/eeduai",
+  "productName": "eEduAI",
+  "version": "0.1.0",
+  "private": true,
+  "description": "eEduAI — Trợ lý AI Tiếng Việt cho giáo viên: soạn giáo án, ra đề theo ma trận, phiếu học tập, văn bản tổ chuyên môn",
+  "main": "./out/main/index.js",
+  "files": [
+    "out"
+  ],
+  "author": "eHub",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ehub/core": "workspace:*",
+    "@ehub/office": "workspace:*",
+    "@ehub/shared": "workspace:*",
+    "agent-desktop": "^1.3.1",
+    "docx": "^9.16.0",
+    "mammoth": "^1.13.0",
+    "playwright-core": "^1.65.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^35.2.0",
+    "electron-vite": "^3.1.0",
+    "tailwindcss": "^4.1.4",
+    "vite": "^6.3.2"
+  }
+}

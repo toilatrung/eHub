@@ -1,3 +1,4 @@
+import edition from '@ehub/edition'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   FolderOpen,
@@ -296,7 +297,7 @@ export function FilesDiffTab({ isLight }: FilesDiffTabProps): React.JSX.Element 
                 </div>
                 {workDir.sessions.length === 0 ? (
                   <div className="py-4 text-center text-xs text-faint">
-                    Chưa có phiên đầu việc nào. Khi bắt đầu xử lý hồ sơ, eGovAI sẽ tạo thư mục theo ngày tại đây.
+                    Chưa có phiên đầu việc nào. Khi bắt đầu xử lý hồ sơ, {edition.productName} sẽ tạo thư mục theo ngày tại đây.
                   </div>
                 ) : (
                   <div className="space-y-1.5">
