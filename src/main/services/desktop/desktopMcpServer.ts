@@ -194,7 +194,11 @@ export const DESKTOP_MCP_TOOLS: McpToolDef[] = [
           description: 'question: hỏi ý kiến/bổ sung ngữ cảnh; approval: xin phê duyệt thực hiện.'
         },
         title: { type: 'string', description: 'Tiêu đề ngắn gọn bằng Tiếng Việt.' },
-        message: { type: 'string', description: 'Nội dung câu hỏi hoặc mô tả chi tiết.' },
+        message: {
+          type: 'string',
+          description:
+            'BẮT BUỘC: nội dung câu hỏi đầy đủ người dùng sẽ đọc trên thanh Interactive Prompt (không chỉ ghi trong câu trả lời chat).'
+        },
         options: {
           type: 'array',
           items: { type: 'string' },
@@ -677,6 +681,98 @@ async function launchWindowsApp(appName: string, extraArgs: string[] = []): Prom
   return `Đã khởi chạy ứng dụng ${appName} trực tiếp trên Windows desktop.`
 }
 
+const ASK_USER_DEFAULT_TITLE = 'Trợ lý AI cần ý kiến của bạn'
+
+function firstText(source: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const v = source[key]
+    if (typeof v === 'string' && v.trim()) return v.trim()
+    if (typeof v === 'number') return String(v)
+  }
+  return ''
+}
+
+function optionToText(opt: unknown): string {
+  if (typeof opt === 'string') return opt.trim()
+  if (typeof opt === 'number' || typeof opt === 'boolean') return String(opt)
+  if (opt && typeof opt === 'object') {
+    return firstText(opt as Record<string, unknown>, ['label', 'text', 'title', 'value', 'name'])
+  }
+  return ''
+}
+
+/**
+ * Chuẩn hóa tham số `desktop_ask_user`. Mô hình đôi khi đặt câu hỏi vào trường khác
+ * (`question`, `prompt`, `text`...), gửi `arguments` dạng chuỗi JSON, hoặc chỉ điền `title` —
+ * trước đây khiến thanh Interactive Prompt hiện ra mà không có câu hỏi.
+ * Trả về null khi hoàn toàn không có nội dung để hỏi (không nên hiện prompt rỗng).
+ */
+export function normalizeAskUserArgs(raw: unknown): {
+  kind: 'question' | 'approval'
+  title: string
+  message: string
+  options?: string[]
+  allowMultiple: boolean
+} | null {
+  let args: Record<string, unknown> = {}
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw) as unknown
+      if (parsed && typeof parsed === 'object') args = parsed as Record<string, unknown>
+      else if (raw.trim()) args = { message: raw }
+    } catch {
+      if (raw.trim()) args = { message: raw }
+    }
+  } else if (raw && typeof raw === 'object') {
+    args = raw as Record<string, unknown>
+  }
+
+  const kind = args.kind === 'approval' || args.type === 'approval' ? 'approval' : 'question'
+  let title = firstText(args, ['title', 'header', 'heading', 'subject'])
+  let message = firstText(args, [
+    'message',
+    'question',
+    'prompt',
+    'text',
+    'content',
+    'body',
+    'description',
+    'details',
+    'msg'
+  ])
+
+  let rawOptions: unknown = args.options ?? args.choices ?? args.answers
+  if (typeof rawOptions === 'string') {
+    const optionText = rawOptions
+    try {
+      rawOptions = JSON.parse(optionText)
+    } catch {
+      rawOptions = optionText.split(/\r?\n|;/)
+    }
+  }
+  const options = Array.isArray(rawOptions)
+    ? Array.from(new Set(rawOptions.map(optionToText).filter(Boolean)))
+    : []
+
+  if (!message && title) {
+    // Chỉ có tiêu đề: dùng tiêu đề làm câu hỏi để người dùng vẫn đọc được nội dung.
+    message = title
+    title = ''
+  }
+  if (!message && options.length > 0) {
+    message = 'Vui lòng chọn một phương án bên dưới hoặc nhập ý kiến của bạn.'
+  }
+  if (!message) return null
+
+  return {
+    kind,
+    title: title || (kind === 'approval' ? 'Xin phê duyệt thao tác' : ASK_USER_DEFAULT_TITLE),
+    message,
+    options: options.length > 0 ? options : undefined,
+    allowMultiple: args.allowMultiple === true || args.allowMultiple === 'true' || args.multiple === true
+  }
+}
+
 async function executeDesktopTool(
   toolName: string,
   args: Record<string, unknown>,
@@ -689,11 +785,15 @@ async function executeDesktopTool(
       if (!interactions) {
         return { text: 'Không có kênh hỏi đáp tương tác đang hoạt động.', isError: true }
       }
-      const kind = args.kind === 'approval' ? 'approval' : 'question'
-      const title = String(args.title ?? 'Yêu cầu xác nhận từ trợ lý AI')
-      const message = String(args.message ?? '')
-      const options = Array.isArray(args.options) ? args.options.map(String) : undefined
-      const allowMultiple = Boolean(args.allowMultiple)
+      const normalized = normalizeAskUserArgs(args)
+      if (!normalized) {
+        // Không hiện thanh Interactive Prompt rỗng: yêu cầu mô hình gọi lại với nội dung câu hỏi.
+        return {
+          text: 'Chưa hiện Interactive Prompt vì thiếu nội dung câu hỏi. Hãy gọi lại desktop_ask_user và ghi rõ câu hỏi/nội dung cần người dùng trả lời vào tham số "message" (Tiếng Việt), kèm "options" nếu có phương án gợi ý.',
+          isError: true
+        }
+      }
+      const { kind, title, message, options, allowMultiple } = normalized
 
       const userResp =
         kind === 'approval'

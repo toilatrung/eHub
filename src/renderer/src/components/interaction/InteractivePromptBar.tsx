@@ -112,8 +112,13 @@ export function InteractivePromptBar(): React.JSX.Element | null {
                   <strong className="font-semibold text-ink">{scopeApps.join(', ')}</strong>
                   {scopePurpose ? ` để: ${scopePurpose}` : ''}
                 </>
-              ) : (
+              ) : req.message?.trim() ? (
                 req.message
+              ) : (
+                <span className="italic text-faint">
+                  AI chưa ghi nội dung câu hỏi — hãy xem câu trả lời gần nhất trong khung chat,
+                  hoặc nhập chỉ dẫn rồi nhấn Enter.
+                </span>
               )}
             </div>
           </div>

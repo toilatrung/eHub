@@ -80,7 +80,13 @@ export function ChatCanvas(): React.JSX.Element {
     abortCurrentConversation,
     pickAndAddProject,
     openFileInStudio,
-    clearComposerDraftRequest
+    clearComposerDraftRequest,
+    pendingInteractions,
+    respondToInteraction,
+    queuedMessages,
+    queueMessage,
+    removeQueuedMessage,
+    flushQueuedMessages
   } = useAppStore()
   const createPlanFromRequest = usePlanStore((s) => s.createPlanFromRequest)
 
@@ -89,6 +95,7 @@ export function ChatCanvas(): React.JSX.Element {
   const activeProject = projects.find((p) => p.id === activeProjectId)
   const activeConversation = conversations.find((c) => c.id === activeConversationId)
   const isStreaming = Boolean(activeConversation && streamingConversationIds[activeConversation.id])
+  const queuedForActive = activeConversation ? (queuedMessages[activeConversation.id] ?? []) : []
   const isLight = settings.theme === 'light'
 
   const [input, setInput] = useState('')
@@ -147,25 +154,53 @@ export function ChatCanvas(): React.JSX.Element {
     setShowJumpToLatest(false)
     if (!viewport || !messages) return
 
+    // Chỉ thôi bám theo khi NGƯỜI DÙNG cuộn lên. Trước đây mọi sự kiện cuộn cách đáy > 2px đều
+    // tắt bám (lệch làm tròn khi Windows scale 125%/150%, khung trên thay đổi chiều cao...),
+    // nên câu trả lời đang chạy không tự trượt theo.
+    let lastTop = viewport.scrollTop
+    const NEAR_BOTTOM_PX = 48
     const trackPosition = (): void => {
-      const distance = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop
-      followingLatest.current = distance <= 2
+      const top = viewport.scrollTop
+      const distance = viewport.scrollHeight - viewport.clientHeight - top
+      if (distance <= NEAR_BOTTOM_PX) followingLatest.current = true
+      else if (top < lastTop - 1) followingLatest.current = false
+      lastTop = top
       setShowJumpToLatest(!followingLatest.current)
     }
+    let frame = 0
     const followContent = (): void => {
-      if (followingLatest.current) viewport.scrollTop = viewport.scrollHeight
-      else trackPosition()
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (followingLatest.current) {
+          viewport.scrollTop = viewport.scrollHeight
+          lastTop = viewport.scrollTop
+        } else {
+          setShowJumpToLatest(true)
+        }
+      })
     }
-    followContent()
+    viewport.scrollTop = viewport.scrollHeight
+    lastTop = viewport.scrollTop
     viewport.addEventListener('scroll', trackPosition, { passive: true })
     const observer = new ResizeObserver(followContent)
     observer.observe(messages)
     observer.observe(viewport)
+    // Chữ chạy theo luồng không phải lúc nào cũng làm đổi kích thước khung quan sát.
+    const mutations = new MutationObserver(followContent)
+    mutations.observe(messages, { childList: true, subtree: true, characterData: true })
     return () => {
+      if (frame) cancelAnimationFrame(frame)
       observer.disconnect()
+      mutations.disconnect()
       viewport.removeEventListener('scroll', trackPosition)
     }
   }, [activeConversationId, hasMessages])
+
+  // Mỗi khi một lượt trả lời mới bắt đầu (kể cả tin tự gửi từ hàng đợi hay nút gợi ý), bám theo.
+  useEffect(() => {
+    if (isStreaming) jumpToLatest()
+  },[isStreaming, activeConversationId])
 
   // Receive file + prompt sent from Auxiliary Pane (Word/Excel/Markdown Studio)
   useEffect(() => {
@@ -354,7 +389,7 @@ export function ChatCanvas(): React.JSX.Element {
   }
 
   const handleSend = async (): Promise<void> => {
-    if (!activeProject || isStreaming) return
+    if (!activeProject) return
     const text = input.trim()
     if (!text) return
 
@@ -365,6 +400,30 @@ export function ChatCanvas(): React.JSX.Element {
     setMentionQuery(null)
     // B6: vừa gửi thì luôn theo dõi câu trả lời mới.
     jumpToLatest()
+
+    if (isStreaming && activeConversation) {
+      // AI đang hỏi (Interactive Prompt dạng câu hỏi): tin nhắn chính là câu trả lời/ngữ cảnh bổ sung.
+      const question = pendingInteractions.find((r) => r.kind === 'question')
+      if (question) {
+        await respondToInteraction({
+          id: question.id,
+          approved: true,
+          contextNote: text,
+          attachedFiles:
+            currentAttachments.length > 0 ? currentAttachments.map((a) => a.path) : undefined
+        })
+        return
+      }
+      // Đang trả lời: xếp hàng, tự gửi tiếp ngay khi lượt hiện tại xong.
+      queueMessage(activeConversation.id, {
+        text,
+        attachments: currentAttachments.length > 0 ? currentAttachments : undefined,
+        modelId: modelId || undefined,
+        effort,
+        mode
+      })
+      return
+    }
 
     if (composerMode === 'workflow') {
       await createPlanFromRequest(text, currentAttachments, { modelId: modelId || undefined, effort })
@@ -460,7 +519,6 @@ export function ChatCanvas(): React.JSX.Element {
   const canSend =
     Boolean(activeProject) &&
     Boolean(input.trim()) &&
-    !isStreaming &&
     Boolean(agyStatus?.installed && agyStatus?.authenticated)
 
   const hour = new Date().getHours()
@@ -644,6 +702,49 @@ export function ChatCanvas(): React.JSX.Element {
         )}
         <div className="relative mx-auto max-w-[680px]">
           <InteractivePromptBar />
+
+          {activeConversation && queuedForActive.length > 0 && (
+            <div className="mb-2 space-y-1.5 rounded-xl border border-line bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 text-[11.5px] text-muted">
+                <span className="font-semibold">
+                  {isStreaming
+                    ? `Đang chờ gửi (${queuedForActive.length}) — tự gửi khi AI trả lời xong`
+                    : `Tin chưa gửi (${queuedForActive.length})`}
+                </span>
+                <button
+                  onClick={() =>
+                    void flushQueuedMessages(activeConversation.id, { interrupt: true })
+                  }
+                  title={isStreaming ? 'Dừng câu trả lời hiện tại và gửi ngay' : 'Gửi ngay'}
+                  className="press rounded-md border border-line px-2 py-0.5 text-[11.5px] font-medium text-brand hover:bg-sunken"
+                >
+                  Gửi ngay
+                </button>
+              </div>
+              {queuedForActive.map((q) => (
+                <div
+                  key={q.id}
+                  className="flex items-start gap-2 rounded-lg bg-surface px-2.5 py-1.5 text-[12.5px] text-ink"
+                >
+                  <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
+                    {q.text}
+                    {q.attachments && q.attachments.length > 0 && (
+                      <span className="ml-1.5 text-[11px] text-faint">
+                        (+{q.attachments.length} tệp)
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    onClick={() => removeQueuedMessage(activeConversation.id, q.id)}
+                    title="Bỏ tin này"
+                    className="rounded p-0.5 text-faint hover:bg-sunken hover:text-ink"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {activeProject?.hasIndexRouter &&
             activeConversation &&
@@ -906,14 +1007,31 @@ export function ChatCanvas(): React.JSX.Element {
               />
 
               {isStreaming ? (
-                <button
-                  onClick={() => void abortCurrentConversation()}
-                  title={t('chat.stop')}
-                  className="press ml-auto flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-[12.5px] font-medium text-surface hover:opacity-90"
-                >
-                  <Square className="h-3 w-3 fill-current" />
-                  <span>{t('chat.stop')}</span>
-                </button>
+                <div className="ml-auto flex items-center gap-1.5">
+                  {input.trim() && (
+                    <button
+                      onClick={() => void handleSend()}
+                      disabled={!canSend}
+                      title={
+                        pendingInteractions.some((r) => r.kind === 'question')
+                          ? 'Gửi làm câu trả lời cho câu hỏi của AI'
+                          : 'Gửi thêm ngữ cảnh — tự gửi tiếp ngay khi AI trả lời xong'
+                      }
+                      aria-label="Gửi thêm ngữ cảnh"
+                      className="press flex h-8 w-8 items-center justify-center rounded-md bg-brand text-white hover:brightness-110 disabled:bg-sunken disabled:text-faint"
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => void abortCurrentConversation()}
+                    title={t('chat.stop')}
+                    className="press flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-[12.5px] font-medium text-surface hover:opacity-90"
+                  >
+                    <Square className="h-3 w-3 fill-current" />
+                    <span>{t('chat.stop')}</span>
+                  </button>
+                </div>
               ) : (
                 <button
                   onClick={() => void handleSend()}

@@ -197,6 +197,11 @@ interface AppState {
   oauthModalOpen: boolean
   oauthEvent: OAuthFlowEvent | null
   pendingInteractions: InteractionRequest[]
+  /**
+   * Tin nhắn người dùng gửi thêm trong lúc AI đang trả lời (theo hội thoại). Tự gửi tiếp ngay khi
+   * lượt hiện tại kết thúc; khi người dùng bấm Dừng thì giữ lại để họ chọn "Gửi ngay" hoặc bỏ.
+   */
+  queuedMessages: Record<string, QueuedMessage[]>
 
   // Actions
   bootstrap: () => Promise<void>
@@ -270,6 +275,21 @@ interface AppState {
   editAndResend: (messageId: string, newText: string) => Promise<void>
   renameConversation: (conversationId: string, title: string) => Promise<void>
   handleStreamEvent: (event: AgyStreamEvent) => void
+  /** Xếp hàng tin nhắn bổ sung khi hội thoại đang trả lời. */
+  queueMessage: (conversationId: string, message: Omit<QueuedMessage, 'id' | 'createdAt'>) => void
+  removeQueuedMessage: (conversationId: string, queuedId: string) => void
+  /** Gửi các tin đang chờ thành một lượt (interrupt = dừng lượt đang chạy trước). */
+  flushQueuedMessages: (conversationId: string, opts?: { interrupt?: boolean }) => Promise<void>
+}
+
+export interface QueuedMessage {
+  id: string
+  text: string
+  attachments?: AttachedItem[]
+  modelId?: string
+  effort?: ReasoningEffort
+  mode?: ExecutionMode
+  createdAt: number
 }
 
 function generateId(): string {
@@ -480,6 +500,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   oauthModalOpen: false,
   oauthEvent: null,
   pendingInteractions: [],
+  queuedMessages: {},
 
   bootstrap: async () => {
     const loaded = await window.googleAI.loadState()
@@ -1027,7 +1048,9 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       return {
         conversations: nextConvs,
-        streamingConversationIds: nextStreaming
+        streamingConversationIds: nextStreaming,
+        // Tiến trình chính đã hủy mọi Interactive Prompt đang chờ — gỡ luôn khỏi giao diện.
+        pendingInteractions: []
       }
     })
   },
@@ -1338,6 +1361,68 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (autoOpenWrittenPath) {
       void get().openFileInStudio(autoOpenWrittenPath)
     }
+
+    if (finishedNormally && (get().queuedMessages[event.conversationId]?.length ?? 0) > 0) {
+      // Lượt vừa xong: gửi tiếp các tin bổ sung người dùng đã nhập trong lúc AI trả lời.
+      setTimeout(() => void get().flushQueuedMessages(event.conversationId), 0)
+    }
+  },
+
+  queueMessage: (conversationId, message) => {
+    const item: QueuedMessage = { ...message, id: generateId(), createdAt: Date.now() }
+    set((s) => ({
+      queuedMessages: {
+        ...s.queuedMessages,
+        [conversationId]: [...(s.queuedMessages[conversationId] ?? []), item]
+      }
+    }))
+  },
+
+  removeQueuedMessage: (conversationId, queuedId) => {
+    set((s) => {
+      const rest = (s.queuedMessages[conversationId] ?? []).filter((q) => q.id !== queuedId)
+      const next = { ...s.queuedMessages }
+      if (rest.length > 0) next[conversationId] = rest
+      else delete next[conversationId]
+      return { queuedMessages: next }
+    })
+  },
+
+  flushQueuedMessages: async (conversationId, opts) => {
+    const state = get()
+    if ((state.queuedMessages[conversationId] ?? []).length === 0) return
+    if (state.streamingConversationIds[conversationId]) {
+      if (!opts?.interrupt) return
+      if (state.activeConversationId === conversationId) {
+        await get().abortCurrentConversation()
+      } else {
+        await window.googleAI.abortConversation(conversationId)
+      }
+    }
+    // Lấy lại hàng đợi sau khi dừng rồi gộp thành một lượt duy nhất.
+    const pending = get().queuedMessages[conversationId] ?? []
+    if (pending.length === 0 || get().streamingConversationIds[conversationId]) return
+    set((s) => {
+      const next = { ...s.queuedMessages }
+      delete next[conversationId]
+      return { queuedMessages: next }
+    })
+    const last = pending[pending.length - 1]
+    const attachments: AttachedItem[] = []
+    for (const q of pending) {
+      for (const a of q.attachments ?? []) {
+        if (!attachments.some((x) => x.path === a.path)) attachments.push(a)
+      }
+    }
+    await get().sendMessage({
+      text: pending.map((q) => q.text).join('\n\n'),
+      attachments,
+      modelId: last.modelId,
+      effort: last.effort,
+      mode: last.mode,
+      targetConversationId: conversationId,
+      activate: get().activeConversationId === conversationId
+    })
   }
 }))
 
