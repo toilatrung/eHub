@@ -557,6 +557,25 @@
 .dark-theme .egov-paper mark.egov-placeholder {
   background: rgba(245, 158, 11, 0.35);
 }
+.egov-paper mark.egov-placeholder {
+  cursor: pointer;
+}
+/* Chỗ cần điền đang chọn (bấm từ danh sách, chip trong chat hoặc trên trang). */
+.egov-paper mark.egov-placeholder.egov-placeholder-active {
+  background: #f59e0b;
+  color: #111;
+  outline: 2px solid #b45309;
+  outline-offset: 1px;
+  animation: egov-ph-pulse 1.2s ease-out 1;
+}
+@keyframes egov-ph-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+  }
+}
 .egov-paper .egov-sign-table th:first-child,
 .egov-paper .egov-sign-table td:first-child {
   text-align: left !important;

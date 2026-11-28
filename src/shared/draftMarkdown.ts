@@ -158,6 +158,45 @@ export function findPlaceholders(md: string): string[] {
   return result
 }
 
+export interface PlaceholderOccurrence extends PlaceholderMatch {
+  /** Thứ tự chỗ cần điền trong văn bản (0, 1, …) — mỗi vị trí điền độc lập. */
+  n: number
+  /** Vài từ trước chỗ trống (đã bỏ ký hiệu Markdown) để phân biệt các chỗ cùng chữ. */
+  before: string
+  after: string
+}
+
+function plainSnippet(s: string): string {
+  return s
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[*_`#|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * Mọi chỗ cần điền theo đúng vị trí trong văn bản (không gộp các chỗ cùng chữ như `[…]`):
+ * mỗi chỗ có thể mang nội dung khác nhau nên phải điền riêng.
+ */
+export function listPlaceholderOccurrences(md: string): PlaceholderOccurrence[] {
+  const src = String(md ?? '')
+  return scanPlaceholders(src).map((p, n) => {
+    const lineStart = src.lastIndexOf('\n', p.index - 1) + 1
+    const lineEndRaw = src.indexOf('\n', p.index + p.text.length)
+    const lineEnd = lineEndRaw < 0 ? src.length : lineEndRaw
+    const before = plainSnippet(src.slice(Math.max(lineStart, p.index - 80), p.index))
+    const after = plainSnippet(src.slice(p.index + p.text.length, Math.min(lineEnd, p.index + p.text.length + 60)))
+    return { ...p, n, before, after }
+  })
+}
+
+/** Thay đúng một chỗ cần điền (theo vị trí), các chỗ cùng chữ khác giữ nguyên. */
+export function replacePlaceholderAt(md: string, occ: PlaceholderMatch, value: string): string {
+  if (md.slice(occ.index, occ.index + occ.text.length) !== occ.text) return md
+  return md.slice(0, occ.index) + value + md.slice(occ.index + occ.text.length)
+}
+
 /** Splits plain text into segments, flagging placeholder segments (for highlighting). */
 export function splitPlaceholders(text: string): Array<{ text: string; placeholder: boolean }> {
   const parts: Array<{ text: string; placeholder: boolean }> = []

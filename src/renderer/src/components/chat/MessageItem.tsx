@@ -29,7 +29,13 @@ import { ToolTimeline } from './ToolCallCard'
 import { classifyImageSrc, markdownUrlTransform } from '../../utils/markdownSafety'
 import { extractLegalReferences, vbplSearchUrl } from '../../utils/legalRefs'
 import { splitDocBlocks, type MessageSegment } from '../../../../shared/docBlocks'
-import { deriveLiveDraftTitle, looksLikeDocumentDraft } from '../../utils/liveDraft'
+import {
+  LIVE_DRAFT_TAB_ID,
+  deriveLiveDraftTitle,
+  looksLikeDocumentDraft,
+  requestPlaceholderFocus
+} from '../../utils/liveDraft'
+import { scanPlaceholders } from '../../../../shared/draftMarkdown'
 import { breakAwareComponents } from '../../utils/markdownBreaks'
 import { DocumentCard } from './DocumentCard'
 import { parsePlanBlock, stripPlanBlock } from '../../../../shared/docPlan'
@@ -63,6 +69,11 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
   const editRef = useRef<HTMLTextAreaElement>(null)
   const [streamElapsedSec, setStreamElapsedSec] = useState(0)
   const activeConversationId = useAppStore((s) => s.activeConversationId)
+  // Lượt sửa từng chỗ (egov-edit) đang chạy: thẻ văn bản hiển thị bản đang được áp sửa.
+  const editingDraft = useAppStore((s) => {
+    const d = s.activeConversationId ? s.draftsByConversation[s.activeConversationId] : undefined
+    return d && d.messageId === message.id ? d : undefined
+  })
   const hasSkillContext = Boolean(message.activeSkill)
 
   useEffect(() => {
@@ -297,6 +308,32 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                     <span className="text-[12.5px] text-faint">[Ảnh bị chặn{alt ? `: ${alt}` : ''}]</span>
                   )
                 },
+                code: ({ className, children, ...props }) => {
+                  const text = typeof children === 'string' ? children : String(children ?? '')
+                  const ph = !className && !text.includes('\n') ? scanPlaceholders(text) : []
+                  // Chip chỗ cần điền ("[…]") trong lời trao đổi: bấm để nhảy tới chỗ đó trên tab Tài liệu.
+                  if (ph.length === 1 && ph[0].index === 0 && ph[0].text === text.trim()) {
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          useAppStore.setState({ auxOpen: true, auxTab: 'doc', activeDocPath: LIVE_DRAFT_TAB_ID })
+                          // Đợi tab Tài liệu hiện ra rồi mới yêu cầu nhảy tới chỗ cần điền.
+                          setTimeout(() => requestPlaceholderFocus(text.trim()), 120)
+                        }}
+                        title="Bấm để nhảy tới chỗ cần điền trong văn bản"
+                        className="press inline rounded border border-amber-300 bg-amber-50 px-1 font-mono text-[12.5px] text-amber-900 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+                      >
+                        {text}
+                      </button>
+                    )
+                  }
+                  return (
+                    <code className={className} {...props}>
+                      {children}
+                    </code>
+                  )
+                },
                 a: ({ href, children, ...props }) => {
                   const localPath = href
                     ? resolveLocalFileHref(href, activeProject?.path)
@@ -400,7 +437,21 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
 
         {/* Nội dung trả lời: lời trao đổi + thẻ văn bản */}
         {segments.map((seg, i) =>
-          seg.type === 'doc' ? (
+          seg.type === 'doc' && seg.edit && !isStreaming ? (
+            <div key={`edit-${i}`} className="text-[13px] text-muted">
+              Lượt sửa văn bản bị dừng giữa chừng — văn bản chưa thay đổi.
+            </div>
+          ) : seg.type === 'doc' && seg.edit ? (
+            <DocumentCard
+              key={`edit-${i}`}
+              conversationId={activeConversationId ?? ''}
+              messageId={message.id}
+              title={editingDraft?.title || 'Văn bản'}
+              body={editingDraft?.content ?? ''}
+              streaming={isStreaming}
+              editing
+            />
+          ) : seg.type === 'doc' ? (
             <DocumentCard
               key={`doc-${i}`}
               conversationId={activeConversationId ?? ''}

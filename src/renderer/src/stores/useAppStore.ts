@@ -29,6 +29,13 @@ import {
   looksLikeDocumentDraft
 } from '../utils/liveDraft'
 import { getDocSegments, type DocSegment } from '../../../shared/docBlocks'
+import {
+  buildCurrentDocContext,
+  hasEditBlock,
+  replaceDocBlockBody,
+  resolveEditMessage,
+  type BaseDocument
+} from '../../../shared/docEdits'
 import { mirrorWebToolCall } from '../utils/webMirror'
 
 export type ActiveView = 'chat' | 'skills' | 'customizations' | 'settings'
@@ -44,8 +51,28 @@ export interface LiveDraftState {
   docIndex?: number
   /** Người dùng đã sửa tay trên tab Tài liệu. */
   edited?: boolean
+  /** Bản trên tab Tài liệu khác bản AI đã biết — lượt gửi kế tiếp kèm toàn văn hiện tại. */
+  unsynced?: boolean
   streaming: boolean
   updatedAt: number
+}
+
+/**
+ * Văn bản gốc cho từng lượt trả lời (theo mã tin nhắn trợ lý): chụp lại lúc gửi để áp khối
+ * sửa từng chỗ `egov-edit` lên đúng bản người dùng đang thấy — kể cả phần họ tự sửa.
+ */
+const turnBaseDocs = new Map<string, BaseDocument>()
+
+/** Văn bản hiện tại của hội thoại để làm gốc cho lượt sửa (bỏ qua bản nháp ghi qua tệp). */
+function currentDocOf(state: { draftsByConversation: Record<string, LiveDraftState> }, conv: Conversation): LiveDraftState | null {
+  const cached = state.draftsByConversation[conv.id]
+  // Sửa/Tạo lại bỏ các lượt sau: chỉ dùng bản nháp còn thuộc phần lịch sử được giữ.
+  const d =
+    cached && conv.messages.some((m) => m.id === cached.messageId)
+      ? cached
+      : latestDraftOfConversation(conv)
+  if (!d || d.filePath || !d.content.trim()) return null
+  return d
 }
 
 /**
@@ -84,6 +111,31 @@ export function draftFromMessageContent(
     }
   }
   return null
+}
+
+/**
+ * Bản nháp cho tin nhắn đang stream: lượt sửa từng chỗ (`egov-edit`) hiển thị văn bản gốc đã
+ * áp các chỗ sửa nhận được tới lúc này; còn lại như `draftFromMessageContent`.
+ */
+function draftForTurn(
+  conversationId: string,
+  messageId: string,
+  content: string,
+  options: { skillTitle?: string; streaming: boolean }
+): LiveDraftState | null {
+  const base = turnBaseDocs.get(messageId)
+  if (base && hasEditBlock(content)) {
+    const preview = resolveEditMessage(content, base, false).document ?? base
+    return {
+      conversationId,
+      messageId,
+      title: preview.title,
+      content: preview.content,
+      streaming: options.streaming,
+      updatedAt: Date.now()
+    }
+  }
+  return draftFromMessageContent(conversationId, messageId, content, options)
 }
 
 /** Bản nháp của văn bản cuối cùng trong hội thoại (để mở lại hội thoại cũ vẫn thấy văn bản). */
@@ -282,8 +334,20 @@ async function startTurn(set: StoreSet, get: StoreGet, p: StartTurnParams): Prom
     status: 'streaming'
   }
 
+  // Văn bản đang mở của hội thoại: gốc để áp khối sửa từng chỗ; nếu người dùng đã tự sửa
+  // (AI chưa biết) thì gửi kèm toàn văn hiện tại một lần, thay vì để AI sửa trên bản cũ.
+  const baseDoc = currentDocOf(state, { ...p.conversation, messages: p.keptMessages })
+  let promptText = p.promptText
+  if (baseDoc) {
+    turnBaseDocs.set(assistantMsgId, { title: baseDoc.title, content: baseDoc.content })
+    if (p.conversation.docUnsynced || state.draftsByConversation[p.conversation.id]?.unsynced) {
+      promptText = `${buildCurrentDocContext(baseDoc)}\n\n${promptText}`
+    }
+  }
+
   const updatedConversation: Conversation = {
     ...p.conversation,
+    docUnsynced: undefined,
     updatedAt: p.userMsg.createdAt,
     messages: [...p.keptMessages, p.userMsg, assistantMsg]
   }
@@ -293,8 +357,17 @@ async function startTurn(set: StoreSet, get: StoreGet, p: StartTurnParams): Prom
     const nextConvs = exists
       ? s.conversations.map((c) => (c.id === updatedConversation.id ? updatedConversation : c))
       : [updatedConversation, ...s.conversations]
+    const prevDraft = s.draftsByConversation[updatedConversation.id]
     return {
       conversations: nextConvs,
+      ...(prevDraft?.unsynced
+        ? {
+            draftsByConversation: {
+              ...s.draftsByConversation,
+              [updatedConversation.id]: { ...prevDraft, unsynced: undefined }
+            }
+          }
+        : {}),
       activeConversationId: p.activate === false ? s.activeConversationId : updatedConversation.id,
       streamingConversationIds: {
         ...s.streamingConversationIds,
@@ -314,7 +387,7 @@ async function startTurn(set: StoreSet, get: StoreGet, p: StartTurnParams): Prom
     conversationId: updatedConversation.id,
     messageId: assistantMsgId,
     projectPath: p.projectPath,
-    prompt: p.promptText,
+    prompt: promptText,
     agyConversationId: updatedConversation.agyConversationId,
     modelId: effectiveTurnModelId,
     effort: p.effort,
@@ -572,15 +645,38 @@ export const useAppStore = create<AppState>((set, get) => ({
     }))
   },
 
-  updateLiveDraftContent: (content) =>
+  updateLiveDraftContent: (content) => {
+    let toSave: Conversation | null = null
     set((s) => {
       if (!s.liveDraft) return s
-      const next = { ...s.liveDraft, content, edited: true, updatedAt: Date.now() }
+      // unsynced: AI chưa thấy bản này — lượt gửi kế tiếp kèm toàn văn hiện tại.
+      const next = { ...s.liveDraft, content, edited: true, unsynced: true, updatedAt: Date.now() }
+      let conversations = s.conversations
+      // Lưu bền phần tự sửa vào chính khối văn bản của tin nhắn (mở lại hội thoại vẫn còn).
+      if (!next.filePath && next.docIndex !== undefined && !next.streaming) {
+        conversations = s.conversations.map((c) => {
+          if (c.id !== next.conversationId) return c
+          const updated: Conversation = {
+            ...c,
+            docUnsynced: true,
+            messages: c.messages.map((m) =>
+              m.id === next.messageId
+                ? { ...m, content: replaceDocBlockBody(m.content, next.docIndex!, content) }
+                : m
+            )
+          }
+          toSave = updated
+          return updated
+        })
+      }
       return {
+        conversations,
         liveDraft: next,
         draftsByConversation: { ...s.draftsByConversation, [next.conversationId]: next }
       }
-    }),
+    })
+    if (toSave) void window.googleAI.saveConversation(toSave)
+  },
 
   dismissLiveDraft: () =>
     set((s) => ({
@@ -971,6 +1067,9 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   handleStreamEvent: (event) => {
     let autoOpenWrittenPath: string | null = null
+    let finishedNormally = false
+    /** Có chỗ sửa không áp được: lượt sau gửi kèm toàn văn hiện tại cho AI. */
+    let markDocUnsynced = false
 
     set((s) => {
       const convIndex = s.conversations.findIndex((c) => c.id === event.conversationId)
@@ -1012,7 +1111,7 @@ export const useAppStore = create<AppState>((set, get) => ({
                   prevDraft !== undefined &&
                   prevDraft.messageId === event.messageId &&
                   !prevDraft.filePath
-                const draft = draftFromMessageContent(event.conversationId, event.messageId, nextContent, {
+                const draft = draftForTurn(event.conversationId, event.messageId, nextContent, {
                   skillTitle,
                   streaming: true
                 })
@@ -1099,8 +1198,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
             case 'result': {
               finished = true
-              const finalContent =
+              let finalContent =
                 msg.content.trim().length > 0 ? msg.content : (event.response ?? msg.content)
+              // Lượt sửa từng chỗ: ghép thành toàn văn và lưu như một khối egov-doc bình thường.
+              const editBase = turnBaseDocs.get(event.messageId)
+              if (editBase && hasEditBlock(finalContent)) {
+                const resolved = resolveEditMessage(finalContent, editBase, true)
+                finalContent = resolved.content
+                if (resolved.failed > 0) markDocUnsynced = true
+              }
               const prevDraft = nextDrafts[event.conversationId]
               if (prevDraft && prevDraft.messageId === event.messageId) {
                 const finalDraft = prevDraft.filePath
@@ -1182,6 +1288,7 @@ export const useAppStore = create<AppState>((set, get) => ({
             event.type === 'result' && event.agyConversationId
               ? event.agyConversationId
               : conv.agyConversationId,
+          ...(markDocUnsynced ? { docUnsynced: true } : {}),
           updatedAt: Date.now(),
           messages: nextMessages
         }
@@ -1193,12 +1300,16 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (finished) {
         delete nextStreaming[event.conversationId]
         void window.googleAI.saveConversation(updatedConv)
+        finishedNormally = event.type === 'result' || event.type === 'error'
       }
 
       if (finished) {
+        turnBaseDocs.delete(event.messageId)
         const d = nextDrafts[event.conversationId]
-        if (d && d.messageId === event.messageId && d.streaming) {
-          nextDrafts = { ...nextDrafts, [event.conversationId]: { ...d, streaming: false } }
+        if (d && d.messageId === event.messageId && (d.streaming || markDocUnsynced)) {
+          const settled = { ...d, streaming: false, ...(markDocUnsynced ? { unsynced: true } : {}) }
+          nextDrafts = { ...nextDrafts, [event.conversationId]: settled }
+          if (isActiveConv && nextLiveDraft?.messageId === event.messageId) nextLiveDraft = settled
         }
       }
       // Bản nháp ghi qua công cụ tệp cũng thuộc về hội thoại của nó.

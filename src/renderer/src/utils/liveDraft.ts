@@ -165,3 +165,10 @@ export function extractWrittenFileFromToolCall(toolCall: ToolCallBlock): Written
     content: typeof rawContent === 'string' && rawContent.length > 0 ? rawContent : undefined
   }
 }
+
+/** Sự kiện yêu cầu tab Tài liệu nhảy tới chỗ cần điền (bấm chip `[…]` trong chat). */
+export const PLACEHOLDER_FOCUS_EVENT = 'egovai:focus-placeholder'
+
+export function requestPlaceholderFocus(text?: string): void {
+  window.dispatchEvent(new CustomEvent(PLACEHOLDER_FOCUS_EVENT, { detail: { text } }))
+}

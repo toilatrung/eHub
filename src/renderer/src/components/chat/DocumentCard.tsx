@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, FileDown, FileText, Loader2, PanelRightOpen } from 'lucide-react'
 import { useAppStore } from '../../stores/useAppStore'
-import { countVietnameseWords } from '../../utils/liveDraft'
+import { LIVE_DRAFT_TAB_ID, countVietnameseWords } from '../../utils/liveDraft'
 import { markdownToPlainText } from '../../utils/markdownBreaks'
 
 interface DocumentCardProps {
@@ -12,6 +12,8 @@ interface DocumentCardProps {
   title: string
   body: string
   streaming: boolean
+  /** Lượt sửa từng chỗ đang chạy: `body` là văn bản đang được áp các chỗ sửa. */
+  editing?: boolean
 }
 
 /**
@@ -24,7 +26,8 @@ export function DocumentCard({
   docIndex,
   title,
   body,
-  streaming
+  streaming,
+  editing
 }: DocumentCardProps): React.JSX.Element {
   const openMessageDocument = useAppStore((s) => s.openMessageDocument)
   const openFileInStudio = useAppStore((s) => s.openFileInStudio)
@@ -73,7 +76,11 @@ export function DocumentCard({
             {title || 'Văn bản'}
           </div>
           <div className="mt-0.5 text-[12px] text-faint">
-            {streaming ? 'Đang soạn trong tab Tài liệu…' : 'Đã soạn xong'} ·{' '}
+            {editing && streaming
+              ? 'Đang sửa trong tab Tài liệu…'
+              : streaming
+                ? 'Đang soạn trong tab Tài liệu…'
+                : 'Đã soạn xong'} ·{' '}
             <span className="tabular">{words.toLocaleString('vi-VN')} từ</span>
           </div>
         </div>
@@ -81,7 +88,11 @@ export function DocumentCard({
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-12">
         <button
           type="button"
-          onClick={() => openMessageDocument(conversationId, messageId, docIndex)}
+          onClick={() =>
+            editing
+              ? useAppStore.setState({ auxOpen: true, auxTab: 'doc', activeDocPath: LIVE_DRAFT_TAB_ID })
+              : openMessageDocument(conversationId, messageId, docIndex)
+          }
           className={`press inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium ${
             isShown
               ? 'bg-sunken text-muted'

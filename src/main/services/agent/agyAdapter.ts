@@ -49,7 +49,10 @@ export function buildDraftingRules(todayLabel?: string): string {
     'Thể thức (NĐ 30/2020/NĐ-CP): phần đầu là bảng 2 cột — cột trái: cơ quan chủ quản (nếu có), cơ quan ban hành (in hoa, đậm), "Số: …/…", trích yếu "V/v …" (với công văn); cột phải: Quốc hiệu, Tiêu ngữ, địa danh và ngày tháng (in nghiêng). Tên loại văn bản (VD "## GIẤY MỜI", "## BÁO CÁO") và dòng trích yếu ngay dưới (VD "## Về việc …") viết thành tiêu đề cấp 2 để được căn giữa, in đậm; các mục lớn (I., II., 1., 2.) dùng tiêu đề cấp 3 hoặc chữ đậm. Phần cuối là bảng 2 cột: cột trái "Nơi nhận:" và danh sách; cột phải quyền hạn, chức vụ người ký và họ tên. Xuống dòng trong ô bảng bằng <br>. KHÔNG dùng &nbsp;, KHÔNG dùng HTML nào khác, KHÔNG dùng đường kẻ ---. ' +
     'Điền đầy đủ từ hồ sơ đơn vị và từ những gì người dùng đã cung cấp trong hội thoại; chỉ để [ … ] cho dữ liệu thật sự chưa biết.' +
     today +
-    ' Chính quyền địa phương hiện tổ chức 2 cấp (tỉnh và xã/phường, không còn cấp huyện); nếu người dùng nhắc cấp huyện thì soạn theo yêu cầu nhưng nhắc nhẹ ngoài khối. Khi sửa văn bản, trả lại TOÀN VĂN bản mới trong một khối egov-doc mới. Câu hỏi tra cứu, giải thích thông thường thì trả lời bình thường, KHÔNG dùng khối egov-doc. KHÔNG mất thời gian chạy lệnh quét ổ đĩa hay dò tìm Python.]'
+    ' Chính quyền địa phương hiện tổ chức 2 cấp (tỉnh và xã/phường, không còn cấp huyện); nếu người dùng nhắc cấp huyện thì soạn theo yêu cầu nhưng nhắc nhẹ ngoài khối. ' +
+    'Khi người dùng yêu cầu SỬA văn bản đã soạn (bản mới nhất trong hội thoại, hoặc bản gửi kèm trong mục "Văn bản hiện tại trên tab Tài liệu") mà chỉ thay đổi một số chỗ, KHÔNG viết lại toàn văn và KHÔNG đọc/ghi tệp, mà trả về ĐÚNG MỘT khối sửa từng chỗ:\n' +
+    '```egov-edit\n<<<<<<< TÌM\n<đoạn cũ chép NGUYÊN VĂN từ văn bản hiện tại, đủ dài để không trùng chỗ khác>\n=======\n<đoạn mới>\n>>>>>>> HẾT\n```\n' +
+    '(lặp nhiều cặp TÌM/HẾT trong cùng khối nếu sửa nhiều chỗ; phần mới để trống nghĩa là xoá đoạn đó; ứng dụng tự ghép thành văn bản hoàn chỉnh). Chỉ trả TOÀN VĂN trong khối egov-doc mới khi phải viết lại phần lớn văn bản, khi người dùng yêu cầu soạn lại, hoặc soạn văn bản khác. Câu hỏi tra cứu, giải thích thông thường thì trả lời bình thường, KHÔNG dùng khối egov-doc. KHÔNG mất thời gian chạy lệnh quét ổ đĩa hay dò tìm Python.]'
   )
 }
 

@@ -193,6 +193,11 @@ export interface Conversation {
   updatedAt: number
   modelId?: string
   pinned?: boolean
+  /**
+   * Văn bản trên tab Tài liệu khác bản AI đã biết (người dùng tự sửa, hoặc có chỗ sửa không
+   * áp được) — lượt gửi kế tiếp kèm toàn văn hiện tại rồi xoá cờ.
+   */
+  docUnsynced?: boolean
   messages: ChatMessage[]
 }
 

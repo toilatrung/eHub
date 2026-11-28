@@ -27,11 +27,16 @@ export interface DocSegment {
   body: string
   /** false khi khối đang được stream và chưa có dấu đóng. */
   closed: boolean
+  /**
+   * Khối `egov-edit` (sửa từng chỗ, xem docEdits.ts): `body` là các cặp TÌM/HẾT thô, chưa
+   * phải toàn văn. Chỉ gặp khi lượt sửa đang stream — xong lượt ứng dụng thay bằng egov-doc.
+   */
+  edit?: boolean
 }
 
 export type MessageSegment = TextSegment | DocSegment
 
-const OPEN_RE = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*egov-doc\b(.*)$/i
+const OPEN_RE = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*egov-(doc|edit)\b(.*)$/i
 
 function parseTitle(rest: string): string {
   const quoted = rest.match(/title\s*[=:]\s*["“']([^"”']*)["”']/i)
@@ -67,7 +72,8 @@ export function splitDocBlocks(content: string): MessageSegment[] {
     }
     flushText()
     const fence = open[1]
-    const title = parseTitle(open[2] ?? '')
+    const isEdit = open[2].toLowerCase() === 'edit'
+    const title = isEdit ? '' : parseTitle(open[3] ?? '')
     const body: string[] = []
     let closed = false
     i++
@@ -86,7 +92,11 @@ export function splitDocBlocks(content: string): MessageSegment[] {
       body.push(line)
       i++
     }
-    segments.push({ type: 'doc', index: docIndex++, title, body: body.join('\n').trim(), closed })
+    if (isEdit) {
+      segments.push({ type: 'doc', index: -1, title, body: body.join('\n'), closed, edit: true })
+    } else {
+      segments.push({ type: 'doc', index: docIndex++, title, body: body.join('\n').trim(), closed })
+    }
   }
   flushText()
 
@@ -94,7 +104,7 @@ export function splitDocBlocks(content: string): MessageSegment[] {
   const last = segments[segments.length - 1]
   if (last && last.type === 'text') {
     const cleaned = last.text.replace(
-      /(^|\n)[ \t]{0,3}(`{1,3}|~{1,3})[ \t]*(e(g(o(v(-(d(oc?)?)?)?)?)?)?)?[ \t]*$/i,
+      /(^|\n)[ \t]{0,3}(`{1,3}|~{1,3})[ \t]*(e(g(o(v(-(d(oc?)?|e(d(it?)?)?)?)?)?)?)?)?[ \t]*$/i,
       ''
     )
     if (cleaned !== last.text) {
@@ -106,7 +116,7 @@ export function splitDocBlocks(content: string): MessageSegment[] {
 }
 
 export function getDocSegments(content: string): DocSegment[] {
-  return splitDocBlocks(content).filter((s): s is DocSegment => s.type === 'doc')
+  return splitDocBlocks(content).filter((s): s is DocSegment => s.type === 'doc' && !s.edit)
 }
 
 export function hasDocBlock(content: string): boolean {

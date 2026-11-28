@@ -12,15 +12,68 @@ import {
   Sparkles
 } from 'lucide-react'
 import { useAppStore, type LiveDraftState } from '../../stores/useAppStore'
-import { countVietnameseWords } from '../../utils/liveDraft'
+import { PLACEHOLDER_FOCUS_EVENT, countVietnameseWords } from '../../utils/liveDraft'
 import { markdownUrlTransform } from '../../utils/markdownSafety'
 import { markdownToPlainText } from '../../utils/markdownBreaks'
 import {
-  findPlaceholders,
   isLayoutTableHeader,
+  listPlaceholderOccurrences,
   normalizeDraftMarkdown,
-  splitPlaceholders
+  replacePlaceholderAt,
+  splitPlaceholders,
+  type PlaceholderOccurrence
 } from '../../../../shared/draftMarkdown'
+
+/**
+ * Chữ ngắn cho từng nút chỗ cần điền: vài từ đứng trước (bỏ các chỗ trống khác) + chính chỗ
+ * trống; các nút trùng chữ (VD nhiều ô cùng hàng bảng) được đánh số (1), (2)… để phân biệt.
+ */
+function occurrenceLabels(occs: PlaceholderOccurrence[]): string[] {
+  const base = occs.map((occ) => {
+    const words = occ.before
+      .replace(/\[[^\]\n]*\]|\.{3,}|…+/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean)
+    const lead = words.slice(-3).join(' ')
+    const ph = occ.text.length > 24 ? `${occ.text.slice(0, 23)}…` : occ.text
+    return lead ? `…${lead.length > 26 ? lead.slice(-26) : lead} ${ph}` : ph
+  })
+  const total = new Map<string, number>()
+  for (const l of base) total.set(l, (total.get(l) ?? 0) + 1)
+  const seen = new Map<string, number>()
+  return base.map((l) => {
+    if ((total.get(l) ?? 0) < 2) return l
+    const k = (seen.get(l) ?? 0) + 1
+    seen.set(l, k)
+    return `${l} (${k})`
+  })
+}
+
+/** Chỗ trống chỉ là dấu (…, ..., [ … ]) — mỗi chỗ thường mang nội dung khác nhau. */
+function isAnonymousBlank(text: string): boolean {
+  return !/[\p{L}\p{N}]/u.test(text)
+}
+
+/**
+ * Thẻ <mark> trên trang tương ứng với một chỗ cần điền. Số thẻ thường khớp số chỗ trong
+ * nguồn; nếu lệch (VD chỗ trống nằm trong mã) thì dò theo chữ + ngữ cảnh đứng trước.
+ */
+function markForOccurrence(
+  marks: HTMLElement[],
+  occs: PlaceholderOccurrence[],
+  occ: PlaceholderOccurrence
+): HTMLElement | null {
+  if (marks.length === occs.length) return marks[occ.n] ?? null
+  const sameText = occs.filter((o) => o.text === occ.text)
+  const k = sameText.indexOf(occ)
+  const candidates = marks.filter((m) => m.textContent === occ.text)
+  const tail = occ.before.slice(-12)
+  const byContext = candidates.find((m) => {
+    const prev = (m.parentElement?.textContent ?? '').split(m.textContent ?? '')[0] ?? ''
+    return tail && prev.replace(/\s+/g, ' ').trim().endsWith(tail)
+  })
+  return byContext ?? candidates[k] ?? null
+}
 
 interface LiveDraftViewProps {
   draft: LiveDraftState
@@ -50,7 +103,7 @@ function decorateText(text: string, keyBase: string): ReactNode {
       {li > 0 && <br />}
       {splitPlaceholders(line).map((part, pi) =>
         part.placeholder ? (
-          <mark key={pi} className="egov-placeholder" title="Chỗ cần điền">
+          <mark key={pi} className="egov-placeholder" title="Chỗ cần điền — bấm để điền">
             {part.text}
           </mark>
         ) : (
@@ -139,20 +192,30 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
   const [busy, setBusy] = useState<null | 'save' | 'word' | 'export'>(null)
   const [note, setNote] = useState<string | null>(null)
   const [savedPath, setSavedPath] = useState<string | null>(null)
-  const [fillTarget, setFillTarget] = useState<string | null>(null)
+  /** Chỗ cần điền đang chọn (theo thứ tự vị trí trong văn bản). */
+  const [fillIdx, setFillIdx] = useState<number | null>(null)
+  const paperRef = useRef<HTMLDivElement | null>(null)
   const [fillValue, setFillValue] = useState('')
+  /** Sửa trực tiếp toàn văn (AI sẽ nhận bản này ở lượt gửi kế tiếp). */
+  const [editText, setEditText] = useState<string | null>(null)
 
   const content = useMemo(() => normalizeDraftMarkdown(draft.content), [draft.content])
   const placeholders = useMemo(
-    () => (draft.streaming ? [] : findPlaceholders(content)),
+    () => (draft.streaming ? [] : listPlaceholderOccurrences(content)),
     [content, draft.streaming]
   )
+  const fillTarget = fillIdx !== null ? (placeholders[fillIdx] ?? null) : null
+  const placeholderLabels = useMemo(() => occurrenceLabels(placeholders), [placeholders])
+  const sameTextCount = fillTarget
+    ? placeholders.filter((o) => o.text === fillTarget.text).length
+    : 0
   const wordCount = countVietnameseWords(markdownToPlainText(content))
 
   useEffect(() => {
     setSavedPath(null)
     setNote(null)
-    setFillTarget(null)
+    setFillIdx(null)
+    setEditText(null)
   }, [draft.messageId, draft.docIndex])
 
   const handleScroll = (): void => {
@@ -214,12 +277,74 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     }
   }
 
-  const applyFill = (): void => {
+  const commitEdit = (): void => {
+    if (editText === null) return
+    if (editText.trim() && editText !== draft.content) updateLiveDraftContent(editText)
+    setEditText(null)
+  }
+
+  /** Tô sáng + cuộn tới chỗ cần điền đang chọn (chạy lại sau mỗi lần trang vẽ lại). */
+  const scrollPendingRef = useRef(false)
+  useEffect(() => {
+    const paper = paperRef.current
+    if (!paper) return
+    const marks = Array.from(paper.querySelectorAll<HTMLElement>('mark.egov-placeholder'))
+    marks.forEach((m) => m.classList.remove('egov-placeholder-active'))
+    if (!fillTarget) return
+    const el = markForOccurrence(marks, placeholders, fillTarget)
+    if (!el) return
+    el.classList.add('egov-placeholder-active')
+    if (scrollPendingRef.current) {
+      scrollPendingRef.current = false
+      stickToBottomRef.current = false
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
+  }, [fillTarget, placeholders, content])
+
+  const focusPlaceholder = (n: number): void => {
+    scrollPendingRef.current = true
+    setFillIdx(n)
+    setFillValue('')
+  }
+
+  // Bấm chip "[…]" trong chat: nhảy tới chỗ cần điền đầu tiên khớp chữ.
+  useEffect(() => {
+    const onFocus = (e: Event): void => {
+      const text = (e as CustomEvent<{ text?: string }>).detail?.text
+      const hit = placeholders.find((o) => o.text === text) ?? placeholders[0]
+      if (hit) focusPlaceholder(hit.n)
+    }
+    window.addEventListener(PLACEHOLDER_FOCUS_EVENT, onFocus)
+    return () => window.removeEventListener(PLACEHOLDER_FOCUS_EVENT, onFocus)
+  })
+
+  /** Bấm thẳng vào chỗ tô vàng trên trang văn bản. */
+  const handlePaperClick = (e: React.MouseEvent<HTMLDivElement>): void => {
+    const mark = (e.target as HTMLElement).closest?.('mark.egov-placeholder') as HTMLElement | null
+    const paper = paperRef.current
+    if (!mark || !paper || placeholders.length === 0) return
+    const marks = Array.from(paper.querySelectorAll<HTMLElement>('mark.egov-placeholder'))
+    const hit = placeholders.find((o) => markForOccurrence(marks, placeholders, o) === mark)
+    if (hit) focusPlaceholder(hit.n)
+  }
+
+  /** Điền đúng chỗ đang chọn (hoặc mọi chỗ cùng chữ khi người dùng chọn) rồi sang chỗ kế tiếp. */
+  const applyFill = (all = false): void => {
     if (!fillTarget) return
     const value = fillValue.trim()
     if (!value) return
-    updateLiveDraftContent(content.split(fillTarget).join(value))
-    setFillTarget(null)
+    const next = all
+      ? content.split(fillTarget.text).join(value)
+      : replacePlaceholderAt(content, fillTarget, value)
+    updateLiveDraftContent(next)
+    const remaining = listPlaceholderOccurrences(next)
+    if (remaining.length === 0) {
+      setFillIdx(null)
+    } else {
+      // Chỗ vừa điền biến mất nên chỗ kế tiếp mang cùng số thứ tự.
+      scrollPendingRef.current = true
+      setFillIdx(Math.min(all ? 0 : fillTarget.n, remaining.length - 1))
+    }
     setFillValue('')
   }
 
@@ -249,6 +374,32 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {editText === null ? (
+            <button
+              type="button"
+              disabled={draft.streaming || Boolean(draft.filePath)}
+              onClick={() => setEditText(draft.content)}
+              title="Sửa trực tiếp văn bản; lần nhắn tiếp theo AI sẽ sửa trên bản của bạn"
+              className={pillBtn}
+            >
+              <PenLine className="h-3 w-3" />
+              <span>Sửa trực tiếp</span>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={commitEdit}
+                className="press inline-flex h-7 items-center gap-1 rounded-md bg-brand px-2.5 text-[11.5px] font-medium text-white hover:opacity-90"
+              >
+                <Check className="h-3 w-3" />
+                <span>Xong</span>
+              </button>
+              <button type="button" onClick={() => setEditText(null)} className={pillBtn}>
+                <span>Hủy</span>
+              </button>
+            </>
+          )}
           <button type="button" onClick={handleCopy} disabled={draft.streaming} className={pillBtn}>
             {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
@@ -286,29 +437,27 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
         </div>
       </div>
 
-      {placeholders.length > 0 && (
+      {placeholders.length > 0 && editText === null && (
         <div className="shrink-0 border-b border-amber-300/50 bg-amber-50 px-3 py-2 text-[12px] text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
           <div className="flex flex-wrap items-center gap-1.5">
             <PenLine className="h-3.5 w-3.5 shrink-0" />
             <span className="font-medium">Còn {placeholders.length} chỗ cần điền:</span>
-            {placeholders.slice(0, 12).map((ph) => (
+            {placeholders.slice(0, 40).map((ph) => (
               <button
-                key={ph}
+                key={ph.index}
                 type="button"
-                onClick={() => {
-                  setFillTarget(ph)
-                  setFillValue('')
-                }}
+                onClick={() => focusPlaceholder(ph.n)}
                 className={`press rounded-md border px-1.5 py-0.5 text-[11.5px] ${
-                  fillTarget === ph
+                  fillIdx === ph.n
                     ? 'border-amber-500 bg-amber-200/70 dark:bg-amber-500/30'
                     : 'border-amber-300 bg-white/70 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-transparent'
                 }`}
-                title="Bấm để điền"
+                title={`Chỗ ${ph.n + 1}: …${ph.before.slice(-60)} ${ph.text} ${ph.after.slice(0, 40)}… — bấm để nhảy tới và điền`}
               >
-                {ph.length > 28 ? `${ph.slice(0, 27)}…` : ph}
+                {placeholderLabels[ph.n]}
               </button>
             ))}
+            {placeholders.length > 40 && <span>+{placeholders.length - 40} chỗ nữa</span>}
           </div>
           {fillTarget && (
             <form
@@ -318,7 +467,10 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
                 applyFill()
               }}
             >
-              <span className="shrink-0">Thay “{fillTarget.length > 24 ? `${fillTarget.slice(0, 23)}…` : fillTarget}” bằng:</span>
+              <span className="shrink-0">
+                Chỗ {fillTarget.n + 1}/{placeholders.length} “
+                {fillTarget.text.length > 24 ? `${fillTarget.text.slice(0, 23)}…` : fillTarget.text}” thay bằng:
+              </span>
               <input
                 autoFocus
                 value={fillValue}
@@ -330,11 +482,21 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
                 type="submit"
                 className="press h-7 shrink-0 rounded-md bg-amber-600 px-2.5 text-[11.5px] font-medium text-white hover:brightness-110"
               >
-                Điền tất cả
+                Điền
               </button>
+              {sameTextCount > 1 && !isAnonymousBlank(fillTarget.text) && (
+                <button
+                  type="button"
+                  onClick={() => applyFill(true)}
+                  title={`Điền cùng nội dung vào cả ${sameTextCount} chỗ “${fillTarget.text}”`}
+                  className="press h-7 shrink-0 rounded-md border border-amber-500 px-2 text-[11.5px] hover:bg-amber-100 dark:hover:bg-amber-500/20"
+                >
+                  Điền cả {sameTextCount} chỗ
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setFillTarget(null)}
+                onClick={() => setFillIdx(null)}
                 className="press h-7 shrink-0 rounded-md px-2 text-[11.5px] hover:bg-amber-100 dark:hover:bg-amber-500/20"
               >
                 Hủy
@@ -356,7 +518,21 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
         onScroll={handleScroll}
         className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 ${isLight ? 'bg-sunken/60' : 'bg-canvas'}`}
       >
-        <div className="egov-paper mx-auto min-h-full max-w-[760px] rounded-md border border-line shadow-xs">
+        {editText !== null ? (
+          <textarea
+            autoFocus
+            value={editText}
+            onChange={(e) => setEditText(e.target.value)}
+            spellCheck={false}
+            aria-label="Sửa trực tiếp văn bản"
+            className="mx-auto block h-full min-h-[60vh] w-full max-w-[760px] resize-none rounded-md border border-line bg-surface p-4 font-mono text-[13px] leading-relaxed text-ink outline-none focus:border-brand"
+          />
+        ) : (
+        <div
+          ref={paperRef}
+          onClick={handlePaperClick}
+          className="egov-paper mx-auto min-h-full max-w-[760px] rounded-md border border-line shadow-xs"
+        >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             urlTransform={markdownUrlTransform}
@@ -371,6 +547,7 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
             />
           )}
         </div>
+        )}
       </div>
     </div>
   )
