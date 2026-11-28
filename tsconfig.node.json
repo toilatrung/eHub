@@ -12,6 +12,7 @@
   },
   "include": [
     "electron.vite.config.*",
+    "vitest.config.ts",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
@@ -19,6 +20,7 @@
   ],
   "exclude": [
     "tests/editResend.test.ts",
-    "tests/projectConversations.test.ts"
+    "tests/projectConversations.test.ts",
+    "tests/interactivePrompt.test.ts"
   ]
 }
