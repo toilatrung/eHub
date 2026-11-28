@@ -1,8 +1,9 @@
-import { existsSync } from 'fs'
+import { existsSync, statSync } from 'fs'
 import { userInfo } from 'os'
 import { dirname, join } from 'path'
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'child_process'
 import { promisify } from 'util'
+import { isNewerVersion } from '../update/updateLogic'
 import type {
   AccountProfile,
   AccountQuota,
@@ -43,23 +44,48 @@ export function getBundledAgyCandidates(resourcesPathOverride?: string): string[
   return candidates
 }
 
-export function resolveAgyBinary(
+const versionCache = new Map<string, { stamp: string; version: Promise<string> }>()
+
+async function readBinaryVersion(path: string): Promise<string> {
+  const { size, mtimeMs } = statSync(path)
+  const stamp = `${size}:${mtimeMs}`
+  const cached = versionCache.get(path)
+  if (cached?.stamp === stamp) return cached.version
+  const version = execFileAsync(path, ['--version'], {
+    timeout: 5000,
+    windowsHide: true,
+    env: { ...process.env, AGY_CLI_DISABLE_AUTO_UPDATE: 'true' }
+  }).then(({ stdout }) => stripAnsi(stdout).trim())
+  versionCache.set(path, { stamp, version })
+  try {
+    return await version
+  } catch (err) {
+    if (versionCache.get(path)?.version === version) versionCache.delete(path)
+    throw err
+  }
+}
+
+export async function resolveAgyBinary(
   overridePath?: string,
-  resourcesPathOverride?: string
-): string | null {
+  resourcesPathOverride?: string,
+  readVersion = readBinaryVersion
+): Promise<string | null> {
+  const override = overridePath?.trim()
+  if (override && existsSync(override)) return override
+  const bundled = getBundledAgyCandidates(resourcesPathOverride).find(existsSync)
+  const localRoot = process.env.LOCALAPPDATA || (process.env.USERPROFILE && join(process.env.USERPROFILE, 'AppData', 'Local'))
+  const local = localRoot && join(localRoot, 'agy', 'bin', 'agy.exe')
+  if (local && existsSync(local)) {
+    if (!bundled) return local
+    try {
+      const [localVersion, bundledVersion] = await Promise.all([readVersion(local), readVersion(bundled)])
+      if (isNewerVersion(localVersion, bundledVersion)) return local
+    } catch {
+      // A failed version probe leaves the packaged engine selected.
+    }
+  }
+  if (bundled) return bundled
   const candidates: string[] = []
-
-  if (overridePath && overridePath.trim()) {
-    candidates.push(overridePath.trim())
-  }
-
-  // Ưu tiên lõi agy.exe được đóng gói sẵn bên trong eGovAI (resources/bin/agy.exe).
-  candidates.push(...getBundledAgyCandidates(resourcesPathOverride))
-
-  if (process.env.LOCALAPPDATA) {
-    candidates.push(join(process.env.LOCALAPPDATA, 'agy', 'bin', 'agy.exe'))
-  }
-
   if (process.env.USERPROFILE) {
     candidates.push(join(process.env.USERPROFILE, 'AppData', 'Local', 'agy', 'bin', 'agy.exe'))
     candidates.push(join(process.env.USERPROFILE, '.local', 'bin', 'agy.exe'))
@@ -89,7 +115,7 @@ export async function findAgyInPath(): Promise<string | null> {
 }
 
 export async function getAgyBinaryPath(overridePath?: string): Promise<string | null> {
-  const direct = resolveAgyBinary(overridePath)
+  const direct = await resolveAgyBinary(overridePath)
   if (direct) return direct
   return await findAgyInPath()
 }

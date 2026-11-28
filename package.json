@@ -1,6 +1,6 @@
 {
   "name": "ehub",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "eHub — bộ ứng dụng AI Tiếng Việt: eGovAI (cán bộ, công chức), eEduAI (giáo viên), eOffice (bộ công cụ văn phòng)",
   "license": "MIT",

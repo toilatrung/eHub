@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import type { ChildProcessWithoutNullStreams } from 'child_process'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   AgyCliAdapter,
   buildComposedPrompt,
@@ -91,7 +91,7 @@ function makePayload(overrides?: Partial<SendPromptPayload>): SendPromptPayload 
 }
 
 describe('bundled agy.exe resolution', () => {
-  it('prefers explicit overridePath over bundled agy.exe, and prefers bundled over system', () => {
+  it('honors overrides and selects the local engine only for a confirmed newer version', async () => {
     const tempRoot = mkdtempSync(join(tmpdir(), 'egovai-agy-bundle-'))
     try {
       const resourcesDir = join(tempRoot, 'resources')
@@ -104,9 +104,24 @@ describe('bundled agy.exe resolution', () => {
       const overrideExe = join(tempRoot, 'custom-agy.exe')
       writeFileSync(overrideExe, 'stub')
 
-      expect(resolveAgyBinary(overrideExe, resourcesDir)).toBe(overrideExe)
-      expect(resolveAgyBinary('', resourcesDir)).toBe(bundledExe)
+      vi.stubEnv('LOCALAPPDATA', tempRoot)
+      const localDir = join(tempRoot, 'agy', 'bin')
+      mkdirSync(localDir, { recursive: true })
+      const local = join(localDir, 'agy.exe')
+      expect(await resolveAgyBinary('', resourcesDir)).toBe(bundledExe)
+      writeFileSync(local, 'stub')
+      for (const [localVersion, expected] of [
+        ['1.10.0', local], ['1.9.9', bundledExe], ['1.8.0', bundledExe], ['unknown', bundledExe]
+      ]) {
+        const read = async (path: string) => path === local ? localVersion : '1.9.9'
+        expect(await resolveAgyBinary(overrideExe, resourcesDir, read)).toBe(overrideExe)
+        expect(await resolveAgyBinary('', resourcesDir, read)).toBe(expected)
+      }
+      expect(await resolveAgyBinary('', resourcesDir, async () => { throw Error('blocked') })).toBe(bundledExe)
+      rmSync(bundledExe)
+      expect(await resolveAgyBinary('', resourcesDir)).toBe(local)
     } finally {
+      vi.unstubAllEnvs()
       rmSync(tempRoot, { recursive: true, force: true })
     }
   })
