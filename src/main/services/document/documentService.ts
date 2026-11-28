@@ -3,7 +3,8 @@ import { basename, dirname, extname, join } from 'path'
 import mammoth from 'mammoth'
 import * as XLSX from 'xlsx'
 import { exportMarkdownToDocx } from './docxExporter'
-import type { DocKind, ExcelSheetData, OpenedDocument } from '../../../shared/types'
+import type { DocKind, ExcelSheetData, OpenedDocument, WorkbookModel } from '../../../shared/types'
+import { workbookToModel } from '../office/workbookModel'
 
 const MARKDOWN_EXTS = new Set(['.md', '.markdown', '.mdx'])
 const JSON_EXTS = new Set(['.json'])
@@ -74,6 +75,15 @@ export function normalizeSheetRows(rawRows: unknown[][]): string[][] {
   return normalized
 }
 
+function tryWorkbookModel(wb: XLSX.WorkBook, warnings: string[]): WorkbookModel | undefined {
+  try {
+    return workbookToModel(wb)
+  } catch (err) {
+    warnings.push(err instanceof Error ? err.message : String(err))
+    return undefined
+  }
+}
+
 export async function openDocumentFile(filePath: string): Promise<OpenedDocument> {
   if (!existsSync(filePath)) {
     throw new Error(`Không tìm thấy tệp: ${filePath}`)
@@ -125,8 +135,9 @@ export async function openDocumentFile(filePath: string): Promise<OpenedDocument
               type: 'string',
               cellDates: true
             })
-          : XLSX.read(buffer, { type: 'buffer', cellDates: true })
+          : XLSX.read(buffer, { type: 'buffer', cellDates: true, cellFormula: true, cellNF: true, cellStyles: true })
 
+      const warnings: string[] = []
       const sheets: ExcelSheetData[] = workbook.SheetNames.map((sheetName) => {
         const ws = workbook.Sheets[sheetName]
         const raw = XLSX.utils.sheet_to_json<unknown[]>(ws, {
@@ -146,7 +157,9 @@ export async function openDocumentFile(filePath: string): Promise<OpenedDocument
         kind,
         mtimeMs: stat.mtimeMs,
         sizeBytes: stat.size,
-        sheets: sheets.length > 0 ? sheets : [{ name: 'Sheet1', rows: [Array(6).fill('')] }]
+        sheets: sheets.length > 0 ? sheets : [{ name: 'Sheet1', rows: [Array(6).fill('')] }],
+        workbook: tryWorkbookModel(workbook, warnings),
+        warnings: warnings.length ? warnings : undefined
       }
     } catch (err) {
       return {

@@ -14,6 +14,7 @@ import {
   type WriteCellsArgs,
   type WriteResult
 } from './xlsxTools'
+import type { OfficeWrittenEvent } from '../../../shared/types'
 
 export interface OfficeToolDef {
   name: string
@@ -172,8 +173,40 @@ export interface OfficeToolResult {
   written?: WriteResult
 }
 
+type OfficeWrittenListener = (event: OfficeWrittenEvent) => void
+const writtenListeners = new Set<OfficeWrittenListener>()
+
+/** Đăng ký nhận sự kiện AI vừa ghi tệp (tiến trình chính chuyển tiếp sang giao diện). */
+export function onOfficeWritten(listener: OfficeWrittenListener): () => void {
+  writtenListeners.add(listener)
+  return () => writtenListeners.delete(listener)
+}
+
+function emitWritten(res: WriteResult): void {
+  const event: OfficeWrittenEvent = {
+    path: res.outputPath,
+    sheet: res.sheet ?? '',
+    changedRefs: res.changedRefs,
+    before: res.before ?? [],
+    createdNew: Boolean(res.createdNew)
+  }
+  for (const l of writtenListeners) {
+    try {
+      l(event)
+    } catch {
+      // Không để lỗi giao diện làm hỏng kết quả công cụ.
+    }
+  }
+}
+
 /** Thực thi một công cụ văn phòng; lỗi được trả về dạng thông báo tiếng Việt, không ném ra ngoài. */
 export function executeOfficeTool(name: string, args: Record<string, unknown>): OfficeToolResult {
+  const result = executeOfficeToolInner(name, args)
+  if (result.written) emitWritten(result.written)
+  return result
+}
+
+function executeOfficeToolInner(name: string, args: Record<string, unknown>): OfficeToolResult {
   try {
     switch (name) {
       case 'xlsx_inspect': {

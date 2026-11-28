@@ -438,9 +438,60 @@ export interface OpenedDocument {
   htmlPreview?: string
   docxPlainText?: string
   sheets?: ExcelSheetData[]
+  /** Bảng tính đầy đủ (công thức, kiểu số, gộp ô) cho trình bảng tính. */
+  workbook?: WorkbookModel
   dataUrl?: string
   parseError?: string
   warnings?: string[]
+}
+
+// ---- Bảng tính đầy đủ cho trình bảng tính Univer ----
+
+export interface WbCell {
+  /** Giá trị (đã tính với ô công thức). */
+  v?: string | number | boolean
+  /** Công thức, không có dấu "=" đầu. */
+  f?: string
+  /** Định dạng số kiểu Excel (VD "dd/mm/yyyy", "0.0%", "#,##0"). Ngày tháng lưu dạng số serial + z. */
+  z?: string
+}
+
+export interface WbMerge {
+  r1: number
+  c1: number
+  r2: number
+  c2: number
+}
+
+export interface WbSheet {
+  name: string
+  rowCount: number
+  colCount: number
+  /** cells[hàng][cột], chỉ số bắt đầu từ 0. */
+  cells: Record<number, Record<number, WbCell>>
+  merges: WbMerge[]
+  /** Độ rộng cột theo số ký tự (wch). */
+  colWidths: Record<number, number>
+}
+
+export interface WorkbookModel {
+  sheets: WbSheet[]
+}
+
+/** Giá trị trước khi AI ghi — dùng cho nút Hoàn tác. */
+export interface OfficeCellBefore {
+  ref: string
+  v?: string | number | boolean
+  f?: string
+}
+
+/** Sự kiện AI vừa ghi tệp bảng tính qua công cụ xlsx_*. */
+export interface OfficeWrittenEvent {
+  path: string
+  sheet: string
+  changedRefs: string[]
+  before: OfficeCellBefore[]
+  createdNew: boolean
 }
 
 export interface GitFileChange {

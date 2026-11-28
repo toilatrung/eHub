@@ -14,6 +14,7 @@ import type {
   AppSettings,
   Conversation,
   ExcelSheetData,
+  WorkbookModel,
   GlobalSkillSource,
   InteractionResponse,
   ScheduledTask,
@@ -50,6 +51,8 @@ import {
   saveExcelDocumentFile,
   saveTextDocumentFile
 } from './services/document/documentService'
+import { saveWorkbookModel } from './services/office/workbookModel'
+import { onOfficeWritten } from './services/office/officeMcpTools'
 import { buildDraftDocxPath } from './services/document/draftFiles'
 import { getGitChanges, getGitFileDiff } from './services/workspace/gitDiffService'
 import { SchedulerService } from './services/scheduler/schedulerService'
@@ -526,6 +529,18 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('doc:saveExcel', (_event, filePath: string, sheets: ExcelSheetData[]) => {
     return saveExcelDocumentFile(filePath, sheets)
+  })
+
+  // Trình bảng tính Univer: lưu đủ công thức, kiểu số, gộp ô.
+  ipcMain.handle('doc:saveWorkbook', (_event, filePath: string, model: WorkbookModel) => {
+    return saveWorkbookModel(filePath, model)
+  })
+
+  // AI ghi bảng tính qua công cụ xlsx_* → báo giao diện mở tệp và tô sáng ô vừa đổi.
+  onOfficeWritten((evt) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('office:written', evt)
+    }
   })
 
   ipcMain.handle(

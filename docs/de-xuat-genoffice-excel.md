@@ -1,6 +1,6 @@
 # Đề xuất: xử lý Excel bằng bộ công cụ văn phòng (GenOffice) — bản để duyệt
 
-> Trạng thái: **đã chốt dùng GenOffice (28/11/2026)**. Giai đoạn 1 (đường nhẹ `xlsx_*`, nhánh `feat/egovai-office-tools`) đã làm; giai đoạn 2–3 chưa. Mockup giao diện: [design/genoffice-studio-mockup.html](../design/genoffice-studio-mockup.html)
+> Trạng thái: **đã chốt dùng GenOffice (28/11/2026)**. Trên nhánh `feat/egovai-office-tools`: giai đoạn 1 (công cụ `xlsx_*`) và giai đoạn 2 (trình bảng tính Univer, tô sáng ô AI sửa, Giữ/Hoàn tác) đã làm; giai đoạn 3 (đóng gói GenOffice) chưa. Mockup giao diện: [design/genoffice-studio-mockup.html](../design/genoffice-studio-mockup.html)
 >
 > **Quyết định của người dùng:** dùng toàn bộ bộ công cụ văn phòng của GenOffice — **Docs (Word), Sheets (Excel), Slides (PowerPoint), PDF** — và **bỏ hẳn phần HTML và Markdown** của GenOffice cho nhẹ. (Bản nháp nội bộ eGovAI vẫn dùng khối `egov-doc` để AI soạn rồi xuất Word; người dùng không thấy Markdown. Phần xuất Word sẽ chuyển sang `create_docx`/`docs_apply` của GenOffice.)
 

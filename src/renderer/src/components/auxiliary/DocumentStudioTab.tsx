@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import {
   FileText,
   FileSpreadsheet,
@@ -17,6 +17,11 @@ import type { DocKind } from '../../../../shared/types'
 import { useAppStore } from '../../stores/useAppStore'
 import { DocxViewer } from './DocxViewer'
 import { ExcelEditor } from './ExcelEditor'
+
+// Univer nặng (~vài MB) → chỉ nạp khi mở bảng tính.
+const UniverSheetEditor = lazy(() =>
+  import('./UniverSheetEditor').then((m) => ({ default: m.UniverSheetEditor }))
+)
 import { TextMarkdownEditor } from './TextMarkdownEditor'
 import { LiveDraftView } from './LiveDraftView'
 import { LIVE_DRAFT_TAB_ID } from '../../utils/liveDraft'
@@ -384,6 +389,12 @@ export function DocumentStudioTab({ isLight }: DocumentStudioTabProps): React.JS
             </button>
           </div>
         </div>
+      ) : activeDoc.kind === 'excel' && activeDoc.workbook ? (
+        <Suspense
+          fallback={<div className="flex flex-1 items-center justify-center text-xs text-faint">Đang mở trình bảng tính…</div>}
+        >
+          <UniverSheetEditor doc={activeDoc} workbook={activeDoc.workbook} isLight={isLight} />
+        </Suspense>
       ) : activeDoc.kind === 'excel' ? (
         <ExcelEditor doc={activeDoc} isLight={isLight} />
       ) : activeDoc.kind === 'docx' ? (

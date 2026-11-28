@@ -10,6 +10,8 @@ import type {
   Conversation,
   DesktopWindowItem,
   ExcelSheetData,
+  OfficeWrittenEvent,
+  WorkbookModel,
   GitFileChange,
   GlobalSkillSource,
   InteractionRequest,
@@ -160,6 +162,17 @@ const googleAIApi = {
     filePath: string,
     sheets: ExcelSheetData[]
   ): Promise<{ mtimeMs: number }> => ipcRenderer.invoke('doc:saveExcel', filePath, sheets),
+  saveWorkbook: (filePath: string, model: WorkbookModel): Promise<{ mtimeMs: number }> =>
+    ipcRenderer.invoke('doc:saveWorkbook', filePath, model),
+  onOfficeWritten: (callback: (event: OfficeWrittenEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: OfficeWrittenEvent): void => {
+      callback(data)
+    }
+    ipcRenderer.on('office:written', listener)
+    return () => {
+      ipcRenderer.removeListener('office:written', listener)
+    }
+  },
   exportDocx: (
     defaultName: string,
     defaultDir: string,

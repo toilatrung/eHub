@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs
 import { basename, dirname, extname, join } from 'path'
 import * as XLSX from 'xlsx'
 import { evaluateFormula, sheetLookup } from './formulaEval'
+import type { OfficeCellBefore } from '../../../shared/types'
 
 export const SPREADSHEET_EXTS = new Set(['.xlsx', '.xlsm', '.xls', '.xlsb', '.ods', '.csv'])
 const WRITABLE_EXTS = new Set(['.xlsx', '.csv'])
@@ -708,6 +709,10 @@ export interface WriteResult {
   text: string
   outputPath: string
   changedRefs: string[]
+  sheet?: string
+  /** Giá trị trước khi ghi, để giao diện hoàn tác. */
+  before?: OfficeCellBefore[]
+  createdNew?: boolean
 }
 
 export function writeCells(args: WriteCellsArgs): WriteResult {
@@ -722,7 +727,11 @@ export function writeCells(args: WriteCellsArgs): WriteResult {
       : defaultAiCopyPath(source)
   assertWritableTarget(target, source)
 
-  const wbSrc = loadWorkbook(source)
+  // Bản "-AI" đã có (từ lần ghi trước) thì sửa tiếp trên nó, không tạo lại từ tệp gốc
+  // — tránh mất các thay đổi AI đã ghi trước đó.
+  const continueCopy = !samePath(target, source) && existsSync(target) && isAiCopy(target)
+  const createdNew = !existsSync(target)
+  const wbSrc = loadWorkbook(continueCopy ? target : source)
   // Sao chép sâu để không làm hỏng bản trong bộ nhớ đệm của tệp gốc.
   const wb = XLSX.read(XLSX.write(wbSrc, { type: 'buffer', bookType: 'xlsx' }), {
     type: 'buffer',
@@ -738,11 +747,21 @@ export function writeCells(args: WriteCellsArgs): WriteResult {
   }
   const ws = wb.Sheets[sheetName]
   const changed: string[] = []
+  const before: OfficeCellBefore[] = []
   let formulas = 0
   for (const w of args.cells) {
     const ref = String(w?.ref ?? '').trim().toUpperCase()
     if (!/^[A-Z]{1,3}\d{1,7}$/.test(ref)) throw new Error(`Địa chỉ ô không hợp lệ: "${w?.ref}" (ví dụ đúng: "H2").`)
     const { r, c } = XLSX.utils.decode_cell(ref)
+    if (!before.some((b) => b.ref === ref)) {
+      const old = ws[ref] as XLSX.CellObject | undefined
+      const entry: OfficeCellBefore = { ref }
+      if (old?.f) entry.f = String(old.f)
+      if (old && old.v !== undefined && old.v !== null && old.t !== 'z' && old.t !== 'e') {
+        entry.v = old.v instanceof Date ? (old.w ?? old.v.toISOString()) : (old.v as string | number | boolean)
+      }
+      before.push(entry)
+    }
     const cell = toCell(w)
     if (cell.f) formulas++
     ws[ref] = cell
@@ -756,7 +775,14 @@ export function writeCells(args: WriteCellsArgs): WriteResult {
     formulas ? `${formulas - uncomputed}/${formulas} ô công thức đã tính sẵn giá trị${uncomputed ? '; số còn lại Excel sẽ tính khi mở tệp' : ''}.` : '',
     'Lưu ý: bản sao giữ dữ liệu và công thức; một số định dạng màu/kẻ khung của tệp gốc có thể không được giữ.'
   ].filter(Boolean)
-  return { text: `${notes.join(' ')}\nĐường dẫn: ${target}`, outputPath: target, changedRefs: changed }
+  return {
+    text: `${notes.join(' ')}\nĐường dẫn: ${target}`,
+    outputPath: target,
+    changedRefs: changed,
+    sheet: sheetName,
+    before,
+    createdNew
+  }
 }
 
 export interface CreateArgs {

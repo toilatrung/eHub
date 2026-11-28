@@ -12,6 +12,7 @@ import { SettingsView } from './components/settings/SettingsView'
 import { AuxiliaryPane } from './components/auxiliary/AuxiliaryPane'
 import { UpdateBanner } from './components/update/UpdateBanner'
 import { useUpdateStore } from './stores/useUpdateStore'
+import { useOfficeStore } from './stores/useOfficeStore'
 
 export function App(): React.JSX.Element {
   const {
@@ -29,6 +30,16 @@ export function App(): React.JSX.Element {
   const isLight = settings.theme === 'light'
 
   useEffect(() => useUpdateStore.getState().init(), [])
+
+  // AI ghi bảng tính qua công cụ xlsx_* → ghi nhận ô thay đổi rồi mở tệp ở tab Tài liệu.
+  useEffect(
+    () =>
+      window.googleAI.onOfficeWritten((evt) => {
+        useOfficeStore.getState().addWritten(evt)
+        void useAppStore.getState().openFileInStudio(evt.path)
+      }),
+    []
+  )
 
   useEffect(() => {
     void bootstrap()
