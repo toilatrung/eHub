@@ -1,0 +1,8 @@
+{
+  "name": "@ehub/eoffice",
+  "productName": "eOffice",
+  "version": "0.0.0",
+  "private": true,
+  "description": "eOffice — bộ ứng dụng & công cụ văn phòng cho AI (Word, Excel, PowerPoint, PDF) của eHub, phát triển từ GenOffice (Apache-2.0). Đang ở giai đoạn khung: chưa nhập mã nguồn.",
+  "license": "Apache-2.0"
+}
