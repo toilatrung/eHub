@@ -15,7 +15,7 @@ import edition from '@ehub/edition'
 import { randomUUID } from 'crypto'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { detectGenOfficeCached, syncGenOfficeMcpRegistration } from '@ehub/office/genofficeBridge'
+import { detectEOfficeCached, syncEOfficeMcpRegistration } from '@ehub/eoffice/eofficeConnector'
 
 const execFileAsync = promisify(execFile)
 import type {
@@ -59,8 +59,8 @@ import {
   saveExcelDocumentFile,
   saveTextDocumentFile
 } from './services/document/documentService'
-import { saveWorkbookModel } from '@ehub/office/workbookModel'
-import { onOfficeWritten } from '@ehub/office/officeMcpTools'
+import { saveWorkbookModel } from '@ehub/eoffice/workbookModel'
+import { onOfficeWritten } from '@ehub/eoffice/officeMcpTools'
 import { buildDraftDocxPath } from './services/document/draftFiles'
 import { getGitChanges, getGitFileDiff } from './services/workspace/gitDiffService'
 import { SchedulerService } from './services/scheduler/schedulerService'
@@ -149,22 +149,22 @@ function createWindow(): void {
   }
 }
 
-/** Đường dẫn GenOffice đã đăng ký thành công với agy trong phiên chạy này (tránh gọi agy mỗi lượt). */
-let genofficeSyncedFor: string | null = null
+/** Đường dẫn máy chủ eOffice đã đăng ký thành công với agy trong phiên chạy này (tránh gọi agy mỗi lượt). */
+let eofficeSyncedFor: string | null = null
 
-async function ensureGenOfficeRegistered(override?: string): Promise<boolean> {
-  const install = detectGenOfficeCached({ resourcesPath: process.resourcesPath })
+async function ensureEOfficeRegistered(override?: string): Promise<boolean> {
+  const install = detectEOfficeCached({ resourcesPath: process.resourcesPath })
   const key = install ? `${install.exe}|${install.cli}` : 'none'
-  if (genofficeSyncedFor === key) return Boolean(install)
+  if (eofficeSyncedFor === key) return Boolean(install)
   const agyBinary = await getAgyBinaryPath(override)
   if (!agyBinary) return false
-  const res = await syncGenOfficeMcpRegistration(install, {
+  const res = await syncEOfficeMcpRegistration(install, {
     execAgy: async (args) => {
       const r = await execFileAsync(agyBinary, args, { timeout: 15000, windowsHide: true })
       return { stdout: String(r.stdout), stderr: String(r.stderr) }
     }
   })
-  if (res.ok) genofficeSyncedFor = key
+  if (res.ok) eofficeSyncedFor = key
   return res.ok && res.registered
 }
 
@@ -265,8 +265,8 @@ function registerIpcHandlers(): void {
     if (!payload.computerUseEnabled && desktopMcpServer) {
       await desktopMcpServer.ensureConnectedWithAgy(override).catch(() => undefined)
     }
-    // GenOffice (nếu có trên máy hoặc đóng kèm): đăng ký máy chủ MCP `genoffice` với agy.
-    payload = { ...payload, genofficeAvailable: await ensureGenOfficeRegistered(override) }
+    // eOffice (nếu có trên máy hoặc đóng kèm): đăng ký máy chủ MCP `eoffice` với agy.
+    payload = { ...payload, eofficeAvailable: await ensureEOfficeRegistered(override) }
 
     // Trước mỗi lượt bật Điều khiển máy: xác minh máy chủ MCP còn sống và agy trỏ đúng cổng/mã xác thực.
     if (payload.computerUseEnabled && desktopMcpServer) {

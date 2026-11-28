@@ -16,7 +16,7 @@
     "typecheck": "pnpm run typecheck:node && pnpm run typecheck:web"
   },
   "dependencies": {
-    "@ehub/office": "workspace:*",
+    "@ehub/eoffice": "workspace:*",
     "@ehub/shared": "workspace:*",
     "@fontsource/montserrat": "5.1.0",
     "@univerjs/preset-sheets-core": "1.6.2",

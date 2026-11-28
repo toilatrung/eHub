@@ -178,3 +178,16 @@ Những điểm chưa được ký và cần lưu ý:
 - Khuyến nghị: **không tắt SAC** chỉ để chạy eGovAI. Hãy chờ bản phát hành đã ký số (kiểm tra bằng chuột phải vào bộ cài → Properties → tab *Digital Signatures*), hoặc dùng trên máy mà SAC đang ở chế độ Off/Evaluation theo chính sách của đơn vị.
 
 Tham khảo: [Câu hỏi thường gặp về Smart App Control (Microsoft)](https://support.microsoft.com/vi-vn/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions#bkmk_unknown).
+
+## 7. Thành phần mã đóng trong eHub (eGovAI, eEduAI, eOffice)
+
+Có hai hướng ký miễn phí là **Microsoft Store (MSIX)** và **SignPath Foundation**, và hướng nào cũng chưa chốt. SignPath cấm bộ cài kèm mã đóng. Vì vậy cả monorepo theo một quy tắc: **thành phần mã đóng phải tách được khỏi bộ cài**, tức người dùng tự cài hoặc app tải về khi chạy. Không đóng kèm thêm thành phần mã đóng nào khi chưa ghi chú vào bảng dưới.
+
+| Thành phần | Mã | Hiện có trong bộ cài? | Tách khỏi bộ cài thế nào |
+|---|---|---|---|
+| `agy.exe` (lõi Google Antigravity) | Đóng, Google ký sẵn | **Có**, trong bộ cài eGovAI (`resources\bin`) | `build-installer.ps1 -SkipAgy` bỏ nó khỏi bộ cài. Khi đó app tìm `agy.exe` ở `%LOCALAPPDATA%\agy\bin` và các vị trí cài chuẩn. Nếu không có, màn hình "Chưa tìm thấy lõi AI" có nút **Cài đặt lõi AI** (`irm https://antigravity.google/cli/install.ps1 \| iex`). |
+| Phần phụ trợ máy chủ MCP `eoffice` (tạm thời) | Bộ công cụ mã mở của bên thứ ba, người dùng tự cài | **Không** | Lớp kết nối chỉ dò bản đã cài trên máy (`packages/eoffice/src/externalBackend.ts`). Thư mục đóng kèm `resources\eoffice` để dành cho máy chủ eOffice tự viết của eHub. |
+| Trình duyệt của Playwright (nếu cần) | Mã mở, tải khi chạy | Không | Tải khi chạy |
+| eGovAI, eEduAI, eOffice, `packages/*` | Mã mở (MIT) | Có | — |
+
+Muốn chuyển sang SignPath hoặc MSIX cho eGovAI: đóng gói bằng `-SkipAgy` rồi để ứng dụng cài `agy.exe` ở lần chạy đầu. eEduAI chưa có bộ cài; khi làm, theo đúng quy tắc trên ngay từ đầu.

@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@ehub/core": "workspace:*",
-    "@ehub/office": "workspace:*",
+    "@ehub/eoffice": "workspace:*",
     "@ehub/shared": "workspace:*",
     "agent-desktop": "^1.3.1",
     "docx": "^9.16.0",

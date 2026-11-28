@@ -1,7 +1,7 @@
 /**
  * Bộ tính công thức tối giản cho các công thức AI hay ghi (tỷ lệ, tổng, trung bình…) để lưu
  * kèm giá trị đã tính vào tệp. Không tính được (hàm lạ, tham chiếu sheet khác…) → trả null
- * và để Excel tự tính khi mở. Bộ tính đầy đủ sẽ do GenOffice (IronCalc) đảm nhận.
+ * và để Excel tự tính khi mở. Bộ tính đầy đủ sẽ do máy chủ eOffice đảm nhận.
  *
  * Hỗ trợ: số, ô (A1, $A$1), vùng (A1:B9), + - * / ^, %, ngoặc, so sánh (= <> < <= > >=),
  * SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ROUNDUP, ROUNDDOWN, ABS, IF, IFERROR.

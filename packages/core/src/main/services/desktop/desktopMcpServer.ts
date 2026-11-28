@@ -13,7 +13,7 @@ import type { InteractionManager } from './interactionManager'
 import { PlaywrightWebService } from '../browser/playwrightService'
 import type { WebAutomationBackend } from '../browser/inAppBrowserService'
 import { ScreenCaptureService } from './screenCaptureService'
-import { OFFICE_MCP_TOOLS, executeOfficeTool, isOfficeTool } from '@ehub/office/officeMcpTools'
+import { OFFICE_MCP_TOOLS, executeOfficeTool, isOfficeTool } from '@ehub/eoffice/officeMcpTools'
 import {
   SESSION_ALLOW_SCOPE_TEXT,
   canSkipApprovalForScope,
@@ -28,8 +28,8 @@ const execFileAsync = promisify(execFile)
 export const DESKTOP_MCP_SERVER_NAME = edition.mcpServerName
 export const PREFERRED_DESKTOP_MCP_PORT = edition.mcpPort
 
-export { parseAgyMcpList, type AgyMcpListEntry, type AgyMcpRunner } from '@ehub/office/agyMcp'
-import { parseAgyMcpList, type AgyMcpRunner } from '@ehub/office/agyMcp'
+export { parseAgyMcpList, type AgyMcpListEntry, type AgyMcpRunner } from '@ehub/eoffice/agyMcp'
+import { parseAgyMcpList, type AgyMcpRunner } from '@ehub/eoffice/agyMcp'
 
 function defaultReadAgyMcpConfig(): string | null {
   const candidates = [

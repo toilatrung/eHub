@@ -1,0 +1,16 @@
+eOffice — một phần của eHub
+Copyright (c) 2026 Nhóm phát triển eHub. Phát hành theo Giấy phép MIT.
+
+Ghi công nguồn tham khảo
+------------------------
+
+eOffice được viết lại, tham khảo thiết kế (cách tổ chức công cụ MCP cho tài liệu Word, Excel,
+PowerPoint, PDF) của dự án mã mở sau. eOffice không chứa mã nguồn của dự án này.
+
+  GenOffice — https://github.com/genspark-ai/genoffice
+  Copyright 2026 Mainfunc, Inc. Giấy phép Apache License 2.0.
+  "GenOffice" và "Genspark" là nhãn hiệu của Mainfunc, Inc.; eOffice không dùng các nhãn hiệu này.
+
+Tạm thời, khi máy người dùng đã tự cài GenOffice, lớp kết nối eOffice
+(packages/eoffice/src/externalBackend.ts) có thể gọi máy chủ MCP cục bộ của nó. eHub không đóng
+kèm và không phân phối GenOffice.

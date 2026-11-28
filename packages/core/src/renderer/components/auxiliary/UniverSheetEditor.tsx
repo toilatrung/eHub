@@ -19,7 +19,7 @@ interface Props {
 type UniverHandle = ReturnType<typeof createUniver>
 
 /**
- * Trình bảng tính dựa trên Univer (mã mở Apache-2.0, cùng thư viện GenOffice dùng):
+ * Trình bảng tính dựa trên Univer (mã mở Apache-2.0):
  * công thức tính trực tiếp, định dạng số, gộp ô, nhiều sheet. Ô AI vừa sửa được tô vàng kim,
  * cán bộ chọn Giữ tất cả hoặc Hoàn tác.
  */
@@ -204,7 +204,7 @@ export function UniverSheetEditor({ doc, workbook, isLight }: Props): React.JSX.
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => void window.googleAI.openPath(doc.path)}
-            title="Mở bằng ứng dụng bảng tính trên máy (Excel, GenOffice…)"
+            title="Mở bằng ứng dụng bảng tính trên máy (Excel, eOffice…)"
             className={`press flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${btn}`}
           >
             <ExternalLink className="h-3 w-3" />

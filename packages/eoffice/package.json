@@ -1,8 +1,8 @@
 {
-  "name": "@ehub/office",
+  "name": "@ehub/eoffice",
   "version": "0.3.0",
   "private": true,
-  "description": "eHub — công cụ Office cho AI: xlsx_* (SheetJS), mô hình bảng tính, cầu nối máy chủ MCP GenOffice/eOffice",
+  "description": "eHub — eOffice: công cụ văn phòng cho AI (xlsx_* trên SheetJS, mô hình bảng tính) và lớp kết nối máy chủ MCP eOffice",
   "license": "MIT",
   "type": "module",
   "exports": {

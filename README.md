@@ -36,7 +36,7 @@ Ba phần mềm cùng chạy trên một lõi chung (Electron, chạy trên lõi
 |---|---|---|---|
 | **eGovAI** | Cán bộ, công chức: soạn văn bản hành chính theo NĐ 30/2020/NĐ-CP, xử lý Word/Excel/PDF, tra cứu web, điều khiển máy có kiểm soát, kho kỹ năng (SOP), tác vụ định kỳ | [`apps/egovai`](apps/egovai) | Đã phát hành (v0.3.0) |
 | **eEduAI** | Giáo viên: kế hoạch bài dạy theo CV 5512, ra đề theo ma trận, phiếu học tập, văn bản tổ chuyên môn | [`apps/eeduai`](apps/eeduai) | Khung chạy được trên lõi chung; tính năng riêng theo mockup [`design/eeduai-studio.html`](design/eeduai-studio.html) đang làm |
-| **eOffice** | Bộ ứng dụng & công cụ văn phòng cho AI (Word, Excel, PowerPoint, PDF), phát triển từ GenOffice (Apache-2.0) | [`apps/eoffice`](apps/eoffice) | Mới có khung. Xem giấy phép và kế hoạch nhập mã trong [README của eOffice](apps/eoffice/README.md) |
+| **eOffice** | Bộ ứng dụng & công cụ văn phòng cho AI (Word, Excel, PowerPoint, PDF), do eHub tự viết | [`apps/eoffice`](apps/eoffice), gói [`packages/eoffice`](packages/eoffice) | Công cụ `xlsx_*` và lớp kết nối MCP `eoffice` đã chạy; ứng dụng và máy chủ MCP tự viết chưa làm — xem [README của eOffice](apps/eoffice/README.md) |
 
 Tính năng chung của eGovAI và eEduAI (lấy từ lõi): chat với AI, tab Tài liệu xem/sửa trực tiếp và xuất Word, sửa văn bản theo từng chỗ (`egov-edit`), điền chỗ trống theo vị trí, công cụ bảng tính `xlsx_*`, trình duyệt tích hợp, Interactive Prompt, tự chuyển mô hình khi máy chủ quá tải, nhật ký kiểm toán, chặn tài liệu mật.
 
@@ -80,7 +80,7 @@ eHub/
 │   │   ├── scripts/              # Phát hành, khởi chạy nhanh
 │   │   └── docs/releases/        # Ghi chú phát hành eGovAI
 │   ├── eeduai/                   # eEduAI — vỏ mỏng + bảng màu, chuỗi giao diện, lời nhắc cho giáo viên
-│   └── eoffice/                  # eOffice — khung, giấy phép & kế hoạch nhập GenOffice
+│   └── eoffice/                  # eOffice — ứng dụng văn phòng tự viết (khung), NOTICE ghi công
 ├── packages/
 │   ├── core/                     # @ehub/core — lõi app Electron dùng chung
 │   │   ├── src/main/             # Tiến trình chính: agent (agy), document, desktop (MCP), browser,
@@ -88,10 +88,10 @@ eHub/
 │   │   ├── src/preload/          # Cầu nối IPC an toàn (window.googleAI)
 │   │   ├── src/renderer/         # Giao diện React: chat, trình soạn thảo, stores, i18n, styles
 │   │   └── tests/
-│   ├── office/                   # @ehub/office — công cụ xlsx_*, mô hình bảng tính, cầu nối GenOffice/eOffice
+│   ├── eoffice/                  # @ehub/eoffice — công cụ xlsx_*, mô hình bảng tính, lớp kết nối MCP eOffice
 │   └── shared/                   # @ehub/shared — kiểu dữ liệu IPC, docBlocks, docEdits, draftMarkdown, Edition
 ├── docs/                         # Tài liệu chung (ký số, đề xuất, kế hoạch)
-├── design/                       # Logo, mockup (eGovAI, eEduAI, GenOffice studio)
+├── design/                       # Logo, mockup (eGovAI, eEduAI, eOffice studio)
 ├── site/                         # Trang giới thiệu eGovAI (HTML tĩnh, Vercel)
 └── .github/workflows/            # CI: build & ký số bộ cài eGovAI
 ```
@@ -101,7 +101,7 @@ eHub/
 **Quy ước:**
 
 - Mã dùng chung đặt trong `packages/*`; app chỉ chứa phần riêng (ấn bản, giao diện riêng, bộ cài).
-- `@ehub/shared` không phụ thuộc Electron; `@ehub/office` không phụ thuộc `@ehub/core`.
+- `@ehub/shared` không phụ thuộc Electron; `@ehub/eoffice` không phụ thuộc `@ehub/core`.
 - Service chỉ gọi nhau qua hàm/kiểu được export; kiểu dữ liệu đi qua IPC đặt ở `packages/shared/src/types.ts`.
 - Mỗi thay đổi logic cần có kiểm thử trong `packages/<gói>/tests/` (vitest chạy với ấn bản eGovAI).
 - **Không đổi** `userDataDir`, `mcpServerName` của ấn bản đã phát hành (người dùng sẽ mất dữ liệu / phải đăng ký lại MCP).
@@ -147,4 +147,4 @@ Nhật ký kiểm toán và cài đặt được lưu cục bộ trên máy.
 
 ## Giấy phép
 
-eGovAI, eEduAI và các gói `packages/*` phát hành theo [Giấy phép MIT](LICENSE). eOffice (khi nhập mã GenOffice) theo Apache-2.0 — xem [apps/eoffice/README.md](apps/eoffice/README.md).
+eGovAI, eEduAI và các gói `packages/*` phát hành theo [Giấy phép MIT](LICENSE). Ghi công nguồn tham khảo của eOffice: [apps/eoffice/NOTICE](apps/eoffice/NOTICE).

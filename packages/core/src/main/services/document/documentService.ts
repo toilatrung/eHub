@@ -4,7 +4,7 @@ import mammoth from 'mammoth'
 import * as XLSX from 'xlsx'
 import { exportMarkdownToDocx } from './docxExporter'
 import type { DocKind, ExcelSheetData, OpenedDocument, WorkbookModel } from '@ehub/shared/types'
-import { workbookToModel } from '@ehub/office/workbookModel'
+import { workbookToModel } from '@ehub/eoffice/workbookModel'
 
 const MARKDOWN_EXTS = new Set(['.md', '.markdown', '.mdx'])
 const JSON_EXTS = new Set(['.json'])

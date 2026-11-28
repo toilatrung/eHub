@@ -361,8 +361,8 @@ export interface SendPromptPayload {
   attachments?: AttachedItem[]
   /** Ngày hiện tại dạng "ngày 26 tháng 11 năm 2026" (mặc định tính ở tiến trình chính). */
   todayLabel?: string
-  /** Máy chủ MCP `genoffice` đã đăng ký với agy (tiến trình chính tự điền). */
-  genofficeAvailable?: boolean
+  /** Máy chủ MCP `eoffice` đã đăng ký với agy (tiến trình chính tự điền). */
+  eofficeAvailable?: boolean
 }
 
 export type AgyStreamEvent =

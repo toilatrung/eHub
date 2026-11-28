@@ -1,4 +1,4 @@
-/** Dùng chung giữa máy chủ MCP desktop (core) và cầu nối GenOffice (office). */
+/** Dùng chung giữa máy chủ MCP desktop (core) và lớp kết nối eOffice (@ehub/eoffice). */
 
 export interface AgyMcpListEntry {
   name: string

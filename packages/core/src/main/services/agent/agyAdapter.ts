@@ -6,13 +6,13 @@ import type { AgyStreamEvent, SendPromptPayload } from '@ehub/shared/types'
 import { formatAgencyProfileSummary } from '@ehub/shared/agencyProfile'
 import { resolveAgentDesktopBinary } from '../desktop/computerUseService'
 import { DESKTOP_MCP_SERVER_NAME, DESKTOP_MCP_TOOLS } from '../desktop/desktopMcpServer'
-import { OFFICE_MCP_TOOLS } from '@ehub/office/officeMcpTools'
-import { describeSpreadsheetAttachments } from '@ehub/office/xlsxTools'
+import { OFFICE_MCP_TOOLS } from '@ehub/eoffice/officeMcpTools'
+import { describeSpreadsheetAttachments } from '@ehub/eoffice/xlsxTools'
 import {
-  GENOFFICE_LOCAL_TOOLS,
-  GENOFFICE_MCP_SERVER_NAME,
-  describeGenOfficeTools
-} from '@ehub/office/genofficeBridge'
+  EOFFICE_LOCAL_TOOLS,
+  EOFFICE_MCP_SERVER_NAME,
+  describeEOfficeTools
+} from '@ehub/eoffice/eofficeConnector'
 import { getAgyBinaryPath, parseAgyModelsOutput } from './agyBinary'
 import { NdjsonLineBuffer, parseAgyNdjsonLine } from './ndjsonParser'
 import {
@@ -88,9 +88,9 @@ export function buildSessionPreamble(payload: SendPromptPayload): string[] {
 
   sections.push(buildDraftingRules(payload.todayLabel ?? formatVietnameseDate(new Date())))
 
-  if (payload.genofficeAvailable) {
+  if (payload.eofficeAvailable) {
     sections.push(
-      '[Văn phòng: máy có bộ công cụ GenOffice (máy chủ MCP `genoffice`, chạy trên máy) để đọc/sửa/tạo tệp Word (`docs_read`, `docs_apply`, `create_docx`), Excel (`sheet_read`, `sheet_apply`, `create_xlsx`), PowerPoint (`slides_read`, `slides_apply`, `create_pptx`) và PDF (`pdf_read`, `convert`). Khi người dùng cần một TỆP (bảng Excel, bài trình chiếu, chuyển PDF sang Word…) thì dùng các công cụ này; văn bản hành chính vẫn soạn trong khối egov-doc như quy tắc trên. Không ghi đè tệp gốc — ghi ra tệp mới qua tham số out.]'
+      '[Văn phòng: máy có bộ công cụ eOffice (máy chủ MCP `eoffice`, chạy trên máy) để đọc/sửa/tạo tệp Word (`docs_read`, `docs_apply`, `create_docx`), Excel (`sheet_read`, `sheet_apply`, `create_xlsx`), PowerPoint (`slides_read`, `slides_apply`, `create_pptx`) và PDF (`pdf_read`, `convert`). Khi người dùng cần một TỆP (bảng Excel, bài trình chiếu, chuyển PDF sang Word…) thì dùng các công cụ này; văn bản hành chính vẫn soạn trong khối egov-doc như quy tắc trên. Không ghi đè tệp gốc — ghi ra tệp mới qua tham số out.]'
     )
   }
 
@@ -149,9 +149,9 @@ export function buildComposedPrompt(
       payload.attachments.filter((item) => item.type !== 'folder').map((item) => item.path)
     )
     if (sheetHint) sections.push(sheetHint)
-    const officeHint = describeGenOfficeTools(
+    const officeHint = describeEOfficeTools(
       payload.attachments.map((item) => item.path),
-      Boolean(payload.genofficeAvailable)
+      Boolean(payload.eofficeAvailable)
     )
     if (officeHint) sections.push(officeHint)
   }
@@ -181,15 +181,15 @@ export function buildAgyCliArgs(payload: SendPromptPayload): string[] {
       : DESKTOP_MCP_TOOLS.filter((t) => t.name === 'desktop_ask_user')),
     ...OFFICE_MCP_TOOLS
   ]
-  // Công cụ GenOffice chạy cục bộ (không gồm search/image/media) cũng được phép sẵn.
-  const genofficeAllow = payload.genofficeAvailable
-    ? GENOFFICE_LOCAL_TOOLS.map((name) => `mcp(${GENOFFICE_MCP_SERVER_NAME}/${name})`)
+  // Công cụ eOffice chạy cục bộ (không gồm search/image/media) cũng được phép sẵn.
+  const eofficeAllow = payload.eofficeAvailable
+    ? EOFFICE_LOCAL_TOOLS.map((name) => `mcp(${EOFFICE_MCP_SERVER_NAME}/${name})`)
     : []
   const sessionSettings = JSON.stringify({
     permissions: {
       allow: [
         ...allowedTools.map((t) => `mcp(${DESKTOP_MCP_SERVER_NAME}/${t.name})`),
-        ...genofficeAllow
+        ...eofficeAllow
       ]
     }
   })
@@ -253,7 +253,7 @@ export function buildSessionKey(binaryPath: string, payload: SendPromptPayload):
     mode: payload.mode ?? 'default',
     useSandbox: Boolean(payload.useSandbox),
     computerUseEnabled: Boolean(payload.computerUseEnabled),
-    genofficeAvailable: Boolean(payload.genofficeAvailable),
+    eofficeAvailable: Boolean(payload.eofficeAvailable),
     globalSkillDirs: dirs
   })
 }

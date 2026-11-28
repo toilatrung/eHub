@@ -1,60 +1,43 @@
 # eOffice
 
-eOffice là phần mềm thứ ba của eHub: bộ ứng dụng và công cụ văn phòng (Word, Excel, PowerPoint, PDF)
-cho AI, phát triển từ mã nguồn mở [GenOffice](https://github.com/genspark-ai/genoffice). eGovAI và
-eEduAI dùng eOffice qua máy chủ MCP chạy cục bộ trên máy.
+eOffice là phần mềm thứ ba của eHub: bộ ứng dụng và công cụ văn phòng cho AI (Word, Excel,
+PowerPoint, PDF). eOffice do eHub **tự viết lại**: chỉ tham khảo cách làm của các dự án mã mở,
+**không sao chép mã nguồn** của dự án nào. Ghi công cho các nguồn tham khảo nằm ở [`NOTICE`](NOTICE).
 
-> **Trạng thái:** mới có khung. Mã nguồn GenOffice **chưa** được nhập vào đây.
+> **Trạng thái:** ứng dụng eOffice mới có khung. Phần đã chạy được là gói dùng chung
+> [`@ehub/eoffice`](../../packages/eoffice), được eGovAI và eEduAI dùng sẵn.
 
-## Giấy phép (đã kiểm tra ngày 28/11/2026)
+## Thành phần
 
-| Phần | Giấy phép | Được fork & phân phối lại? |
+| Thành phần | Ở đâu | Trạng thái |
 |---|---|---|
-| Toàn bộ kho, trừ `ee/` | Apache-2.0 | **Được**, kể cả bản sửa đổi và dùng thương mại |
-| `ee/` (module doanh nghiệp) | GenOffice Enterprise License | **Không**: chỉ được dùng để phát triển và thử nghiệm. Phân phối cần hợp đồng với Mainfunc, Inc. |
-| Tên và logo "GenOffice", "Genspark" | Nhãn hiệu của Mainfunc, Inc. | **Không**: Apache-2.0 không cấp quyền dùng nhãn hiệu. Bản fork phải dùng thương hiệu riêng (eOffice). |
+| Công cụ bảng tính cho AI: `xlsx_inspect`, `xlsx_read_range`, `xlsx_query`, `xlsx_write_cells`, `xlsx_create` (SheetJS) | `packages/eoffice/src/xlsxTools.ts`, `officeMcpTools.ts` | Chạy được, nằm trên máy chủ MCP desktop của từng app |
+| Mô hình bảng tính và tính công thức cơ bản | `packages/eoffice/src/workbookModel.ts`, `formulaEval.ts` | Chạy được |
+| Lớp kết nối máy chủ MCP `eoffice` (đăng ký với agy) | `packages/eoffice/src/eofficeConnector.ts` | Chạy được; hiện dùng phần phụ trợ tạm thời (xem dưới) |
+| Máy chủ MCP eOffice tự viết: Word có theo dõi thay đổi, Excel tính lại công thức, PowerPoint, PDF | `apps/eoffice` | Chưa làm |
+| Ứng dụng eOffice (trình soạn thảo độc lập) | `apps/eoffice` | Chưa làm |
 
-Khi phân phối eOffice phải:
+## Phần còn phụ thuộc bộ công cụ bên ngoài (tạm thời)
 
-- giữ nguyên `LICENSE` (Apache-2.0) và `NOTICE` của GenOffice, rồi thêm dòng ghi công của eHub vào `NOTICE`;
-- ghi rõ trong các tệp đã sửa là "đã được sửa đổi";
-- bỏ hẳn thư mục `ee/`;
-- đổi tên, biểu tượng và chuỗi hiển thị "GenOffice" sang "eOffice";
-- đóng kèm `THIRD-PARTY-NOTICES.txt`, sinh bằng `node tools/gen-third-party-notices.mjs`.
+Khi chưa có máy chủ MCP eOffice tự viết, lớp kết nối tìm một bộ công cụ văn phòng mã mở mà **người
+dùng tự cài trên máy**, rồi đăng ký nó với agy dưới tên `eoffice`. Bộ cài eGovAI/eEduAI **không
+đóng kèm** bộ công cụ này.
 
-## Nhập mã nguồn (bước kế tiếp, chưa làm)
+- Mọi đường dẫn và tên tệp riêng của bộ công cụ đó chỉ nằm trong một tệp:
+  [`packages/eoffice/src/externalBackend.ts`](../../packages/eoffice/src/externalBackend.ts).
+- Khi máy chủ eOffice tự viết có bản dựng, thay các hằng số trong tệp đó bằng `eOffice.exe` và
+  `resources/cli/eoffice.cjs`, rồi xoá phần còn lại. eGovAI và eEduAI không phải sửa gì thêm.
+- Thứ tự tìm: bản đóng kèm `resources/eoffice` của app → biến môi trường `EOFFICE_DIR` → phần
+  phụ trợ đang cài trên máy.
+- Không tìm thấy gì thì AI chỉ dùng các công cụ `xlsx_*`, và việc xuất Word vẫn chạy bình thường.
 
-```powershell
-# Nhập GenOffice vào apps/eoffice/upstream, giữ khả năng kéo bản mới từ upstream về sau
-git subtree add --prefix apps/eoffice/upstream https://github.com/genspark-ai/genoffice main --squash
-git rm -r apps/eoffice/upstream/ee
-```
+## Phân phối và ký số
 
-- GenOffice là một monorepo riêng dùng **npm** (`apps/`, `packages/`, `native/`) và nặng khoảng 110 MB.
-  Vì vậy để nó trong `apps/eoffice/upstream`, ngoài pnpm workspace của eHub; mẫu `apps/*` không khớp
-  thư mục con này.
-- Đổi thương hiệu trên chính các tệp của upstream, mỗi lần đổi là một commit riêng, để sau này
-  `git subtree pull` dễ gộp.
+Bộ cài phải ký được bằng chứng thư miễn phí (SignPath Foundation) hoặc phát hành qua Microsoft Store.
+SignPath không cho đóng gói kèm thành phần mã đóng. Vì vậy:
 
-## eGovAI và eEduAI dùng eOffice như thế nào
+- không đóng kèm phần phụ trợ bên ngoài hay bất kỳ thành phần mã đóng nào vào bộ cài;
+- thành phần nào chưa phải mã mở của eHub phải tách được khỏi bộ cài: người dùng tự cài, hoặc app
+  tải về khi chạy.
 
-Phần tích hợp nằm trong gói dùng chung [`@ehub/office`](../../packages/office):
-
-1. **Đường nhẹ, luôn có:** các công cụ `xlsx_*` (SheetJS) chạy ngay trong máy chủ MCP desktop
-   của từng app (`egovai-desktop`, `eeduai-desktop`). Không cần cài eOffice.
-2. **Đường nâng cao, khi máy có eOffice/GenOffice:** `genofficeBridge.ts` tìm bản cài theo thứ tự
-   sau, rồi đăng ký máy chủ MCP `genoffice` (stdio) với agy:
-   - bản đóng kèm trong `resources/genoffice` của app;
-   - biến môi trường `EGOVAI_GENOFFICE_DIR`;
-   - `~/.genoffice/launcher`;
-   - `%LOCALAPPDATA%\Programs\GenOffice`;
-   - `%ProgramFiles%\GenOffice`.
-
-   Các công cụ nâng cao gồm: sửa Word có theo dõi thay đổi, Excel có tính công thức, PowerPoint
-   và PDF. Chỉ các công cụ chạy cục bộ được bật sẵn (`GENOFFICE_LOCAL_TOOLS`).
-3. **Khi eOffice có bản dựng riêng**, cần sửa `@ehub/office`:
-   - dò thêm `eOffice.exe` và `resources/cli/eoffice.cjs`, cùng thư mục cài `eOffice`;
-   - đổi tên máy chủ MCP sang `eoffice`;
-   - đóng kèm eOffice vào bộ cài eGovAI/eEduAI (`resources/genoffice` → `resources/eoffice`).
-
-   Khi đó cả hai app tự dùng eOffice mà không phải sửa gì trong `packages/core`.
+Xem thêm mục "Thành phần mã đóng" trong [docs/code-signing.md](../../docs/code-signing.md).

@@ -32,9 +32,9 @@ importers:
       '@ehub/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@ehub/office':
+      '@ehub/eoffice':
         specifier: workspace:*
-        version: link:../../packages/office
+        version: link:../../packages/eoffice
       '@ehub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -84,9 +84,9 @@ importers:
       '@ehub/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@ehub/office':
+      '@ehub/eoffice':
         specifier: workspace:*
-        version: link:../../packages/office
+        version: link:../../packages/eoffice
       '@ehub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -131,11 +131,13 @@ importers:
         specifier: ^6.3.2
         version: 6.4.6(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)
 
+  apps/eoffice: {}
+
   packages/core:
     dependencies:
-      '@ehub/office':
+      '@ehub/eoffice':
         specifier: workspace:*
-        version: link:../office
+        version: link:../eoffice
       '@ehub/shared':
         specifier: workspace:*
         version: link:../shared
@@ -201,7 +203,7 @@ importers:
         specifier: ^35.2.0
         version: 35.7.5
 
-  packages/office:
+  packages/eoffice:
     dependencies:
       '@ehub/shared':
         specifier: workspace:*

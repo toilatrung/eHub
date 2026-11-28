@@ -13,9 +13,9 @@ import {
   queryWorkbook,
   readRange,
   writeCells
-} from '@ehub/office/xlsxTools'
-import { OFFICE_MCP_TOOLS, executeOfficeTool } from '@ehub/office/officeMcpTools'
-import { evaluateFormula } from '@ehub/office/formulaEval'
+} from '@ehub/eoffice/xlsxTools'
+import { OFFICE_MCP_TOOLS, executeOfficeTool } from '@ehub/eoffice/officeMcpTools'
+import { evaluateFormula } from '@ehub/eoffice/formulaEval'
 
 describe('formulaEval', () => {
   const cells: Record<string, number | string | null> = { A1: 10, A2: 20, A3: 'x', B1: 4 }

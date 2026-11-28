@@ -118,8 +118,8 @@ table.grid{border-collapse:collapse;font-size:12px;min-width:100%}
 </head>
 <body>
 <div class="page">
-  <span class="note">ĐÃ CHỐT DÙNG GENOFFICE — chưa triển khai</span>
-  <h1>Trình bảng tính AI trong eGovAI (dùng bộ công cụ GenOffice)</h1>
+  <span class="note">eOffice (tự viết lại) — chưa triển khai</span>
+  <h1>Trình bảng tính AI trong eGovAI (dùng bộ công cụ eOffice)</h1>
   <p class="lead">Ví dụ: cán bộ đính kèm <b>so-lieu-ho-ngheo-2026.xlsx</b> và yêu cầu tổng hợp. AI gọi công cụ <code>xlsx_*</code> thay vì tự viết PowerShell; bảng tính mở ngay ở tab Tài liệu, ô AI vừa sửa được tô vàng kim để cán bộ Giữ hoặc Hoàn tác.</p>
 
   <div class="win">
@@ -160,7 +160,7 @@ table.grid{border-collapse:collapse;font-size:12px;min-width:100%}
 
       <section class="aux">
         <div class="tabs"><span class="tab on">Tài liệu<span class="bd">1</span></span><span class="tab">Kế hoạch</span><span class="tab">Trình duyệt</span><span class="tab">Tệp</span><span class="tab">Terminal</span></div>
-        <div class="filebar"><span class="xl">X</span><span class="fn">so-lieu-ho-ngheo-2026-AI.xlsx</span><span class="st">Đã lưu</span><div class="sp"></div><button class="btn">Xuất PDF</button><button class="btn">Mở trong GenOffice</button><button class="btn pri">Lưu</button></div>
+        <div class="filebar"><span class="xl">X</span><span class="fn">so-lieu-ho-ngheo-2026-AI.xlsx</span><span class="st">Đã lưu</span><div class="sp"></div><button class="btn">Xuất PDF</button><button class="btn">Mở trong eOffice</button><button class="btn pri">Lưu</button></div>
         <div class="ribbon">
           <span class="rb">↶</span><span class="rb">↷</span><span class="sep"></span>
           <span class="sel">Times New Roman ▾</span><span class="sel">13 ▾</span><span class="sep"></span>
@@ -193,7 +193,7 @@ table.grid{border-collapse:collapse;font-size:12px;min-width:100%}
       </section>
     </div>
   </div>
-  <p class="callout">Số liệu trong mockup lấy từ tệp thử <code>so-lieu-ho-ngheo-2026.xlsx</code>; một vài dòng điền minh họa. Lưới bảng tính khi làm thật dùng thư viện Univer (thư viện GenOffice dùng), thay cho <code>ExcelEditor</code> hiện tại.</p>
+  <p class="callout">Số liệu trong mockup lấy từ tệp thử <code>so-lieu-ho-ngheo-2026.xlsx</code>; một vài dòng điền minh họa. Lưới bảng tính khi làm thật dùng thư viện Univer (thư viện eOffice dùng), thay cho <code>ExcelEditor</code> hiện tại.</p>
 
   <div class="sec">
     <h2>Luồng xử lý</h2>
@@ -201,7 +201,7 @@ table.grid{border-collapse:collapse;font-size:12px;min-width:100%}
       <div class="fbox"><b>1. Đính kèm tệp</b><span>Ứng dụng gửi kèm tóm tắt cấu trúc (sheet, tiêu đề, số dòng) — không chỉ đường dẫn.</span></div><span class="arrow">→</span>
       <div class="fbox"><b>2. AI gọi công cụ</b><span>Máy chủ MCP <code>egovai-office</code>: đọc theo vùng, tổng hợp, ghi ô. Không tự viết PowerShell.</span></div><span class="arrow">→</span>
       <div class="fbox g"><b>3. Ghi ra bản sao</b><span><code>…-AI.xlsx</code>; ghi đè tệp gốc phải qua Interactive Prompt duyệt.</span></div><span class="arrow">→</span>
-      <div class="fbox"><b>4. Xem & duyệt</b><span>Tab Tài liệu tô ô thay đổi; Giữ / Hoàn tác; Mở trong GenOffice cho việc nặng.</span></div>
+      <div class="fbox"><b>4. Xem & duyệt</b><span>Tab Tài liệu tô ô thay đổi; Giữ / Hoàn tác; Mở trong eOffice cho việc nặng.</span></div>
     </div>
   </div>
 
@@ -214,16 +214,16 @@ table.grid{border-collapse:collapse;font-size:12px;min-width:100%}
         <li><code>xlsx_query</code> lọc, nhóm, tổng, đếm, trung bình</li>
         <li><code>xlsx_write_cells</code>, <code>xlsx_create</code></li></ul>
         <p class="callout">SheetJS (đã có trong dự án), chạy trong worker, giới hạn 15 giây/lệnh.</p></div>
-      <div class="card"><h3>Đường nâng cao — GenOffice (cục bộ)</h3><ul>
+      <div class="card"><h3>Đường nâng cao — eOffice (cục bộ)</h3><ul>
         <li><code>xlsx_recalc</code> tính lại công thức (IronCalc)</li>
         <li><code>docx_read</code>, <code>docx_apply</code> sửa Word có theo dõi thay đổi</li>
         <li><code>pdf_to_docx</code>, <code>office_render</code> xem trước trang</li>
         <li><code>pptx_create</code>, <code>slides_replace</code> bài trình chiếu</li></ul>
-        <p class="callout">Gói CLI/MCP <code>genoffice</code> đóng kèm, khóa phiên bản, tắt công cụ cần mạng.</p></div>
+        <p class="callout">Gói CLI/MCP <code>eoffice</code> đóng kèm, khóa phiên bản, tắt công cụ cần mạng.</p></div>
       <div class="card"><h3>Không dùng</h3><ul>
         <li>ms-365-mcp-server — chỉ làm với OneDrive/SharePoint, cần tài khoản Microsoft 365 và Internet</li>
-        <li>Nhúng nguyên ứng dụng GenOffice — không có API nhúng; chỉ mở bằng nút “Mở trong GenOffice”</li>
-        <li>Ứng dụng/công cụ HTML và Markdown của GenOffice — bỏ cho nhẹ</li><li>Mã trong thư mục <code>ee/</code> của GenOffice (giấy phép riêng)</li></ul></div>
+        <li>Nhúng nguyên ứng dụng eOffice — không có API nhúng; chỉ mở bằng nút “Mở trong eOffice”</li>
+        <li>Ứng dụng/công cụ HTML và Markdown của eOffice — bỏ cho nhẹ</li><li>Mã trong thư mục <code>ee/</code> của eOffice (giấy phép riêng)</li></ul></div>
     </div>
   </div>
 </div>
