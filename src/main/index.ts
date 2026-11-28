@@ -10,10 +10,16 @@ import {
 } from 'electron'
 import { basename, join } from 'path'
 import { randomUUID } from 'crypto'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
+import { detectGenOfficeCached, syncGenOfficeMcpRegistration } from './services/office/genofficeBridge'
+
+const execFileAsync = promisify(execFile)
 import type {
   AppSettings,
   Conversation,
   ExcelSheetData,
+  WorkbookModel,
   GlobalSkillSource,
   InteractionResponse,
   ScheduledTask,
@@ -50,6 +56,8 @@ import {
   saveExcelDocumentFile,
   saveTextDocumentFile
 } from './services/document/documentService'
+import { saveWorkbookModel } from './services/office/workbookModel'
+import { onOfficeWritten } from './services/office/officeMcpTools'
 import { buildDraftDocxPath } from './services/document/draftFiles'
 import { getGitChanges, getGitFileDiff } from './services/workspace/gitDiffService'
 import { SchedulerService } from './services/scheduler/schedulerService'
@@ -136,6 +144,25 @@ function createWindow(): void {
   } else {
     void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+}
+
+/** Đường dẫn GenOffice đã đăng ký thành công với agy trong phiên chạy này (tránh gọi agy mỗi lượt). */
+let genofficeSyncedFor: string | null = null
+
+async function ensureGenOfficeRegistered(override?: string): Promise<boolean> {
+  const install = detectGenOfficeCached({ resourcesPath: process.resourcesPath })
+  const key = install ? `${install.exe}|${install.cli}` : 'none'
+  if (genofficeSyncedFor === key) return Boolean(install)
+  const agyBinary = await getAgyBinaryPath(override)
+  if (!agyBinary) return false
+  const res = await syncGenOfficeMcpRegistration(install, {
+    execAgy: async (args) => {
+      const r = await execFileAsync(agyBinary, args, { timeout: 15000, windowsHide: true })
+      return { stdout: String(r.stdout), stderr: String(r.stderr) }
+    }
+  })
+  if (res.ok) genofficeSyncedFor = key
+  return res.ok && res.registered
 }
 
 function registerIpcHandlers(): void {
@@ -229,6 +256,14 @@ function registerIpcHandlers(): void {
     }
     auditTracker.promptSent(payload)
     const override = storageService.getState().settings.agyPathOverride
+
+    // Công cụ văn phòng (xlsx_*) nằm trên cùng máy chủ egovai-desktop → luôn kiểm tra kết nối
+    // (lối tắt <1ms khi đã khớp). Khi tắt Điều khiển máy, lỗi kết nối không chặn lượt chat.
+    if (!payload.computerUseEnabled && desktopMcpServer) {
+      await desktopMcpServer.ensureConnectedWithAgy(override).catch(() => undefined)
+    }
+    // GenOffice (nếu có trên máy hoặc đóng kèm): đăng ký máy chủ MCP `genoffice` với agy.
+    payload = { ...payload, genofficeAvailable: await ensureGenOfficeRegistered(override) }
 
     // Trước mỗi lượt bật Điều khiển máy: xác minh máy chủ MCP còn sống và agy trỏ đúng cổng/mã xác thực.
     if (payload.computerUseEnabled && desktopMcpServer) {
@@ -526,6 +561,18 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('doc:saveExcel', (_event, filePath: string, sheets: ExcelSheetData[]) => {
     return saveExcelDocumentFile(filePath, sheets)
+  })
+
+  // Trình bảng tính Univer: lưu đủ công thức, kiểu số, gộp ô.
+  ipcMain.handle('doc:saveWorkbook', (_event, filePath: string, model: WorkbookModel) => {
+    return saveWorkbookModel(filePath, model)
+  })
+
+  // AI ghi bảng tính qua công cụ xlsx_* → báo giao diện mở tệp và tô sáng ô vừa đổi.
+  onOfficeWritten((evt) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('office:written', evt)
+    }
   })
 
   ipcMain.handle(

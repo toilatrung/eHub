@@ -5,6 +5,13 @@ import type { AgyStreamEvent, SendPromptPayload } from '../../../shared/types'
 import { formatAgencyProfileSummary } from '../../../shared/agencyProfile'
 import { resolveAgentDesktopBinary } from '../desktop/computerUseService'
 import { DESKTOP_MCP_SERVER_NAME, DESKTOP_MCP_TOOLS } from '../desktop/desktopMcpServer'
+import { OFFICE_MCP_TOOLS } from '../office/officeMcpTools'
+import { describeSpreadsheetAttachments } from '../office/xlsxTools'
+import {
+  GENOFFICE_LOCAL_TOOLS,
+  GENOFFICE_MCP_SERVER_NAME,
+  describeGenOfficeTools
+} from '../office/genofficeBridge'
 import { getAgyBinaryPath, parseAgyModelsOutput } from './agyBinary'
 import { NdjsonLineBuffer, parseAgyNdjsonLine } from './ndjsonParser'
 import {
@@ -78,6 +85,12 @@ export function buildSessionPreamble(payload: SendPromptPayload): string[] {
 
   sections.push(buildDraftingRules(payload.todayLabel ?? formatVietnameseDate(new Date())))
 
+  if (payload.genofficeAvailable) {
+    sections.push(
+      '[Văn phòng: máy có bộ công cụ GenOffice (máy chủ MCP `genoffice`, chạy trên máy) để đọc/sửa/tạo tệp Word (`docs_read`, `docs_apply`, `create_docx`), Excel (`sheet_read`, `sheet_apply`, `create_xlsx`), PowerPoint (`slides_read`, `slides_apply`, `create_pptx`) và PDF (`pdf_read`, `convert`). Khi người dùng cần một TỆP (bảng Excel, bài trình chiếu, chuyển PDF sang Word…) thì dùng các công cụ này; văn bản hành chính vẫn soạn trong khối egov-doc như quy tắc trên. Không ghi đè tệp gốc — ghi ra tệp mới qua tham số out.]'
+    )
+  }
+
   sections.push(
     '[Tra cứu & nguồn: Khi trả lời có dùng thông tin tra cứu trên mạng, ghi nguồn kèm ĐƯỜNG DẪN đầy đủ (https://…) của trang gốc (tên miền của báo/cổng thông tin như chinhphu.vn, thuvienphapluat.vn) để cán bộ kiểm chứng; KHÔNG dùng và KHÔNG mở các đường dẫn chuyển hướng dạng vertexaisearch.cloud.google.com/grounding-api-redirect — nếu kết quả tìm kiếm không cho địa chỉ trang gốc thì ghi tên trang và tiêu đề bài là đủ. Chỉ mở trang bằng web_open khi thật sự cần đọc toàn văn.Nếu không truy cập được trang (bị chặn, lỗi), nói rõ điều đó và ghi "theo hiểu biết, cần kiểm chứng" — KHÔNG được viết như thể đã đọc được trang. Không bịa số hiệu văn bản pháp luật; nếu không chắc số hiệu/ngày ban hành thì nói rõ là chưa chắc.]'
   )
@@ -129,6 +142,15 @@ export function buildComposedPrompt(
       return `- ${kind}: ${item.path}`
     })
     sections.push(`[Tài liệu/Ngữ cảnh đính kèm:\n${fileLines.join('\n')}]`)
+    const sheetHint = describeSpreadsheetAttachments(
+      payload.attachments.filter((item) => item.type !== 'folder').map((item) => item.path)
+    )
+    if (sheetHint) sections.push(sheetHint)
+    const officeHint = describeGenOfficeTools(
+      payload.attachments.map((item) => item.path),
+      Boolean(payload.genofficeAvailable)
+    )
+    if (officeHint) sections.push(officeHint)
   }
 
   sections.push(payload.prompt)
@@ -149,12 +171,23 @@ export function buildAgyCliArgs(payload: SendPromptPayload): string[] {
   // DesktopMcpServer itself enforces the interactive Vietnamese approval prompt for delete/insert actions.
   // When computer use is off for this run (e.g. unattended scheduled tasks), only the
   // ask-user tool is pre-approved; desktop control tools are not.
-  const allowedTools = payload.computerUseEnabled
-    ? DESKTOP_MCP_TOOLS
-    : DESKTOP_MCP_TOOLS.filter((t) => t.name === 'desktop_ask_user')
+  // Công cụ văn phòng (đọc bảng tính, ghi ra bản sao) luôn được phép sẵn.
+  const allowedTools = [
+    ...(payload.computerUseEnabled
+      ? DESKTOP_MCP_TOOLS
+      : DESKTOP_MCP_TOOLS.filter((t) => t.name === 'desktop_ask_user')),
+    ...OFFICE_MCP_TOOLS
+  ]
+  // Công cụ GenOffice chạy cục bộ (không gồm search/image/media) cũng được phép sẵn.
+  const genofficeAllow = payload.genofficeAvailable
+    ? GENOFFICE_LOCAL_TOOLS.map((name) => `mcp(${GENOFFICE_MCP_SERVER_NAME}/${name})`)
+    : []
   const sessionSettings = JSON.stringify({
     permissions: {
-      allow: allowedTools.map((t) => `mcp(${DESKTOP_MCP_SERVER_NAME}/${t.name})`)
+      allow: [
+        ...allowedTools.map((t) => `mcp(${DESKTOP_MCP_SERVER_NAME}/${t.name})`),
+        ...genofficeAllow
+      ]
     }
   })
 
@@ -217,6 +250,7 @@ export function buildSessionKey(binaryPath: string, payload: SendPromptPayload):
     mode: payload.mode ?? 'default',
     useSandbox: Boolean(payload.useSandbox),
     computerUseEnabled: Boolean(payload.computerUseEnabled),
+    genofficeAvailable: Boolean(payload.genofficeAvailable),
     globalSkillDirs: dirs
   })
 }
