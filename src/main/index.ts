@@ -10,6 +10,11 @@ import {
 } from 'electron'
 import { basename, join } from 'path'
 import { randomUUID } from 'crypto'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
+import { detectGenOfficeCached, syncGenOfficeMcpRegistration } from './services/office/genofficeBridge'
+
+const execFileAsync = promisify(execFile)
 import type {
   AppSettings,
   Conversation,
@@ -141,6 +146,25 @@ function createWindow(): void {
   }
 }
 
+/** Đường dẫn GenOffice đã đăng ký thành công với agy trong phiên chạy này (tránh gọi agy mỗi lượt). */
+let genofficeSyncedFor: string | null = null
+
+async function ensureGenOfficeRegistered(override?: string): Promise<boolean> {
+  const install = detectGenOfficeCached({ resourcesPath: process.resourcesPath })
+  const key = install ? `${install.exe}|${install.cli}` : 'none'
+  if (genofficeSyncedFor === key) return Boolean(install)
+  const agyBinary = await getAgyBinaryPath(override)
+  if (!agyBinary) return false
+  const res = await syncGenOfficeMcpRegistration(install, {
+    execAgy: async (args) => {
+      const r = await execFileAsync(agyBinary, args, { timeout: 15000, windowsHide: true })
+      return { stdout: String(r.stdout), stderr: String(r.stderr) }
+    }
+  })
+  if (res.ok) genofficeSyncedFor = key
+  return res.ok && res.registered
+}
+
 function registerIpcHandlers(): void {
   // ---- Antigravity Core (agy) ----
   ipcMain.handle('agy:status', async () => {
@@ -232,6 +256,14 @@ function registerIpcHandlers(): void {
     }
     auditTracker.promptSent(payload)
     const override = storageService.getState().settings.agyPathOverride
+
+    // Công cụ văn phòng (xlsx_*) nằm trên cùng máy chủ egovai-desktop → luôn kiểm tra kết nối
+    // (lối tắt <1ms khi đã khớp). Khi tắt Điều khiển máy, lỗi kết nối không chặn lượt chat.
+    if (!payload.computerUseEnabled && desktopMcpServer) {
+      await desktopMcpServer.ensureConnectedWithAgy(override).catch(() => undefined)
+    }
+    // GenOffice (nếu có trên máy hoặc đóng kèm): đăng ký máy chủ MCP `genoffice` với agy.
+    payload = { ...payload, genofficeAvailable: await ensureGenOfficeRegistered(override) }
 
     // Trước mỗi lượt bật Điều khiển máy: xác minh máy chủ MCP còn sống và agy trỏ đúng cổng/mã xác thực.
     if (payload.computerUseEnabled && desktopMcpServer) {

@@ -1,6 +1,8 @@
 # Đề xuất: xử lý Excel bằng bộ công cụ văn phòng (GenOffice) — bản để duyệt
 
-> Trạng thái: **đã chốt dùng GenOffice (28/11/2026)**. Trên nhánh `feat/egovai-office-tools`: giai đoạn 1 (công cụ `xlsx_*`) và giai đoạn 2 (trình bảng tính Univer, tô sáng ô AI sửa, Giữ/Hoàn tác) đã làm; giai đoạn 3 (đóng gói GenOffice) chưa. Mockup giao diện: [design/genoffice-studio-mockup.html](../design/genoffice-studio-mockup.html)
+> Trạng thái: **đã chốt dùng GenOffice (28/11/2026)**. Trên nhánh `feat/egovai-office-tools`: giai đoạn 1 (công cụ `xlsx_*`) và giai đoạn 2 (trình bảng tính Univer, tô sáng ô AI sửa, Giữ/Hoàn tác) đã làm; giai đoạn 3: eGovAI tự dò GenOffice (bản đóng kèm `resources/genoffice` hoặc bản cài ở `%LOCALAPPDATA%\Programs\GenOffice`) và đăng ký máy chủ MCP `genoffice` (stdio) với agy; chỉ cho phép sẵn công cụ chạy cục bộ. Chưa: đưa GenOffice vào bộ cài eGovAI, giao diện quản lý, tắt thống kê của GenOffice tự động.
+
+> **Ghi chú GenOffice (v0.13.886):** CLI/MCP không phát hành riêng, chỉ có trong ứng dụng GenOffice (~160 MB, Electron). Ứng dụng bật gửi thống kê sử dụng ẩn danh (GA4: mở app, mở tệp theo đuôi…, không gửi nội dung/tên tệp) — tắt trong GenOffice → Settings → General → "Send anonymous usage statistics". Bản tự build từ mã nguồn không gửi thống kê. Mockup giao diện: [design/genoffice-studio-mockup.html](../design/genoffice-studio-mockup.html)
 >
 > **Quyết định của người dùng:** dùng toàn bộ bộ công cụ văn phòng của GenOffice — **Docs (Word), Sheets (Excel), Slides (PowerPoint), PDF** — và **bỏ hẳn phần HTML và Markdown** của GenOffice cho nhẹ. (Bản nháp nội bộ eGovAI vẫn dùng khối `egov-doc` để AI soạn rồi xuất Word; người dùng không thấy Markdown. Phần xuất Word sẽ chuyển sang `create_docx`/`docs_apply` của GenOffice.)
 
