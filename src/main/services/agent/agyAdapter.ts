@@ -5,6 +5,8 @@ import type { AgyStreamEvent, SendPromptPayload } from '../../../shared/types'
 import { formatAgencyProfileSummary } from '../../../shared/agencyProfile'
 import { resolveAgentDesktopBinary } from '../desktop/computerUseService'
 import { DESKTOP_MCP_SERVER_NAME, DESKTOP_MCP_TOOLS } from '../desktop/desktopMcpServer'
+import { OFFICE_MCP_TOOLS } from '../office/officeMcpTools'
+import { describeSpreadsheetAttachments } from '../office/xlsxTools'
 import { getAgyBinaryPath, parseAgyModelsOutput } from './agyBinary'
 import { NdjsonLineBuffer, parseAgyNdjsonLine } from './ndjsonParser'
 import {
@@ -124,6 +126,10 @@ export function buildComposedPrompt(
       return `- ${kind}: ${item.path}`
     })
     sections.push(`[Tài liệu/Ngữ cảnh đính kèm:\n${fileLines.join('\n')}]`)
+    const sheetHint = describeSpreadsheetAttachments(
+      payload.attachments.filter((item) => item.type !== 'folder').map((item) => item.path)
+    )
+    if (sheetHint) sections.push(sheetHint)
   }
 
   sections.push(payload.prompt)
@@ -144,9 +150,13 @@ export function buildAgyCliArgs(payload: SendPromptPayload): string[] {
   // DesktopMcpServer itself enforces the interactive Vietnamese approval prompt for delete/insert actions.
   // When computer use is off for this run (e.g. unattended scheduled tasks), only the
   // ask-user tool is pre-approved; desktop control tools are not.
-  const allowedTools = payload.computerUseEnabled
-    ? DESKTOP_MCP_TOOLS
-    : DESKTOP_MCP_TOOLS.filter((t) => t.name === 'desktop_ask_user')
+  // Công cụ văn phòng (đọc bảng tính, ghi ra bản sao) luôn được phép sẵn.
+  const allowedTools = [
+    ...(payload.computerUseEnabled
+      ? DESKTOP_MCP_TOOLS
+      : DESKTOP_MCP_TOOLS.filter((t) => t.name === 'desktop_ask_user')),
+    ...OFFICE_MCP_TOOLS
+  ]
   const sessionSettings = JSON.stringify({
     permissions: {
       allow: allowedTools.map((t) => `mcp(${DESKTOP_MCP_SERVER_NAME}/${t.name})`)

@@ -12,6 +12,7 @@ import type { InteractionManager } from './interactionManager'
 import { PlaywrightWebService } from '../browser/playwrightService'
 import type { WebAutomationBackend } from '../browser/inAppBrowserService'
 import { ScreenCaptureService } from './screenCaptureService'
+import { OFFICE_MCP_TOOLS, executeOfficeTool, isOfficeTool } from '../office/officeMcpTools'
 import {
   SESSION_ALLOW_SCOPE_TEXT,
   canSkipApprovalForScope,
@@ -1464,13 +1465,17 @@ export class DesktopMcpServer {
     } else if (method === 'ping') {
       result = {}
     } else if (method === 'tools/list') {
-      result = { tools: DESKTOP_MCP_TOOLS }
+      result = { tools: [...DESKTOP_MCP_TOOLS, ...OFFICE_MCP_TOOLS] }
     } else if (method === 'tools/call') {
       const params = payload.params ?? {}
       const toolName = String(params.name ?? '')
       const toolArgs = (params.arguments ?? {}) as Record<string, unknown>
 
-      if (toolName !== 'desktop_ask_user' && !this.isEnabled()) {
+      if (isOfficeTool(toolName)) {
+        // Công cụ văn phòng chỉ đọc tệp và ghi ra bản sao — luôn bật, không phụ thuộc nút Điều khiển máy.
+        const out = executeOfficeTool(toolName, toolArgs)
+        result = { content: [{ type: 'text', text: out.text }], isError: Boolean(out.isError) }
+      } else if (toolName !== 'desktop_ask_user' && !this.isEnabled()) {
         result = {
           content: [
             {

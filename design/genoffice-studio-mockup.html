@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup bảng tính AI</title>
+<style>
+:root{
+  --canvas:#fafbfc;--surface:#fff;--sunken:#f3f4f6;--line:#e5e7eb;--line2:#d1d5db;
+  --ink:#1f2328;--muted:#5b6470;--faint:#8b939e;--brand:#b3121b;--brand-soft:#fbe4e4;
+  --gold:#f2c230;--gold-soft:#fdf5d6;--gold-ink:#9a7300;--ok:#1a7f37;--ok-soft:#e6f4ea;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#111316;--surface:#181b1f;--sunken:#1f2328;--line:#2b3036;--line2:#3a4047;
+  --ink:#e8eaed;--muted:#a3abb5;--faint:#7a828c;--brand:#e0474f;--brand-soft:#3a1517;
+  --gold:#f2c230;--gold-soft:#3a3115;--gold-ink:#f2c230;--ok:#4cc26b;--ok-soft:#15301d;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.page{max-width:1440px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 20px "Segoe UI Variable Display","Segoe UI",sans-serif;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:900px}
+.note{display:inline-block;background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-bottom:12px}
+/* window */
+.win{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.titlebar{height:36px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.logo{width:18px;height:18px;border-radius:5px;background:var(--brand)}
+.titlebar b{font-weight:700;letter-spacing:.2px}
+.titlebar .sp{flex:1}
+.dots span{display:inline-block;width:28px;text-align:center;color:var(--faint)}
+.body{display:grid;grid-template-columns:200px minmax(320px,1fr) minmax(520px,1.35fr);height:720px}
+/* sidebar */
+.side{border-right:1px solid var(--line);background:var(--sunken);padding:10px;display:flex;flex-direction:column;gap:4px}
+.side .new{background:var(--brand);color:#fff;border-radius:6px;padding:7px 10px;font-weight:600;text-align:center;margin-bottom:8px}
+.side .item{padding:6px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .item.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.side .cap{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;margin:10px 8px 4px}
+/* chat */
+.chat{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.user{align-self:flex-end;max-width:85%;background:var(--brand-soft);border-radius:10px;padding:8px 12px}
+.att{display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;width:max-content}
+.xl{width:16px;height:16px;border-radius:3px;background:#1d6f42;color:#fff;font:700 9px/16px sans-serif;text-align:center}
+.ai{max-width:95%}
+.tool{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:6px 0;overflow:hidden}
+.tool .h{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px}
+.tool .h .ic{width:18px;height:18px;border-radius:5px;background:var(--ok-soft);color:var(--ok);text-align:center;font-weight:700;line-height:18px;font-size:11px}
+.tool .h .nm{font-weight:600}
+.tool .h code{color:var(--faint);font:11px "Cascadia Mono",Consolas,monospace}
+.tool .h .t{margin-left:auto;color:var(--faint);font-size:11px}
+.tool .d{border-top:1px solid var(--line);padding:6px 10px;background:var(--sunken);font-size:12px;color:var(--muted)}
+.tool.write .h .ic{background:var(--gold-soft);color:var(--gold-ink)}
+.ai p{margin:6px 0}
+.doccard{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);box-shadow:var(--shadow)}
+.doccard .xl{width:28px;height:28px;line-height:28px;font-size:11px;border-radius:6px}
+.doccard small{color:var(--faint);display:block}
+.btn{border:1px solid var(--line2);background:var(--surface);border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#3b2c00;font-weight:600}
+.composer{border-top:1px solid var(--line);padding:10px 12px}
+.box{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;color:var(--faint);background:var(--surface)}
+.chips{display:flex;gap:6px;margin-top:6px}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted)}
+/* aux */
+.aux{display:flex;flex-direction:column;min-width:0;background:var(--surface)}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.tab{padding:6px 10px;border-radius:6px 6px 0 0;color:var(--muted)}
+.tab.on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--brand)}
+.tab .bd{background:var(--brand);color:#fff;border-radius:999px;font-size:10px;padding:0 5px;margin-left:4px}
+.filebar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.filebar .fn{font-weight:600}
+.filebar .st{font-size:11px;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 8px}
+.filebar .sp{flex:1}
+.ribbon{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--sunken)}
+.rb{min-width:26px;height:26px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);padding:0 6px;font-size:12px}
+.rb.b{font-weight:800}.rb.i{font-style:italic}
+.sep{width:1px;height:18px;background:var(--line2);margin:0 4px}
+.sel{border:1px solid var(--line2);border-radius:5px;padding:2px 8px;background:var(--surface);font-size:12px}
+.fx{display:flex;align-items:center;border-bottom:1px solid var(--line);font:12px "Cascadia Mono",Consolas,monospace}
+.fx .ref{width:64px;padding:5px 8px;border-right:1px solid var(--line);color:var(--muted)}
+.fx .f{padding:5px 8px;color:var(--faint);font-style:italic}
+.fx .v{padding:5px 8px}
+.gridwrap{flex:1;overflow:auto;position:relative}
+table.grid{border-collapse:collapse;font-size:12px;min-width:100%}
+.grid th,.grid td{border:1px solid var(--line);padding:3px 8px;white-space:nowrap;height:24px}
+.grid thead th{background:var(--sunken);color:var(--faint);font-weight:500;position:sticky;top:0}
+.grid td.rh{background:var(--sunken);color:var(--faint);text-align:center;width:36px}
+.grid tr.hd td:not(.rh){font-weight:700;background:var(--brand-soft)}
+.grid td.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid td.ai{background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
+.grid td.cur{box-shadow:inset 0 0 0 2px var(--brand)}
+.grid tr.tot td:not(.rh){font-weight:700;border-top:2px solid var(--line2)}
+.aichg{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);background:var(--gold-soft)}
+.aichg .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.aichg .sp{flex:1}
+.sheets{display:flex;gap:2px;padding:4px 8px;border-top:1px solid var(--line);background:var(--sunken)}
+.sh{padding:3px 12px;border-radius:0 0 6px 6px;color:var(--muted);font-size:12px}
+.sh.on{background:var(--surface);color:var(--ink);font-weight:600;border:1px solid var(--line);border-top:none}
+.sh.new{color:var(--gold-ink)}
+/* explainer */
+.sec{margin-top:28px}
+.sec h2{font:600 16px "Segoe UI Variable Display","Segoe UI",sans-serif;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:13px}
+.card ul{margin:0;padding-left:18px;color:var(--muted)}
+.card code{font:11.5px "Cascadia Mono",Consolas,monospace;color:var(--ink)}
+.callout{font-size:12px;color:var(--faint);margin-top:2px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.fbox{flex:1;min-width:170px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.fbox b{display:block;margin-bottom:3px}
+.fbox span{color:var(--muted);font-size:12px}
+.arrow{align-self:center;color:var(--faint);font-size:18px}
+.fbox.g{border-color:var(--gold);background:var(--gold-soft)}
+@media (max-width:1100px){.body{grid-template-columns:1fr;height:auto}.side{display:none}.chat{border-right:none;border-bottom:1px solid var(--line)}.msgs{max-height:none}.aux{min-height:620px}.arrow{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="note">ĐÃ CHỐT DÙNG GENOFFICE — chưa triển khai</span>
+  <h1>Trình bảng tính AI trong eGovAI (dùng bộ công cụ GenOffice)</h1>
+  <p class="lead">Ví dụ: cán bộ đính kèm <b>so-lieu-ho-ngheo-2026.xlsx</b> và yêu cầu tổng hợp. AI gọi công cụ <code>xlsx_*</code> thay vì tự viết PowerShell; bảng tính mở ngay ở tab Tài liệu, ô AI vừa sửa được tô vàng kim để cán bộ Giữ hoặc Hoàn tác.</p>
+
+  <div class="win">
+    <div class="titlebar"><div class="logo"></div><b>eGovAI</b><span style="color:var(--faint)">— Báo cáo giảm nghèo 2026</span><div class="sp"></div><div class="dots"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div class="body">
+      <aside class="side">
+        <div class="new">+ Cuộc trò chuyện mới</div>
+        <div class="cap">Hôm nay</div>
+        <div class="item on">Báo cáo giảm nghèo 2026</div>
+        <div class="item">Công văn vệ sinh môi trường</div>
+        <div class="item">Kế hoạch tuyên truyền ma túy</div>
+        <div class="cap">Tuần này</div>
+        <div class="item">Giấy mời họp tổng kết</div>
+        <div class="item">Tờ trình kinh phí</div>
+      </aside>
+
+      <section class="chat">
+        <div class="msgs">
+          <div class="user">Tổng hợp số hộ nghèo theo thôn, tính tỷ lệ giảm so với 2025 và thêm dòng tổng cộng vào bảng giúp tôi.
+            <div class="att"><span class="xl">X</span>so-lieu-ho-ngheo-2026.xlsx</div>
+          </div>
+          <div class="ai">
+            <div class="tool"><div class="h"><span class="ic">✓</span><span class="nm">Đọc cấu trúc bảng tính</span><code>xlsx_inspect</code><span class="t">0,2 s</span></div>
+              <div class="d">1 sheet “Số liệu” · A1:G9 · tiêu đề ở hàng 1 · 8 thôn · không có công thức</div></div>
+            <div class="tool"><div class="h"><span class="ic">✓</span><span class="nm">Tổng hợp theo cột</span><code>xlsx_query</code><span class="t">0,1 s</span></div>
+              <div class="d">Số hộ 2.982 · Hộ nghèo 2025: 143 · 2026: 99 · Hộ cận nghèo 2026: 119</div></div>
+            <div class="tool write"><div class="h"><span class="ic">✎</span><span class="nm">Ghi 15 ô (thêm cột tỷ lệ giảm, dòng tổng)</span><code>xlsx_write_cells</code><span class="t">0,3 s</span></div>
+              <div class="d">Lưu bản sao <b>so-lieu-ho-ngheo-2026-AI.xlsx</b> — tệp gốc giữ nguyên</div></div>
+            <p>Đã thêm cột <b>Tỷ lệ giảm</b> (công thức <code>=(D2-E2)/D2</code>) và dòng <b>Tổng cộng</b>. Toàn xã giảm 44 hộ nghèo (từ 4,80% xuống 3,32%). Thôn 4 vẫn cao nhất (19 hộ).</p>
+            <div class="doccard"><span class="xl">X</span><div style="flex:1"><b>so-lieu-ho-ngheo-2026-AI.xlsx</b><small>15 ô thay đổi · đang mở ở tab Tài liệu</small></div><button class="btn">Mở thư mục</button></div>
+          </div>
+        </div>
+        <div class="composer">
+          <div class="box">Hỏi tiếp, ví dụ: “Soạn báo cáo từ bảng này”…</div>
+          <div class="chips"><span class="chip">Gemini 4 · Trung bình</span><span class="chip">Bảng tính · bật</span><span class="chip">＋ Đính kèm</span></div>
+        </div>
+      </section>
+
+      <section class="aux">
+        <div class="tabs"><span class="tab on">Tài liệu<span class="bd">1</span></span><span class="tab">Kế hoạch</span><span class="tab">Trình duyệt</span><span class="tab">Tệp</span><span class="tab">Terminal</span></div>
+        <div class="filebar"><span class="xl">X</span><span class="fn">so-lieu-ho-ngheo-2026-AI.xlsx</span><span class="st">Đã lưu</span><div class="sp"></div><button class="btn">Xuất PDF</button><button class="btn">Mở trong GenOffice</button><button class="btn pri">Lưu</button></div>
+        <div class="ribbon">
+          <span class="rb">↶</span><span class="rb">↷</span><span class="sep"></span>
+          <span class="sel">Times New Roman ▾</span><span class="sel">13 ▾</span><span class="sep"></span>
+          <span class="rb b">B</span><span class="rb i">I</span><span class="rb" style="text-decoration:underline">U</span><span class="sep"></span>
+          <span class="rb">≡</span><span class="rb">⊞</span><span class="rb">%</span><span class="rb">,0</span><span class="sep"></span>
+          <span class="rb">Σ Tổng</span><span class="rb">▤ Lọc</span><span class="rb">📊 Biểu đồ</span><span class="rb">⇅ Sắp xếp</span>
+        </div>
+        <div class="fx"><span class="ref">H10</span><span class="f">fx</span><span class="v">=(D10-E10)/D10</span></div>
+        <div class="gridwrap">
+          <table class="grid">
+            <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr></thead>
+            <tbody>
+              <tr class="hd"><td class="rh">1</td><td>STT</td><td>Thôn</td><td>Số hộ</td><td>Hộ nghèo 2025</td><td>Hộ nghèo 2026</td><td>Cận nghèo 2026</td><td>Ghi chú</td><td class="ai">Tỷ lệ giảm</td></tr>
+              <tr><td class="rh">2</td><td>1</td><td>Thôn 1</td><td class="n">412</td><td class="n">18</td><td class="n">11</td><td class="n">15</td><td></td><td class="n ai">38,9%</td></tr>
+              <tr><td class="rh">3</td><td>2</td><td>Thôn 2</td><td class="n">388</td><td class="n">22</td><td class="n">16</td><td class="n">19</td><td>Có 2 hộ mới tách</td><td class="n ai">27,3%</td></tr>
+              <tr><td class="rh">4</td><td>3</td><td>Thôn 3</td><td class="n">455</td><td class="n">15</td><td class="n">9</td><td class="n">12</td><td></td><td class="n ai">40,0%</td></tr>
+              <tr><td class="rh">5</td><td>4</td><td>Thôn 4</td><td class="n">301</td><td class="n">25</td><td class="n">19</td><td class="n">21</td><td></td><td class="n ai">24,0%</td></tr>
+              <tr><td class="rh">6</td><td>5</td><td>Thôn 5</td><td class="n">367</td><td class="n">14</td><td class="n">10</td><td class="n">13</td><td></td><td class="n ai">28,6%</td></tr>
+              <tr><td class="rh">7</td><td>6</td><td>Thôn 6</td><td class="n">420</td><td class="n">16</td><td class="n">11</td><td class="n">14</td><td></td><td class="n ai">31,3%</td></tr>
+              <tr><td class="rh">8</td><td>7</td><td>Thôn 7</td><td class="n">280</td><td class="n">13</td><td class="n">9</td><td class="n">11</td><td></td><td class="n ai">30,8%</td></tr>
+              <tr><td class="rh">9</td><td>8</td><td>Thôn 8</td><td class="n">359</td><td class="n">20</td><td class="n">14</td><td class="n">14</td><td></td><td class="n ai">30,0%</td></tr>
+              <tr class="tot"><td class="rh">10</td><td></td><td class="ai">Tổng cộng</td><td class="n ai">2.982</td><td class="n ai">143</td><td class="n ai">99</td><td class="n ai">119</td><td></td><td class="n ai cur">30,8%</td></tr>
+              <tr><td class="rh">11</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td class="rh">12</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aichg"><span class="dot"></span><span><b>AI đã thay đổi 15 ô</b> — cột H và dòng 10</span><div class="sp"></div><button class="btn">Xem từng ô</button><button class="btn">Hoàn tác</button><button class="btn gold">Giữ tất cả</button></div>
+        <div class="sheets"><span class="sh on">Số liệu</span><span class="sh">＋</span></div>
+      </section>
+    </div>
+  </div>
+  <p class="callout">Số liệu trong mockup lấy từ tệp thử <code>so-lieu-ho-ngheo-2026.xlsx</code>; một vài dòng điền minh họa. Lưới bảng tính khi làm thật dùng thư viện Univer (thư viện GenOffice dùng), thay cho <code>ExcelEditor</code> hiện tại.</p>
+
+  <div class="sec">
+    <h2>Luồng xử lý</h2>
+    <div class="flow">
+      <div class="fbox"><b>1. Đính kèm tệp</b><span>Ứng dụng gửi kèm tóm tắt cấu trúc (sheet, tiêu đề, số dòng) — không chỉ đường dẫn.</span></div><span class="arrow">→</span>
+      <div class="fbox"><b>2. AI gọi công cụ</b><span>Máy chủ MCP <code>egovai-office</code>: đọc theo vùng, tổng hợp, ghi ô. Không tự viết PowerShell.</span></div><span class="arrow">→</span>
+      <div class="fbox g"><b>3. Ghi ra bản sao</b><span><code>…-AI.xlsx</code>; ghi đè tệp gốc phải qua Interactive Prompt duyệt.</span></div><span class="arrow">→</span>
+      <div class="fbox"><b>4. Xem & duyệt</b><span>Tab Tài liệu tô ô thay đổi; Giữ / Hoàn tác; Mở trong GenOffice cho việc nặng.</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Bộ công cụ cho AI</h2>
+    <div class="cards">
+      <div class="card"><h3>Đường nhẹ — có sẵn, luôn chạy</h3><ul>
+        <li><code>xlsx_inspect</code> cấu trúc tệp</li>
+        <li><code>xlsx_read_range</code> đọc vùng, tối đa 200 dòng/lượt</li>
+        <li><code>xlsx_query</code> lọc, nhóm, tổng, đếm, trung bình</li>
+        <li><code>xlsx_write_cells</code>, <code>xlsx_create</code></li></ul>
+        <p class="callout">SheetJS (đã có trong dự án), chạy trong worker, giới hạn 15 giây/lệnh.</p></div>
+      <div class="card"><h3>Đường nâng cao — GenOffice (cục bộ)</h3><ul>
+        <li><code>xlsx_recalc</code> tính lại công thức (IronCalc)</li>
+        <li><code>docx_read</code>, <code>docx_apply</code> sửa Word có theo dõi thay đổi</li>
+        <li><code>pdf_to_docx</code>, <code>office_render</code> xem trước trang</li>
+        <li><code>pptx_create</code>, <code>slides_replace</code> bài trình chiếu</li></ul>
+        <p class="callout">Gói CLI/MCP <code>genoffice</code> đóng kèm, khóa phiên bản, tắt công cụ cần mạng.</p></div>
+      <div class="card"><h3>Không dùng</h3><ul>
+        <li>ms-365-mcp-server — chỉ làm với OneDrive/SharePoint, cần tài khoản Microsoft 365 và Internet</li>
+        <li>Nhúng nguyên ứng dụng GenOffice — không có API nhúng; chỉ mở bằng nút “Mở trong GenOffice”</li>
+        <li>Ứng dụng/công cụ HTML và Markdown của GenOffice — bỏ cho nhẹ</li><li>Mã trong thư mục <code>ee/</code> của GenOffice (giấy phép riêng)</li></ul></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
