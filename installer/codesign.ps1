@@ -5,7 +5,7 @@
 #   pfx      EGOVAI_SIGN_PFX           đường dẫn tệp .pfx
 #            EGOVAI_SIGN_PFX_PASSWORD  mật khẩu tệp .pfx (có thể bỏ trống nếu .pfx không có mật khẩu)
 #   store    EGOVAI_SIGN_THUMBPRINT    SHA-1 thumbprint của chứng thư đã cài vào kho Cert:\CurrentUser\My
-#                                      (dùng cho token USB/EV hoặc chứng thư đã import)
+#                                      (dùng cho Certum SimplySign, token USB/EV hoặc chứng thư đã import)
 #   trusted  EGOVAI_SIGN_DLIB          đường dẫn Azure.CodeSigning.Dlib.dll (Azure Trusted Signing / Artifact Signing)
 #            EGOVAI_SIGN_METADATA      đường dẫn metadata.json (Endpoint, CodeSigningAccountName, CertificateProfileName)
 #            Đăng nhập Azure qua DefaultAzureCredential: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET hoặc `az login`.
@@ -33,9 +33,17 @@ function Get-SignConfig {
     'store' {
       $tp = ("$env:EGOVAI_SIGN_THUMBPRINT" -replace '[^0-9A-Fa-f]', '')
       if ($tp.Length -ne 40) { throw 'EGOVAI_SIGN_THUMBPRINT phải là SHA-1 thumbprint 40 ký tự hex.' }
+      $cert = Get-Item "Cert:\CurrentUser\My\$tp" -ErrorAction SilentlyContinue
+      if (-not $cert) {
+        throw "Không thấy chứng thư $tp trong Cert:\CurrentUser\My. Với Certum: mở SimplySign Desktop và đăng nhập (mã từ ứng dụng SimplySign trên điện thoại) rồi chạy lại."
+      }
+      if (-not $cert.HasPrivateKey) { throw "Chứng thư $tp không có khóa riêng truy cập được (SimplySign Desktop chưa kết nối thẻ ảo?)." }
+      if ($cert.NotAfter -lt (Get-Date)) { throw "Chứng thư $tp đã hết hạn ngày $($cert.NotAfter.ToString('dd/MM/yyyy'))." }
+      if (-not ($cert.EnhancedKeyUsageList | Where-Object { $_.ObjectId -eq '1.3.6.1.5.5.7.3.3' })) { throw "Chứng thư $tp không phải loại Code Signing." }
       $cfg.Args = @('/sha1', $tp, '/s', 'My')
-      $cfg.Timestamp = 'http://timestamp.digicert.com'
-      $cfg.Label = "kho chứng thư (thumbprint $tp)"
+      # Certum (SimplySign) dùng máy chủ tem thời gian của Certum; CA khác dùng DigiCert.
+      $cfg.Timestamp = if ($cert.Issuer -match 'Certum|Asseco|Unizeto') { 'http://time.certum.pl' } else { 'http://timestamp.digicert.com' }
+      $cfg.Label = "kho chứng thư ($($cert.GetNameInfo('SimpleName', $false)), hết hạn $($cert.NotAfter.ToString('dd/MM/yyyy')))"
     }
     'trusted' {
       foreach ($v in 'EGOVAI_SIGN_DLIB', 'EGOVAI_SIGN_METADATA') {

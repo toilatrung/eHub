@@ -86,7 +86,46 @@ pnpm release          # phát hành (bắt buộc ký)
 
 Không dùng chứng thư tự ký (self-signed): SAC vẫn chặn.
 
-## 4b. Ký qua SignPath Foundation (đã chọn)
+## 4a. Ký bằng chứng thư Certum (đã chọn)
+
+Lý do chọn: Azure Artifact Signing chưa nhận cá nhân/tổ chức tại Việt Nam; SignPath Foundation cấm bộ cài chứa thành phần mã đóng (bộ cài đang kèm `agy.exe` của Google). Certum (Asseco, Ba Lan) bán chứng thư Code Signing cho cá nhân ở mọi quốc gia, CA gốc nằm trong Microsoft Trusted Root Program, khóa riêng nằm trên thẻ ảo đám mây **SimplySign** nên ký được ngay trên máy Windows bằng cấu hình `store` có sẵn.
+
+### Chọn gói (cần xác nhận trên shop.certum.eu)
+
+| Gói | Đứng tên | Ghi chú |
+|---|---|---|
+| **Open Source Code Signing** (SimplySign) | `Open Source Developer, <Họ tên>` | Rẻ nhất, chỉ dành cho phần mềm mã nguồn mở (eGovAI là MIT, công khai). Đọc kỹ điều khoản về việc bộ cài kèm `agy.exe` — ta **không** ký `agy.exe` (đã có chữ ký Google LLC), nhưng nên hỏi Certum nếu chưa chắc. |
+| **Standard Code Signing** (SimplySign), cá nhân hoặc tổ chức | Họ tên / tên tổ chức | Không giới hạn mã nguồn mở. Đắt hơn. Nếu sau này phát hành dưới tên đơn vị (ví dụ Phòng GD&ĐT) thì chọn gói tổ chức. |
+
+Không cần gói EV: không còn được SmartScreen tin ngay, Smart App Control chấp nhận OV như EV.
+
+### Các bước
+
+1. Mua gói *Code Signing in the cloud* (SimplySign) trên shop.certum.eu, kích hoạt chứng thư trong tài khoản Certum.
+2. Xác minh danh tính: Certum yêu cầu giấy tờ tùy thân (hộ chiếu/CCCD) và có thể xác minh qua video hoặc bên thứ ba (quy trình, thời gian **cần xác nhận**). Với gói Open Source cần thêm đường dẫn kho mã `https://github.com/toilatrung/eGovAI`.
+3. Cài ứng dụng **SimplySign** trên điện thoại (sinh mã đăng nhập) và **SimplySign Desktop** trên máy build. Đăng nhập SimplySign Desktop → chứng thư xuất hiện trong `Cert:\CurrentUser\My`.
+4. Cài `signtool.exe`: Windows SDK, thành phần *Windows SDK Signing Tools for Desktop Apps* (hoặc gói NuGet `Microsoft.Windows.SDK.BuildTools`).
+5. Lấy thumbprint và kiểm tra:
+
+   ```powershell
+   Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Format-List Subject, Thumbprint, NotAfter
+   $env:EGOVAI_SIGN_THUMBPRINT = '<thumbprint>'
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-signing.ps1
+   ```
+
+   `check-signing.ps1` tìm signtool, kiểm tra chứng thư (còn hạn, có khóa riêng, đúng loại Code Signing) và ký thử một bản sao tạm.
+6. Phát hành: `pnpm release` (bắt buộc ký, tự kiểm tra chữ ký + tem thời gian trước khi tải lên GitHub Release). Bản v0.3.0 hiện có là bản chưa ký — cần phát hành bản mới (ví dụ 0.3.1) để thay.
+
+Lưu ý:
+
+- Phiên SimplySign Desktop hết hạn sau một thời gian không dùng; nếu `signtool` báo lỗi khóa riêng giữa chừng, đăng nhập lại và chạy lại build.
+- Với chứng thư Certum, script tự dùng máy chủ tem thời gian `http://time.certum.pl` (đổi bằng `EGOVAI_SIGN_TIMESTAMP_URL` nếu cần).
+- Workflow GitHub Actions `release.yml` (SignPath) **không dùng** với Certum — SimplySign cần mã từ điện thoại nên ký trên máy cá nhân. Ký và phát hành bằng `pnpm release` trên máy của bạn.
+- Sau khi ký, Smart App Control hết chặn. SmartScreen vẫn có thể hiện cảnh báo (kèm tên nhà phát hành) trong thời gian đầu cho tới khi bộ cài có đủ lượt tải; dùng cùng một chứng thư qua các bản để danh tiếng tích lũy.
+
+## 4b. Ký qua SignPath Foundation (phương án dự phòng, chưa dùng)
+
+> Không dùng lúc này vì điều khoản SignPath Foundation không cho bộ cài chứa thành phần mã đóng (`agy.exe`). Muốn chuyển sang SignPath phải bỏ `agy.exe` khỏi bộ cài và cho ứng dụng tải nó khi chạy lần đầu.
 
 Kho đã có sẵn mọi thứ phía mã nguồn:
 
