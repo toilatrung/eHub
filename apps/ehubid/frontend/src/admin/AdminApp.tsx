@@ -65,7 +65,7 @@ const AdminApp: React.FC = () => {
     return (
       <div className="adm-gate">
         <form className="adm-login" onSubmit={signIn}>
-          <div className="adm-brand">
+          <div className="adm-login-brand">
             <EgovMark size={32} />
             <EhubWordmark />
           </div>
