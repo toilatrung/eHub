@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { Pager, usePaged } from '../listing';
 import { adminApi } from '../api/admin.api';
 import type { AdminUserView } from '../api/admin.types';
-import { Users, Plus, AlertCircle, ShieldCheck, Mail, ShieldAlert } from 'lucide-react';
+import { Plus, AlertCircle, Search, ShieldAlert } from 'lucide-react';
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<AdminUserView[]>([]);
@@ -94,6 +96,19 @@ const AdminUsersPage: React.FC = () => {
     }
   };
 
+  const [query, setQuery] = useState('');
+  const [only, setOnly] = useState('all');
+  const needle = query.trim().toLowerCase();
+  const paged = usePaged(
+    users.filter(
+      (u) =>
+        `${u.name ?? ''} ${u.email}`.toLowerCase().includes(needle) &&
+        (only === 'all' || (u.status === 'active') === (only === 'active')),
+    ),
+  );
+  const report = useOutletContext<(count: number) => void>();
+  useEffect(() => report(users.length), [users.length, report]);
+
   return (
     <div className="admin-users">
       <header style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -160,77 +175,68 @@ const AdminUsersPage: React.FC = () => {
           <p>Đang tải danh bạ người dùng...</p>
         </div>
       ) : (
-        <div style={{
-          backgroundColor: 'var(--color-surface)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--color-border)',
-          overflow: 'hidden',
-                  }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr style={{ backgroundColor: 'var(--color-bg-subtle)', borderBottom: '1px solid var(--color-border)' }}>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-subtle)', textTransform: 'uppercase' }}>Người dùng</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-subtle)', textTransform: 'uppercase' }}>Mã định danh (sub)</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-text-subtle)', textTransform: 'uppercase', textAlign: 'right' }}>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user) => (
-                <tr key={user.sub} style={{ borderBottom: '1px solid var(--color-border)', transition: 'var(--transition-fast)' }}>
-                  <td style={{ padding: '1rem 1.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <div style={{
-                        width: '36px',
-                        height: '36px',
-                        backgroundColor: 'var(--color-bg-subtle)',
-                        borderRadius: 'var(--radius-sm)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'var(--color-text-subtle)'
-                      }}>
-                        <Users size={18} />
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 600, color: 'var(--color-text-main)', fontSize: '0.9375rem' }}>{user.name || 'Chưa cập nhật họ tên'}</div>
-                        <div style={{ fontSize: '0.8125rem', color: 'var(--color-text-subtle)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <Mail size={12} />
-                          {user.email}
-                          {user.email_verified && <ShieldCheck size={12} style={{ color: 'var(--color-success)' }} />}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td style={{ padding: '1rem 1.5rem', fontFamily: 'monospace', fontSize: '0.8125rem', color: 'var(--color-text-subtle)' }}>
-                    {user.sub}
-                  </td>
-                  <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', justifyContent: 'flex-end' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: user.status === 'active' ? 'var(--color-success)' : 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                        {user.status === 'active' ? 'Đang hoạt động' : 'Đã khóa'}
-                      </span>
-                      <label className="switch">
-                        <input
-                          type="checkbox"
-                          checked={user.status === 'active'}
-                          onChange={() => handleToggleStatus(user.sub, user.status)}
-                        />
-                        <span className="slider"></span>
-                      </label>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {users.length === 0 && (
+        <>
+        <div className="adm-card">
+          <div className="adm-toolbar">
+            <label className="adm-search">
+              <Search size={15} aria-hidden />
+              <input
+                aria-label="Tìm người dùng"
+                placeholder="Tìm tên hoặc email"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <select aria-label="Lọc theo trạng thái" value={only} onChange={(e) => setOnly(e.target.value)}>
+              <option value="all">Mọi trạng thái</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="disabled">Đã khóa</option>
+            </select>
+          </div>
+          <div className="adm-panel">
+            <table className="adm-table">
+              <thead>
                 <tr>
-                  <td colSpan={3} style={{ padding: '3rem', textAlign: 'center', color: 'var(--color-text-subtle)' }}>
-                    Chưa có người dùng trong danh bạ hệ thống.
-                  </td>
+                  <th>Họ và tên</th>
+                  <th>Email</th>
+                  <th>Xác thực</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {paged.rows.map((user) => (
+                  <tr key={user.sub}>
+                    <td title={user.sub}>{user.name || 'Chưa cập nhật'}</td>
+                    <td>{user.email}</td>
+                    <td>{user.email_verified ? 'Đã xác thực' : 'Chưa'}</td>
+                    <td>
+                      <span className={`adm-badge ${user.status === 'active' ? 'ok' : 'missing'}`}>
+                        {user.status === 'active' ? 'Hoạt động' : 'Đã khóa'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="adm-action"
+                        onClick={() => handleToggleStatus(user.sub, user.status)}
+                      >
+                        {user.status === 'active' ? 'Khóa' : 'Mở khóa'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {paged.rows.length === 0 && (
+                  <tr>
+                    <td colSpan={5}>Không có người dùng nào khớp.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
+        <Pager {...paged} />
+        </>
       )}
 
       {showCreateModal && (

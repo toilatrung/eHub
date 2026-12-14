@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../api/admin.api';
-import { Activity, AlertCircle, Clock, User, HardDrive } from 'lucide-react';
+import { AlertCircle, Search } from 'lucide-react';
+import { Pager, usePaged } from '../listing';
 import type { AdminAuditLog } from '../api/admin.types';
 
 const AdminAuditPage: React.FC = () => {
@@ -36,16 +37,11 @@ const AdminAuditPage: React.FC = () => {
     };
   }, []);
 
-  const getSeverityStyle = (severity: string) => {
-    switch (severity.toLowerCase()) {
-      case 'critical': return { color: 'var(--color-error)', bg: 'var(--color-error-bg)' };
-      case 'warning': return { color: 'var(--color-warning)', bg: 'var(--color-warning-bg)' };
-      case 'info': return { color: 'var(--color-info)', bg: 'var(--color-info-bg)' };
-      default: return { color: 'var(--color-text-subtle)', bg: 'var(--color-bg-subtle)' };
-    }
-  };
-
   const getOutcomeLabel = (outcome: string) => outcome === 'success' ? 'Thành công' : 'Không thành công';
+
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const paged = usePaged(logs.filter((log) => log.eventType.toLowerCase().includes(needle)));
 
   return (
     <div className="admin-audit">
@@ -65,85 +61,57 @@ const AdminAuditPage: React.FC = () => {
           <p>Đang tải lịch sử sự kiện...</p>
         </div>
       ) : (
-        <div style={{
-          backgroundColor: 'var(--color-surface)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--color-border)',
-          overflow: 'hidden'
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ backgroundColor: 'var(--color-bg-subtle)' }}>
-              <tr>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 700 }}>Sự kiện và thời điểm</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 700 }}>Người thực hiện</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 700 }}>Đối tượng</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 700 }}>Mức độ</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 700 }}>Kết quả</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((log) => (
-                <tr key={log.id} style={{ borderTop: '1px solid var(--color-border)' }}>
-                  <td style={{ padding: '1.25rem 1.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <div style={{ color: 'var(--color-text-muted)' }}><Activity size={18} /></div>
-                      <div>
-                        <div style={{ fontWeight: 600, color: 'var(--color-text-main)', fontSize: '0.9375rem' }}>{log.eventType}</div>
-                        <div style={{ fontSize: '0.8125rem', color: 'var(--color-text-subtle)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <Clock size={12} />
-                          {new Date(log.occurredAt).toLocaleString('vi-VN')}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td style={{ padding: '1.25rem 1.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
-                      <User size={14} style={{ color: 'var(--color-text-subtle)' }} />
-                      <span style={{ color: 'var(--color-text-main)' }}>{log.actor?.adminSub || log.actor?.sub || log.actor?.type}</span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '1.25rem 1.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
-                      <HardDrive size={14} style={{ color: 'var(--color-text-subtle)' }} />
-                      <span style={{ color: 'var(--color-text-subtle)' }}>{log.subject?.type}: {log.subject?.sub || log.subject?.clientId || 'Không có'}</span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '1.25rem 1.5rem' }}>
-                    <span style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      padding: '0.25rem 0.5rem',
-                      borderRadius: '4px',
-                      backgroundColor: getSeverityStyle(log.severity).bg,
-                      color: getSeverityStyle(log.severity).color,
-                      textTransform: 'uppercase'
-                    }}>
-                      {log.severity}
-                    </span>
-                  </td>
-                  <td style={{ padding: '1.25rem 1.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                      <div style={{
-                        width: '8px',
-                        height: '8px',
-                        borderRadius: 'var(--radius-sm)',
-                        backgroundColor: log.outcome === 'success' ? 'var(--color-success)' : 'var(--color-error)'
-                      }}></div>
-                      <span style={{ fontSize: '0.875rem', color: 'var(--color-text-main)' }}>{getOutcomeLabel(log.outcome)}</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {logs.length === 0 && (
-                <tr>
-                  <td colSpan={5} style={{ padding: '4rem', textAlign: 'center', color: 'var(--color-text-subtle)' }}>
-                    Chưa có sự kiện bảo mật trong nhật ký hệ thống.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="adm-card">
+            <div className="adm-toolbar">
+              <label className="adm-search">
+                <Search size={15} aria-hidden />
+                <input
+                  aria-label="Tìm sự kiện"
+                  placeholder="Tìm sự kiện"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+            </div>
+            <div className="adm-panel">
+              <table className="adm-table">
+                <thead>
+                  <tr>
+                    <th>Sự kiện</th>
+                    <th>Thời điểm</th>
+                    <th>Người thực hiện</th>
+                    <th>Đối tượng</th>
+                    <th>Mức độ</th>
+                    <th>Kết quả</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paged.rows.map((log) => (
+                    <tr key={log.id}>
+                      <td>{log.eventType}</td>
+                      <td>{new Date(log.occurredAt).toLocaleString('vi-VN')}</td>
+                      <td>{log.actor?.adminSub || log.actor?.sub || log.actor?.type}</td>
+                      <td>{log.subject?.sub || log.subject?.clientId || log.subject?.type || '—'}</td>
+                      <td>{log.severity}</td>
+                      <td>
+                        <span className={`adm-badge ${log.outcome === 'success' ? 'ok' : 'missing'}`}>
+                          {getOutcomeLabel(log.outcome)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {paged.rows.length === 0 && (
+                    <tr>
+                      <td colSpan={6}>Không có sự kiện nào.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <Pager {...paged} />
+        </>
       )}
     </div>
   );
