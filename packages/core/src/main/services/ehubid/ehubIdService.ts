@@ -56,6 +56,11 @@ export class EhubIdService {
     return next
   }
 
+  /** Đã được cấp phiên AI hay chưa, theo phiên lưu trên máy (không gọi mạng). */
+  activated(): boolean {
+    return Boolean(this.deps.loadSession()?.googleEmail)
+  }
+
   status(): Promise<EhubIdStatus> {
     return this.serial(async () => {
       const server = normalizeServerUrl(this.deps.serverUrl())

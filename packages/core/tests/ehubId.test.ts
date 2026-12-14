@@ -44,6 +44,7 @@ describe('eHub ID', () => {
     )
     const status = await t.service.status()
     expect(status.activated).toBe(true)
+    expect(t.service.activated()).toBe(true)
     expect(JSON.stringify(status)).not.toContain('g@x')
     expect(t.blob()).toBe('QkxPQg==')
     expect(t.session()?.refreshToken).toBe('r2')

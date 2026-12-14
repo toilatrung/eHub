@@ -185,14 +185,21 @@ async function ensureEOfficeRegistered(override?: string): Promise<boolean> {
 
 function registerIpcHandlers(): void {
   // ---- Antigravity Core (agy) ----
+  // Bản bắt buộc eHub ID: chưa được cấp phiên thì không chạy agy (agy có thể tự mở đăng nhập Google).
+  const agyBlocked = (): boolean => Boolean(edition.requiresEhubId) && !ehubId.activated()
+
   ipcMain.handle('agy:status', async () => {
+    if (agyBlocked()) {
+      const binaryPath = await getAgyBinaryPath()
+      return { installed: Boolean(binaryPath), binaryPath, version: null, authenticated: false, models: [], account: null }
+    }
     const s = storageService.getState().settings
     const status = await checkAgyStatus(undefined, s.accountDisplayName, s.accountEmail)
     return edition.requiresEhubId ? { ...status, account: null } : status
   })
 
   ipcMain.handle('agy:quota', async () => {
-    return await fetchAgyQuota()
+    return agyBlocked() ? null : await fetchAgyQuota()
   })
 
   // ---- Computer Use (vercel-labs/agent-desktop) ----
