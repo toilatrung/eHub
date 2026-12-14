@@ -54,4 +54,5 @@ viên đầu tiên bằng `backend/scripts/create-admin.ts` với `ADMIN_EMAIL`,
 - eGovAI chỉ xoá phiên khi đăng xuất, hoặc khi mở ứng dụng mà máy chủ báo phiên đã bị khoá.
 - Đăng nhập eGovAI bằng eHub ID ghi đè phiên agy sẵn có trên máy.
 - Nhiều người dùng chung một tài khoản Google có thể bị Google khoá và phải chia hạn mức.
-- `/login` chưa giới hạn số lần thử; `/metrics` và `/introspect` chưa yêu cầu xác thực.
+- `/login` chặn 15 phút sau 10 lần sai (đếm trong bộ nhớ của một tiến trình; sau reverse proxy thì mọi
+  người dùng chung một địa chỉ IP). `/metrics` và `/introspect` chỉ dành cho quản trị viên.

@@ -10,6 +10,7 @@ import {
 } from './middlewares/request-correlation.middleware.js';
 import { requestLoggingMiddleware } from './middlewares/request-logging.middleware.js';
 import { requireAdmin, uiOrigin } from './middlewares/admin-auth.middleware.js';
+import { createLoginRateLimit } from './middlewares/login-rate-limit.middleware.js';
 import {
   assignGoogleAccountHandler,
   createGoogleAccountHandler,
@@ -95,7 +96,7 @@ export const createServer = (): Express => {
 
   app.get('/health', healthHandler);
   app.get('/ready', readinessHandler);
-  app.get('/metrics', (_request: Request, response: Response<string>): void => {
+  app.get('/metrics', requireAdmin, (_request: Request, response: Response<string>): void => {
     response.type('text/plain; version=0.0.4; charset=utf-8').status(200).send(renderMetrics());
   });
   app.get('/.well-known/openid-configuration', discoveryHandler);
@@ -105,10 +106,10 @@ export const createServer = (): Express => {
   app.post('/authorize/decision', authorizeDecisionHandler);
   app.post('/token', tokenHandler);
   app.post('/revoke', revokeHandler);
-  app.post('/introspect', introspectHandler);
+  app.post('/introspect', requireAdmin, introspectHandler);
   app.post('/logout', logoutHandler);
   app.get('/userinfo', userInfoHandler);
-  app.post('/login', internalLoginHandler);
+  app.post('/login', createLoginRateLimit(), internalLoginHandler);
   if (config.app.allowPublicRegistration) {
     app.post('/register', registerUserHandler);
   }

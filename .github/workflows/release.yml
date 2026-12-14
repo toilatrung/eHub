@@ -32,13 +32,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
         with:
           version: 10.34.9
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: pnpm
@@ -71,7 +71,7 @@ jobs:
             }
           } | Export-Csv (Join-Path $build 'PE-INVENTORY.csv') -NoTypeInformation -Encoding utf8
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: egovai-signpath-pe-inventory
           path: apps/egovai/build/PE-INVENTORY.csv
@@ -84,7 +84,7 @@ jobs:
 
       - name: Lưu bản thẩm định chưa ký
         if: ${{ !inputs.sign_with_signpath }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: egovai-signpath-review
           path: apps/egovai/dist/eGovAI-Setup-*.exe
@@ -93,7 +93,7 @@ jobs:
       - name: Tải lên tệp cần ký
         if: ${{ inputs.sign_with_signpath }}
         id: upload-app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: app-unsigned
           path: apps/egovai/build/to-sign/
@@ -123,7 +123,7 @@ jobs:
       - name: Tải lên bộ cài cần ký
         if: ${{ inputs.sign_with_signpath }}
         id: upload-setup
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: setup-unsigned
           path: apps/egovai/dist/eGovAI-Setup-*.exe
@@ -160,7 +160,7 @@ jobs:
 
       - name: Lưu bộ cài đã ký
         if: ${{ inputs.sign_with_signpath }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: eGovAI-Setup-${{ steps.verify.outputs.version }}-signed
           path: apps/egovai/dist/signed/
