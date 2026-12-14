@@ -1,9 +1,9 @@
 /* Trang quản trị: nền trắng, viền mảnh, nút chính màu đen; đỏ chỉ còn ở dấu nhận diện. */
 .adm, .adm-gate {
-  --color-primary: #1570ef;
-  --color-primary-hover: #175cd3;
-  --color-primary-soft: #eff8ff;
-  --color-primary-soft-hover: #d1e9ff;
+  --color-primary: #b3121b;
+  --color-primary-hover: #960f17;
+  --color-primary-soft: #fdf3dc;
+  --color-primary-soft-hover: #f9e7b5;
   --color-text-main: #101828;
   --color-text-subtle: #475467;
   --color-bg-subtle: #f9fafb;
@@ -138,3 +138,7 @@
   .adm select option:hover, .adm select option:focus { background: var(--color-bg-subtle); outline: 0; }
   .adm select option:checked { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 600; }
 }
+
+/* Đỏ son làm màu chính, vàng kim làm điểm nhấn. */
+.adm-link.active svg { color: var(--color-gold); }
+.adm-title span { background: var(--color-gold); color: #4a1d00; font-weight: 700; }
