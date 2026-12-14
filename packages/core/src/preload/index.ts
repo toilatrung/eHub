@@ -55,8 +55,6 @@ const googleAIApi = {
   ehubIdStatus: (): Promise<EhubIdStatus> => ipcRenderer.invoke('ehubid:status'),
   ehubIdLogin: (): Promise<EhubIdStatus> => ipcRenderer.invoke('ehubid:login'),
   ehubIdLogout: (): Promise<EhubIdStatus> => ipcRenderer.invoke('ehubid:logout'),
-  ehubIdUploadCredential: (email: string): Promise<void> =>
-    ipcRenderer.invoke('ehubid:uploadCredential', email),
   installAgy: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('agy:install'),
   onAgyInstallProgress: (callback: (p: { received: number; total: number }) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, data: { received: number; total: number }): void => {

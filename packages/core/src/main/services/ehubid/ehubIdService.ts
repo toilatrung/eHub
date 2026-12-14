@@ -141,37 +141,6 @@ export class EhubIdService {
     })
   }
 
-  /**
-   * Quản trị viên: đăng nhập Google (OAuth) rồi gửi phiên vừa tạo lên eHub ID. Phiên đang có trên
-   * máy được cất đi để buộc đăng nhập lại, xong việc thì trả về như cũ.
-   * `signIn` trả về email do agy báo, nếu có.
-   */
-  uploadCredential(email: string, signIn: () => Promise<string | undefined>): Promise<void> {
-    return this.serial(async () => {
-      const session = this.deps.loadSession()
-      if (!session?.user.isAdmin) throw new Error('Chỉ quản trị viên eHub ID được nạp phiên Google.')
-      const previous = await this.deps.credentials.read()
-      await this.deps.credentials.delete()
-      try {
-        const signedIn = await signIn()
-        if (signedIn && signedIn.toLowerCase() !== email.toLowerCase()) {
-          throw new Error(`Bạn vừa đăng nhập ${signedIn}, không phải ${email}. Chưa nạp gì.`)
-        }
-        const credential = await this.deps.credentials.read()
-        if (!credential) throw new Error('Đăng nhập Google chưa hoàn tất.')
-        const accessToken = await this.refresh(session)
-        await this.json(`${session.server}/api/v1/agy/credential`, {
-          method: 'PUT',
-          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, credential })
-        })
-      } finally {
-        if (previous) await this.deps.credentials.write(previous)
-        else await this.deps.credentials.delete()
-      }
-    })
-  }
-
   private describe(session: EhubSession, error?: unknown): EhubIdStatus {
     return {
       enabled: true,

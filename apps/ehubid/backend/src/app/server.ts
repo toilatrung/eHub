@@ -13,11 +13,11 @@ import { requireAdmin, uiOrigin } from './middlewares/admin-auth.middleware.js';
 import { createLoginRateLimit } from './middlewares/login-rate-limit.middleware.js';
 import {
   assignGoogleAccountHandler,
-  createGoogleAccountHandler,
+  completeEnrollmentHandler,
+  startEnrollmentHandler,
   deleteGoogleAccountHandler,
   getAgyCredentialHandler,
   listGoogleAccountsHandler,
-  uploadAgyCredentialHandler,
 } from '../modules/agy/agy.controller.js';
 import {
   createAdminUserHandler,
@@ -114,7 +114,7 @@ export const createServer = (): Express => {
     app.post('/register', registerUserHandler);
   }
   app.get('/api/v1/agy/credential', getAgyCredentialHandler);
-  app.put('/api/v1/agy/credential', uploadAgyCredentialHandler);
+  app.post('/api/v1/agy/enroll', completeEnrollmentHandler);
   app.get('/api/v1/users/me', getCurrentUserHandler);
   app.patch('/api/v1/users/me/profile', updateCurrentProfileHandler);
   app.post('/api/v1/users/me/password', changeCurrentPasswordHandler);
@@ -132,7 +132,7 @@ export const createServer = (): Express => {
   app.get('/reset-password', passwordResetLinkRedirectHandler);
   app.use('/admin', requireAdmin);
   app.get('/admin/google-accounts', listGoogleAccountsHandler);
-  app.post('/admin/google-accounts', createGoogleAccountHandler);
+  app.post('/admin/google-accounts/enrollments', startEnrollmentHandler);
   app.delete('/admin/google-accounts/:email', deleteGoogleAccountHandler);
   app.put('/admin/users/:sub/google-account', assignGoogleAccountHandler);
   app.post('/admin/users', createAdminUserHandler);

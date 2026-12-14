@@ -37,51 +37,6 @@ export function EhubServerField(): React.JSX.Element {
   )
 }
 
-function UploadCredential(): React.JSX.Element {
-  const { t } = useTranslation()
-  const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const upload = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    setBusy(true)
-    setMessage('')
-    // Mở hộp đăng nhập Google; tiến trình chính phát sự kiện vào đúng hộp này.
-    useAppStore.setState({ oauthModalOpen: true, oauthEvent: { stage: 'started', message: '' } })
-    try {
-      await window.googleAI.ehubIdUploadCredential(email.trim())
-      setMessage(t('ehubid.uploaded'))
-    } catch (error) {
-      setMessage(String(error).replace(/^.*?Error: (?=[^:]*$)/, ''))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <form onSubmit={upload} className="space-y-2 border-t border-line pt-3">
-      <div className="text-xs font-semibold">{t('ehubid.uploadTitle')}</div>
-      <p className="text-[11px] text-muted">{t('ehubid.uploadHint')}</p>
-      <div className="flex flex-wrap gap-2">
-        <input
-          required
-          type="email"
-          aria-label="Email Google"
-          className={input}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="taikhoan@gmail.com"
-        />
-        <button type="submit" className={button} disabled={busy}>
-          {t('ehubid.upload')}
-        </button>
-      </div>
-      {message && <p className="text-xs">{message}</p>}
-    </form>
-  )
-}
-
 export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.Element {
   const { t } = useTranslation()
   const { status, busy, error, logout } = useEhubIdStore()
@@ -110,7 +65,6 @@ export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.E
           <EhubServerField />
         )}
         {error && <p className="text-xs text-blue-600">{error}</p>}
-        {status?.user?.isAdmin && <UploadCredential />}
       </div>
     </section>
   )

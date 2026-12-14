@@ -243,11 +243,7 @@
     "loggingIn": "Waiting for sign-in…",
     "logout": "Sign out",
     "google": "Assigned Google account: {{email}}",
-    "noGoogle": "No Google account assigned. Contact your administrator.",
-    "uploadTitle": "Upload Google session to eHub ID",
-    "uploadHint": "Enter the account email and press the button. Google sign-in opens; sign in with that account. The session in use on this computer is kept.",
-    "upload": "Sign in to Google and upload",
-    "uploaded": "Session uploaded to eHub ID."
+    "noGoogle": "No Google account assigned. Contact your administrator."
   },
   "setup": {
     "title": "Download resource pack",

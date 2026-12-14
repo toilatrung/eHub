@@ -21,6 +21,7 @@ const AdminGoogleAccountsPage: React.FC = () => {
   const [users, setUsers] = useState<AdminUserView[]>([]);
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -49,21 +50,33 @@ const AdminGoogleAccountsPage: React.FC = () => {
     }
   };
 
+  // Tài khoản chỉ được lưu khi công cụ trên máy này đăng nhập xong và gửi phiên lên.
+  const enroll = async (accountEmail: string) => {
+    setAdding(accountEmail);
+    setError(null);
+    try {
+      await adminApi.enrollGoogleAccount(accountEmail);
+      setEmail('');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Chưa thêm được tài khoản.');
+    } finally {
+      setAdding(null);
+    }
+  };
+
   const addAccount = (event: React.FormEvent) => {
     event.preventDefault();
-    void run(async () => {
-      await adminApi.createGoogleAccount(email);
-      setEmail('');
-    });
+    void enroll(email.trim());
   };
 
   return (
     <div>
       <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 0.5rem' }}>Tài khoản Google</h1>
       <p style={{ color: 'var(--color-text-subtle)', marginTop: 0 }}>
-        Gán tài khoản Google cho người dùng; ở đây không cần mật khẩu. Để tài khoản có phiên, trên
-        eGovAI dùng tài khoản quản trị vào Cài đặt › Tài khoản eHub ID, nhập đúng email rồi bấm “Đăng
-        nhập Google và nạp phiên”.
+        Thêm tài khoản Google rồi gán cho người dùng. Cần chạy công cụ tạo phiên trên máy này: trình
+        duyệt sẽ mở trang đăng nhập Google, bạn xác nhận ở cửa sổ công cụ. Tài khoản chỉ được lưu khi
+        phiên đã gửi lên thành công; eHub ID không nhận mật khẩu Google.
       </p>
       {error && <p style={{ color: 'var(--color-error)' }}>{error}</p>}
 
@@ -76,8 +89,12 @@ const AdminGoogleAccountsPage: React.FC = () => {
           placeholder="taikhoan@gmail.com"
           style={{ ...field, width: '320px' }}
         />
-        <button type="submit" style={{ ...field, cursor: 'pointer', fontWeight: 600 }}>
-          Thêm tài khoản
+        <button
+          type="submit"
+          disabled={adding !== null}
+          style={{ ...field, cursor: 'pointer', fontWeight: 600 }}
+        >
+          {adding !== null ? 'Đang chờ đăng nhập…' : 'Thêm tài khoản Google'}
         </button>
       </form>
 
@@ -102,6 +119,13 @@ const AdminGoogleAccountsPage: React.FC = () => {
                 </td>
                 <td style={cell}>{account.userSubs.length}</td>
                 <td style={cell}>
+                  <button
+                    onClick={() => void enroll(account.email)}
+                    disabled={adding !== null}
+                    style={{ ...field, cursor: 'pointer', marginRight: '0.5rem' }}
+                  >
+                    Nạp lại
+                  </button>
                   <button
                     onClick={() => {
                       if (window.confirm(`Xoá ${account.email} và phiên đã lưu?`)) {

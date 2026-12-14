@@ -101,8 +101,33 @@ export const adminApi = {
     return response.data.data;
   },
 
-  createGoogleAccount: async (email: string) => {
-    await apiClient.post('/admin/google-accounts', { email });
+  /** Thêm hoặc nạp lại tài khoản: xin vé rồi giao cho công cụ tạo phiên trên máy này. */
+  enrollGoogleAccount: async (email: string) => {
+    const agent = 'http://127.0.0.1:47832';
+    const missing = new Error(
+      'Chưa thấy công cụ tạo phiên trên máy này. Chạy apps/ehubid/admin-tool/start.cmd rồi thử lại.',
+    );
+    await fetch(`${agent}/health`).then(
+      (response) => {
+        if (!response.ok) throw missing;
+      },
+      () => {
+        throw missing;
+      },
+    );
+    const { data } = await apiClient.post<{ data: { ticket: string } }>(
+      '/admin/google-accounts/enrollments',
+      { email },
+    );
+    const response = await fetch(`${agent}/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, ticket: data.data.ticket }),
+    });
+    if (!response.ok) {
+      const body = (await response.json()) as { error: string };
+      throw new Error(body.error);
+    }
   },
 
   deleteGoogleAccount: async (email: string) => {

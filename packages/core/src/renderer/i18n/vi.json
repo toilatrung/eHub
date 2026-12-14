@@ -248,11 +248,7 @@
     "loggingIn": "Đang chờ đăng nhập…",
     "logout": "Đăng xuất",
     "google": "Tài khoản Google được cấp: {{email}}",
-    "noGoogle": "Chưa được cấp tài khoản Google. Liên hệ quản trị viên.",
-    "uploadTitle": "Nạp phiên Google lên eHub ID",
-    "uploadHint": "Nhập email tài khoản cần cấp rồi bấm nút. Trang đăng nhập Google sẽ mở ra, đăng nhập đúng tài khoản đó. Phiên đang dùng trên máy này được giữ nguyên.",
-    "upload": "Đăng nhập Google và nạp phiên",
-    "uploaded": "Đã nạp phiên lên eHub ID."
+    "noGoogle": "Chưa được cấp tài khoản Google. Liên hệ quản trị viên."
   },
   "setup": {
     "title": "Tải gói tài nguyên",

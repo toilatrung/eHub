@@ -25,13 +25,7 @@ function setup(routes: (url: string) => Response) {
     onCredentialChanged: changed,
     fetch: (async (url: string) => routes(url)) as typeof fetch
   })
-  return {
-    service,
-    changed,
-    blob: () => blob,
-    setBlob: (value: string | null) => void (blob = value),
-    session: () => session
-  }
+  return { service, changed, blob: () => blob, session: () => session }
 }
 
 describe('eHub ID', () => {
@@ -66,28 +60,5 @@ describe('eHub ID', () => {
     const rejected = setup(() => reply(400, { error: { message: 'invalid_grant' } }))
     expect((await rejected.service.status()).user).toBeNull()
     expect(rejected.session()).toBeNull()
-  })
-
-  it('nạp phiên: buộc đăng nhập Google mới, sai email thì không gửi, trả lại phiên cũ', async () => {
-    const sent: string[] = []
-    const t = setup((url) => {
-      sent.push(url)
-      return reply(200, { access_token: 'a', refresh_token: 'r2' })
-    })
-    t.session()!.user.isAdmin = true
-    t.setBlob('Q1U=')
-    const signIn = (email: string) => async () => {
-      expect(t.blob()).toBeNull()
-      t.setBlob('TU9J')
-      return email
-    }
-
-    await expect(t.service.uploadCredential('g@x', signIn('khac@x'))).rejects.toThrow('khac@x')
-    expect(sent).toEqual([])
-    expect(t.blob()).toBe('Q1U=')
-
-    await t.service.uploadCredential('g@x', signIn('G@x'))
-    expect(sent.at(-1)).toContain('/api/v1/agy/credential')
-    expect(t.blob()).toBe('Q1U=')
   })
 })
