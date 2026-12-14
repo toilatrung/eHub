@@ -33,7 +33,7 @@ dùng tự cài trên máy**, rồi đăng ký nó với agy dưới tên `eoffi
 
 ## Phân phối và ký số
 
-Bộ cài phải ký được bằng chứng thư miễn phí (SignPath Foundation) hoặc phát hành qua Microsoft Store.
+Bộ cài tự phát hành qua GitHub Releases.
 SignPath không cho đóng gói kèm thành phần mã đóng. Vì vậy:
 
 - không đóng kèm phần phụ trợ bên ngoài hay bất kỳ thành phần mã đóng nào vào bộ cài;

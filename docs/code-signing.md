@@ -157,7 +157,7 @@ Tham khảo: [Câu hỏi thường gặp về Smart App Control (Microsoft)](htt
 
 ## 7. Thành phần mã đóng trong eHub (eGovAI, eEduAI, eOffice)
 
-Có hai hướng ký miễn phí là **Microsoft Store (MSIX)** và **SignPath Foundation**, và hướng nào cũng chưa chốt. SignPath cấm bộ cài kèm mã đóng. Vì vậy cả monorepo theo một quy tắc: **thành phần mã đóng phải tách được khỏi bộ cài**, tức người dùng tự cài hoặc app tải về khi chạy. Không đóng kèm thêm thành phần mã đóng nào khi chưa ghi chú vào bảng dưới.
+eGovAI tự phát hành bộ cài qua GitHub Releases. SignPath Foundation đã từ chối cấp chứng thư miễn phí. Cả monorepo theo một quy tắc: **thành phần mã đóng phải tách được khỏi bộ cài**, tức người dùng tự cài hoặc app tải về khi chạy. Không đóng kèm thêm thành phần mã đóng nào khi chưa ghi chú vào bảng dưới.
 
 | Thành phần | Mã | Hiện có trong bộ cài? | Tách khỏi bộ cài thế nào |
 |---|---|---|---|
