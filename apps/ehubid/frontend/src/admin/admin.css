@@ -23,7 +23,7 @@
 .adm-link { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.625rem; border-radius: var(--radius-sm); color: var(--color-text-subtle); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
 .adm-link:hover { background: var(--color-bg-subtle); color: var(--color-text-main); }
 .adm-link.active { background: var(--color-primary); color: #fff; }
-.adm-account { margin-top: auto; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.75rem; }
+.adm-account { margin: auto -0.625rem -0.625rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid var(--color-border); font-size: 0.75rem; }
 .adm-avatar { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; }
 .adm-account-email { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-subtle); }
 .adm-account-email strong { display: block; color: var(--color-text-main); }
