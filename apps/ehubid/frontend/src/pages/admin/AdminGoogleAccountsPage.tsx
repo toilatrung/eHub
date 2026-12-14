@@ -61,9 +61,9 @@ const AdminGoogleAccountsPage: React.FC = () => {
     <div>
       <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 0.5rem' }}>Tài khoản Google</h1>
       <p style={{ color: 'var(--color-text-subtle)', marginTop: 0 }}>
-        Gán tài khoản Google cho người dùng. Khi họ đăng nhập eGovAI, lõi AI (agy) tự đăng nhập tài
-        khoản đó. Để nạp phiên: đăng nhập tài khoản Google trên eGovAI, rồi dùng tài khoản quản trị
-        bấm “Nạp phiên Google lên eHub ID” trong Cài đặt.
+        Gán tài khoản Google cho người dùng; ở đây không cần mật khẩu. Để tài khoản có phiên, trên
+        eGovAI dùng tài khoản quản trị vào Cài đặt › Tài khoản eHub ID, nhập đúng email rồi bấm “Đăng
+        nhập Google và nạp phiên”.
       </p>
       {error && <p style={{ color: 'var(--color-error)' }}>{error}</p>}
 

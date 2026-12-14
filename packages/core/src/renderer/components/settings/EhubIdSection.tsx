@@ -39,7 +39,6 @@ export function EhubServerField(): React.JSX.Element {
 
 function UploadCredential(): React.JSX.Element {
   const { t } = useTranslation()
-  const startGoogleOAuth = useAppStore((s) => s.startGoogleOAuth)
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -47,6 +46,9 @@ function UploadCredential(): React.JSX.Element {
   const upload = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault()
     setBusy(true)
+    setMessage('')
+    // Mở hộp đăng nhập Google; tiến trình chính phát sự kiện vào đúng hộp này.
+    useAppStore.setState({ oauthModalOpen: true, oauthEvent: { stage: 'started', message: '' } })
     try {
       await window.googleAI.ehubIdUploadCredential(email.trim())
       setMessage(t('ehubid.uploaded'))
@@ -62,9 +64,6 @@ function UploadCredential(): React.JSX.Element {
       <div className="text-xs font-semibold">{t('ehubid.uploadTitle')}</div>
       <p className="text-[11px] text-muted">{t('ehubid.uploadHint')}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={() => void startGoogleOAuth()}>
-          {t('ehubid.uploadGoogle')}
-        </button>
         <input
           required
           type="email"

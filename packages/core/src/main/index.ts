@@ -26,7 +26,7 @@ import type {
   GlobalSkillSource,
   InteractionResponse,
   ScheduledTask,
-  SendPromptPayload
+  SendPromptPayload, OAuthFlowEvent
 } from '@ehub/shared/types'
 import { AgyCliAdapter } from './services/agent/agyAdapter'
 import {
@@ -221,7 +221,31 @@ function registerIpcHandlers(): void {
     return preparingAgy
   })
 
+  // Lượt đăng nhập Google đang chờ để nạp phiên lên eHub ID; bị huỷ hoặc bị thay thì báo lỗi.
+  let abortEhubSignIn: (() => void) | null = null
+  const sendOAuthEvent = (evt: OAuthFlowEvent): void => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('agy:oauthEvent', evt)
+  }
+  const signInForEhub = async (): Promise<string | undefined> => {
+    const binary = await getAgyBinaryPath()
+    if (!binary) throw new Error('Không tìm thấy lõi AI (agy.exe) trên máy.')
+    agyAdapter.abortAll()
+    return new Promise((resolve, reject) => {
+      abortEhubSignIn = () => reject(new Error('Đã huỷ đăng nhập Google.'))
+      oauthManager.start(
+        binary,
+        (evt) => {
+          sendOAuthEvent(evt)
+          if (evt.stage === 'success') resolve(evt.email)
+          if (evt.stage === 'error') reject(new Error(evt.message))
+        },
+        (url) => void shell.openExternal(url)
+      )
+    })
+  }
+
   ipcMain.handle('agy:login', async () => {
+    abortEhubSignIn?.()
     const binary = await getAgyBinaryPath()
     if (!binary) return false
     oauthManager.start(
@@ -247,6 +271,7 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('agy:oauthCancel', () => {
     oauthManager.cancel()
+    abortEhubSignIn?.()
     return true
   })
 
@@ -254,7 +279,9 @@ function registerIpcHandlers(): void {
   ipcMain.handle('ehubid:status', () => ehubId.status())
   ipcMain.handle('ehubid:login', () => ehubId.login())
   ipcMain.handle('ehubid:logout', () => ehubId.logout())
-  ipcMain.handle('ehubid:uploadCredential', (_event, email: string) => ehubId.uploadCredential(email))
+  ipcMain.handle('ehubid:uploadCredential', (_event, email: string) =>
+    ehubId.uploadCredential(email, signInForEhub)
+  )
 
   ipcMain.handle('agy:openExternalUrl', async (_event, url: string) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {

@@ -245,9 +245,8 @@
     "google": "Assigned Google account: {{email}}",
     "noGoogle": "No Google account assigned. Contact your administrator.",
     "uploadTitle": "Upload Google session to eHub ID",
-    "uploadHint": "Sign the AI core in to the Google account to provision, then enter that email.",
-    "uploadGoogle": "Sign in another Google account",
-    "upload": "Upload session",
+    "uploadHint": "Enter the account email and press the button. Google sign-in opens; sign in with that account. The session in use on this computer is kept.",
+    "upload": "Sign in to Google and upload",
     "uploaded": "Session uploaded to eHub ID."
   },
   "setup": {
