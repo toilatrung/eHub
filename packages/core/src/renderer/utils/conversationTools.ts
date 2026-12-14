@@ -171,3 +171,9 @@ export function buildReplayPrompt(history: ChatMessage[], text: string): string 
     text
   ].join('\n')
 }
+
+/** Ghi chú dưới câu trả lời khi ứng dụng đã tự từ chối thao tác của tác nhân. */
+export function deniedActionsNote(actions: string[]): string {
+  const unique = [...new Set(actions)].join(', ')
+  return `Đã chặn thao tác chưa được phép (${unique}), nên câu trả lời có thể chưa trọn vẹn. Trong trò chuyện, AI không được chạy lệnh; muốn AI sửa tệp trong dự án thì chọn "Tự sửa tệp" ở mục "Cách làm".`
+}

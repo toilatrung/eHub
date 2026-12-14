@@ -373,6 +373,8 @@ export interface SendPromptPayload {
   todayLabel?: string
   /** Máy chủ MCP `eoffice` đã đăng ký với agy (tiến trình chính tự điền). */
   eofficeAvailable?: boolean
+  /** Không có người duyệt (tác vụ định kỳ): chỉ đọc, bỏ qua `mode` và điều khiển máy tính. */
+  unattended?: boolean
 }
 
 export type AgyStreamEvent =
@@ -415,6 +417,8 @@ export type AgyStreamEvent =
       response?: string
       durationSeconds?: number
       usage?: UsageStats
+      /** Loại thao tác bị tự động từ chối vì không có người duyệt. */
+      deniedActions?: string[]
     }
   | {
       type: 'error'

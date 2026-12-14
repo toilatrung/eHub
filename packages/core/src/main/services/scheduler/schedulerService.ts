@@ -5,13 +5,13 @@ import type { StorageService } from '../workspace/storageService'
 
 export class SchedulerService {
   private timer: NodeJS.Timeout | null = null
-  private adapter = new AgyCliAdapter({ keepAlive: false })
   private runningTaskIds = new Set<string>()
   private onTasksUpdated: (tasks: ScheduledTask[]) => void
 
   constructor(
     private storage: StorageService,
-    onTasksUpdated: (tasks: ScheduledTask[]) => void
+    onTasksUpdated: (tasks: ScheduledTask[]) => void,
+    private adapter = new AgyCliAdapter({ keepAlive: false })
   ) {
     this.onTasksUpdated = onTasksUpdated
   }
@@ -69,9 +69,9 @@ export class SchedulerService {
           prompt: task.prompt,
           modelId: settings.defaultModelId || undefined,
           effort: settings.effort,
-          // Scheduled runs are unattended: always read-only plan mode (never accept-edits)
+          // Scheduled runs are unattended: always read-only (commands and file writes denied)
           // and never with computer use, whatever the user's interactive settings are.
-          mode: 'plan',
+          unattended: true,
           computerUseEnabled: false,
           useSandbox: settings.useSandbox,
           preferVietnameseReplies: settings.preferVietnameseReplies
@@ -85,16 +85,23 @@ export class SchedulerService {
           if (event.type === 'text_delta') {
             collected += event.delta
           } else if (event.type === 'result') {
-            const output = collected.trim() || event.response || 'Đã hoàn thành.'
+            const content = collected.trim() || event.response?.trim() || ''
+            // Rỗng, hoặc bị cắt ngang vì thao tác cần duyệt: không phải là hoàn thành.
+            const problem = event.deniedActions?.length
+              ? `Tác vụ chưa hoàn thành: cần thao tác phải có người duyệt (${event.deniedActions.join(', ')}) nên đã bị từ chối.`
+              : content
+                ? ''
+                : 'Tác vụ chưa hoàn thành: lõi AI không trả về nội dung nào.'
+            const output = [problem, content].filter(Boolean).join('\n\n')
             const doneTask: ScheduledTask = {
               ...started,
-              lastStatus: 'success',
+              lastStatus: problem ? 'error' : 'success',
               lastOutput: output.slice(0, 6000),
               nextRunAt: Date.now() + task.intervalMinutes * 60_000
             }
             this.storage.upsertScheduledTask(doneTask)
             this.onTasksUpdated(this.storage.getState().scheduledTasks)
-            if (Notification.isSupported()) {
+            if (!problem && Notification.isSupported()) {
               new Notification({
                 title: `eGovAI — Hoàn thành tác vụ: ${task.name}`,
                 body: output.slice(0, 140)

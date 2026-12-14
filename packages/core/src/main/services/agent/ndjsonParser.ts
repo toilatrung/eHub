@@ -47,6 +47,7 @@ interface RawAgyJsonLine {
     duration_seconds?: number
     num_turns?: number
     usage?: RawUsage
+    denied_actions?: Array<{ action?: string; display_name?: string }>
   }
   error?: string
 }
@@ -183,7 +184,10 @@ export function parseAgyNdjsonLine(
       status: res.status ?? 'SUCCESS',
       response: res.response,
       durationSeconds: res.duration_seconds,
-      usage: mapUsage(res.usage)
+      usage: mapUsage(res.usage),
+      ...(res.denied_actions?.length
+        ? { deniedActions: res.denied_actions.map((d) => d.action ?? d.display_name ?? 'tool') }
+        : {})
     }
   }
 
