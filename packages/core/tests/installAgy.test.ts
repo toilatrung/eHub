@@ -96,6 +96,15 @@ describe('ensureLatestAgy', () => {
     expect(await readFile(target, 'utf8')).toBe('existing agy')
   })
 
+  it('removes a partial download left by an interrupted run', async () => {
+    await mkdir(join(root, 'agy', 'bin', '.egovai-stale'), { recursive: true })
+    await writeFile(join(root, 'agy', 'bin', '.egovai-stale', 'agy.exe'), 'partial')
+    offer()
+    allowSignatureAndVersion()
+    await ensureLatestAgy()
+    expect(await readdir(join(root, 'agy', 'bin'))).toEqual(['agy.exe'])
+  })
+
   it('replaces an older installation', async () => {
     await installExisting('1.0.0')
     expect(await ensureLatestAgy()).toBe('updated')

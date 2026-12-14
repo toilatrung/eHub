@@ -2,7 +2,7 @@ import { net } from 'electron'
 import { execFile } from 'child_process'
 import { createHash } from 'crypto'
 import { createWriteStream } from 'fs'
-import { link, mkdir, mkdtemp, readdir, rename, rmdir, unlink } from 'fs/promises'
+import { link, mkdir, mkdtemp, readdir, rename, rm, rmdir, unlink } from 'fs/promises'
 import { join } from 'path'
 import { Readable, Transform } from 'stream'
 import { pipeline } from 'stream/promises'
@@ -73,6 +73,8 @@ export async function ensureLatestAgy(onProgress?: AgyProgress): Promise<'instal
   const names = await readdir(binDir)
   // Bản cũ của lần cập nhật trước; xóa khi không còn tiến trình nào dùng.
   await Promise.all(names.filter((n) => n.startsWith('agy.exe.old-')).map((n) => unlink(join(binDir, n)).catch(() => {})))
+  // Thư mục tải dở do ứng dụng bị tắt giữa chừng.
+  await Promise.all(names.filter((n) => n.startsWith('.egovai-')).map((n) => rm(join(binDir, n), { recursive: true, force: true }).catch(() => {})))
   const exists = names.includes('agy.exe')
   if (exists) {
     // Bản đang cài không chạy được thì coi như cần cài lại.
