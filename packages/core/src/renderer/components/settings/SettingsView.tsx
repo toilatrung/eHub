@@ -26,6 +26,7 @@ import {
   type ReasoningEffort
 } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
+import { EhubIdSection } from './EhubIdSection'
 import { computeTokenStats, formatCompactTokens } from '../../utils/tokenStats'
 import { AboutPage } from './AboutPage'
 import { McpConfigSection } from './McpConfigSection'
@@ -47,9 +48,9 @@ export function SettingsView(): React.JSX.Element {
     refreshAgyStatus,
     refreshQuota,
     refreshComputerUseStatus,
-    startGoogleOAuth
+    startGoogleOAuth,
+    openSetup
   } = useAppStore()
-  const [customPath, setCustomPath] = useState(settings.agyPathOverride)
   const [showAbout, setShowAbout] = useState(false)
   const [desktopWindows, setDesktopWindows] = useState<DesktopWindowItem[] | null>(null)
   const [scanningWindows, setScanningWindows] = useState(false)
@@ -143,6 +144,8 @@ export function SettingsView(): React.JSX.Element {
       <div hidden={showAbout} className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         <div className="mx-auto max-w-3xl space-y-5">
           {/* Official Antigravity Engine Status */}
+          <EhubIdSection cardClass={cardClass} />
+
           <section className={cardClass}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold">
@@ -261,21 +264,14 @@ export function SettingsView(): React.JSX.Element {
               </div>
             </div>
 
-            <div className="text-xs">
-              <div className="text-faint">{t('settings.binaryPath')}</div>
-              <div className="mt-1 truncate font-mono text-[11px] opacity-80">
-                {agyStatus?.binaryPath ?? 'Chưa phát hiện'}
-              </div>
-            </div>
-
             <div className="flex flex-wrap gap-2 pt-1">
               {!agyStatus?.installed && (
                 <button
-                  onClick={() => void window.googleAI.installAgy()}
+                  onClick={openSetup}
                   className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>{t('settings.installAgy')}</span>
+                  <span>{t('setup.title')}</span>
                 </button>
               )}
               {agyStatus?.installed && (
@@ -291,36 +287,6 @@ export function SettingsView(): React.JSX.Element {
                   </span>
                 </button>
               )}
-            </div>
-
-            <div className="pt-1">
-              <label className="block text-xs text-faint">{t('settings.customAgyPath')}</label>
-              <div className="mt-1.5 flex gap-2">
-                <input
-                  type="text"
-                  value={customPath}
-                  onChange={(e) => setCustomPath(e.target.value)}
-                  placeholder="C:\Users\...\AppData\Local\agy\bin\agy.exe"
-                  className={`flex-1 rounded-xl border px-3 py-2 font-mono text-xs outline-none ${
-                    isLight
-                      ? 'border-line bg-canvas text-ink'
-                      : 'border-line-strong bg-surface text-ink'
-                  }`}
-                />
-                <button
-                  onClick={async () => {
-                    await updateSettings({ agyPathOverride: customPath.trim() })
-                    await refreshAgyStatus()
-                  }}
-                  className={`press rounded-xl px-4 py-2 text-xs font-medium transition ${
-                    isLight
-                      ? 'bg-sunken text-ink hover:bg-line-strong'
-                      : 'bg-sunken text-ink hover:bg-line-strong'
-                  }`}
-                >
-                  Lưu
-                </button>
-              </div>
             </div>
           </section>
 

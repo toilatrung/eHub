@@ -10,8 +10,12 @@ name: Build & ký bộ cài eGovAI
 on:
   workflow_dispatch:
     inputs:
+      sign_with_signpath:
+        description: 'Gửi yêu cầu ký sau khi SignPath đã duyệt dự án và danh sách PE'
+        type: boolean
+        default: false
       upload_to_release:
-        description: 'Tải bộ cài đã ký lên GitHub Release v<version> (thay tệp cũ)'
+        description: 'Tải bộ cài đã ký lên GitHub Release v<version> đã tạo'
         type: boolean
         default: false
 
@@ -45,21 +49,49 @@ jobs:
       - name: Kiểm thử
         run: pnpm test
 
-      - name: Cài lõi agy.exe (Google Antigravity CLI)
-        shell: pwsh
-        run: |
-          irm https://antigravity.google/cli/install.ps1 | iex
-          $agy = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
-          if (-not (Test-Path $agy)) { $agy = (Get-Command agy.exe -ErrorAction Stop).Source }
-          "EGOVAI_AGY_BIN=$agy" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
-          $sig = Get-AuthenticodeSignature $agy
-          Write-Host "agy.exe: $($sig.Status) — $($sig.SignerCertificate.Subject)"
-
       - name: Pha 1 — ghép ứng dụng, gom tệp cần ký
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/egovai/installer/build-installer.ps1 -Phase Stage
 
+      - name: Lưu danh sách PE để thẩm định
+        shell: pwsh
+        run: |
+          $build = (Resolve-Path 'apps/egovai/build').Path
+          $stage = Join-Path $build 'stage/eGovAI'
+          . apps/egovai/installer/codesign.ps1
+          @(Get-PeFiles $stage) + (Join-Path $build 'uninstall.exe') | ForEach-Object {
+            $sig = Get-AuthenticodeSignature -LiteralPath $_
+            [pscustomobject]@{
+              Path = [IO.Path]::GetRelativePath($build, $_)
+              ProductName = (Get-Item -LiteralPath $_).VersionInfo.ProductName
+              ProductVersion = (Get-Item -LiteralPath $_).VersionInfo.ProductVersion
+              Status = $sig.Status
+              Signer = $sig.SignerCertificate.Subject
+              SHA256 = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash
+            }
+          } | Export-Csv (Join-Path $build 'PE-INVENTORY.csv') -NoTypeInformation -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: egovai-signpath-pe-inventory
+          path: apps/egovai/build/PE-INVENTORY.csv
+          if-no-files-found: error
+
+      - name: Đóng gói bản thẩm định chưa ký
+        if: ${{ !inputs.sign_with_signpath }}
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/egovai/installer/build-installer.ps1 -SkipApp
+
+      - name: Lưu bản thẩm định chưa ký
+        if: ${{ !inputs.sign_with_signpath }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: egovai-signpath-review
+          path: apps/egovai/dist/eGovAI-Setup-*.exe
+          if-no-files-found: error
+
       - name: Tải lên tệp cần ký
+        if: ${{ inputs.sign_with_signpath }}
         id: upload-app
         uses: actions/upload-artifact@v4
         with:
@@ -68,7 +100,8 @@ jobs:
           if-no-files-found: error
 
       - name: SignPath — ký tệp ứng dụng
-        uses: signpath/github-action-submit-signing-request@v1
+        if: ${{ inputs.sign_with_signpath }}
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -81,10 +114,14 @@ jobs:
           output-artifact-directory: apps/egovai/build/signed
 
       - name: Pha 2 — ghép bộ cài từ tệp đã ký
+        if: ${{ inputs.sign_with_signpath }}
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/egovai/installer/build-installer.ps1 -Phase Bundle -SignedDir apps/egovai/build/signed -RequireSign
+        run: |
+          $signedDir = Join-Path $env:GITHUB_WORKSPACE 'apps/egovai/build/signed'
+          powershell -NoProfile -ExecutionPolicy Bypass -File apps/egovai/installer/build-installer.ps1 -Phase Bundle -SignedDir $signedDir -RequireSign
 
       - name: Tải lên bộ cài cần ký
+        if: ${{ inputs.sign_with_signpath }}
         id: upload-setup
         uses: actions/upload-artifact@v4
         with:
@@ -93,7 +130,8 @@ jobs:
           if-no-files-found: error
 
       - name: SignPath — ký bộ cài
-        uses: signpath/github-action-submit-signing-request@v1
+        if: ${{ inputs.sign_with_signpath }}
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -106,6 +144,7 @@ jobs:
           output-artifact-directory: apps/egovai/dist/signed
 
       - name: Kiểm tra chữ ký và tính SHA-256
+        if: ${{ inputs.sign_with_signpath }}
         id: verify
         shell: pwsh
         run: |
@@ -120,16 +159,17 @@ jobs:
           "version=$version" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Lưu bộ cài đã ký
+        if: ${{ inputs.sign_with_signpath }}
         uses: actions/upload-artifact@v4
         with:
           name: eGovAI-Setup-${{ steps.verify.outputs.version }}-signed
           path: apps/egovai/dist/signed/
 
       - name: Tải lên GitHub Release
-        if: ${{ inputs.upload_to_release }}
+        if: ${{ inputs.sign_with_signpath && inputs.upload_to_release }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           $v = '${{ steps.verify.outputs.version }}'
-          gh release upload "v$v" "apps/egovai/dist/signed/eGovAI-Setup-$v.exe" apps/egovai/dist/signed/SHA256SUMS.txt --clobber
+          gh release upload "v$v" "apps/egovai/dist/signed/eGovAI-Setup-$v.exe" apps/egovai/dist/signed/SHA256SUMS.txt

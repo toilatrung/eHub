@@ -76,7 +76,7 @@ export class SchedulerService {
           useSandbox: settings.useSandbox,
           preferVietnameseReplies: settings.preferVietnameseReplies
         },
-        settings.agyPathOverride,
+        undefined,
         (event) => {
           if (!this.storage.getState().scheduledTasks.some((t) => t.id === taskId)) {
             if (event.type === 'result' || event.type === 'error' || event.type === 'aborted') resolve()

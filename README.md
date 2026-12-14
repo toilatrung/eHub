@@ -43,7 +43,7 @@ Tính năng chung của eGovAI và eEduAI (lấy từ lõi): chat với AI, tab 
 ## Cài đặt eGovAI
 
 1. Tải bộ cài `eGovAI-Setup-<phiên bản>.exe` tại **[egovai.vercel.app](https://egovai.vercel.app)** hoặc trang [Releases](https://github.com/toilatrung/eHub/releases/latest).
-2. Chạy bộ cài (Windows 10/11, 64-bit). Lõi AI `agy.exe` đã được đóng gói sẵn.
+2. Chạy bộ cài (Windows 10/11, 64-bit). Ở lần mở đầu tiên, eGovAI tự tải gói tài nguyên: cập nhật lên bản mới nhất và cài lõi AI `agy` của Google.
 3. Mở eGovAI, đăng nhập tài khoản Google và chọn thư mục dự án để bắt đầu.
 
 > [!NOTE]
@@ -126,20 +126,19 @@ Trang giới thiệu ở `site/` deploy lên Vercel bằng `npx vercel deploy --
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-Bộ cài được build và ký trên GitHub Actions ([.github/workflows/release.yml](.github/workflows/release.yml)) từ mã nguồn trong kho này.
+Bản eGovAI dành cho hồ sơ SignPath được dựng từ mã nguồn công khai trên [GitHub Actions](.github/workflows/release.yml). Dự án đang chuẩn bị đăng ký ký miễn phí với [SignPath Foundation](https://signpath.org). Xem [hồ sơ chuẩn bị](docs/signpath-egovai.md).
 
 - Committers and reviewers: [thành viên của kho](https://github.com/toilatrung/eHub/graphs/contributors)
 - Approvers: [toilatrung](https://github.com/toilatrung)
 
-Mỗi yêu cầu ký đều phải được Approver phê duyệt thủ công trên SignPath. Các tệp do bên thứ ba phát hành đã có chữ ký riêng (ví dụ `agy.exe` của Google, `d3dcompiler_47.dll` của Microsoft) được giữ nguyên chữ ký gốc, không ký lại.
+Khi chính sách ký được kích hoạt, Approver phê duyệt thủ công từng yêu cầu trên SignPath. Bộ cài không chứa `agy.exe`. Các tệp bên thứ ba có chữ ký hợp lệ giữ chữ ký gốc.
 
 ## Privacy policy
 
 Các ứng dụng eHub không tự gửi dữ liệu người dùng đi đâu, trừ các trường hợp sau:
 
 - Nội dung trò chuyện, tệp đính kèm và yêu cầu người dùng gửi cho AI được chuyển tới dịch vụ Google Antigravity thông qua lõi `agy.exe`, theo điều khoản của Google.
+- Ở lần dùng đầu (hoặc khi thiếu lõi AI), eGovAI tự kết nối đến máy chủ Antigravity của Google để tải CLI bản mới nhất và kiểm tra chữ ký. CLI được cài riêng cho tài khoản Windows hiện tại, trong `%LOCALAPPDATA%\agy\bin`.
 - Khi khởi động, eGovAI gọi GitHub API (`api.github.com/repos/toilatrung/eHub/releases/latest`, không kèm thông tin cá nhân) để kiểm tra phiên bản mới.
 - Trình duyệt tích hợp chỉ truy cập các trang mà người dùng (hoặc AI theo yêu cầu của người dùng) mở.
 

@@ -206,6 +206,11 @@ interface AppState {
   // Actions
   bootstrap: () => Promise<void>
   refreshAgyStatus: () => Promise<void>
+  setupRequested: boolean
+  setupDismissed: boolean
+  openSetup: () => void
+  dismissSetup: () => void
+  finishSetup: () => Promise<void>
   refreshQuota: () => Promise<void>
   refreshComputerUseStatus: () => Promise<void>
   startGoogleOAuth: () => Promise<void>
@@ -532,6 +537,16 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ skills })
 
     await Promise.all([get().refreshAgyStatus(), get().refreshComputerUseStatus()])
+  },
+
+  setupRequested: false,
+  setupDismissed: false,
+  openSetup: () => set({ setupRequested: true, setupDismissed: false }),
+  dismissSetup: () => set({ setupRequested: false, setupDismissed: true }),
+  finishSetup: async () => {
+    await get().updateSettings({ resourcesReady: true })
+    set({ setupRequested: false, setupDismissed: true })
+    await get().refreshAgyStatus()
   },
 
   refreshAgyStatus: async () => {

@@ -88,13 +88,13 @@ Không dùng chứng thư tự ký (self-signed): SAC vẫn chặn.
 
 ## 4a. Ký bằng chứng thư Certum (đã chọn)
 
-Lý do chọn: Azure Artifact Signing chưa nhận cá nhân/tổ chức tại Việt Nam; SignPath Foundation cấm bộ cài chứa thành phần mã đóng (bộ cài đang kèm `agy.exe` của Google). Certum (Asseco, Ba Lan) bán chứng thư Code Signing cho cá nhân ở mọi quốc gia, CA gốc nằm trong Microsoft Trusted Root Program, khóa riêng nằm trên thẻ ảo đám mây **SimplySign** nên ký được ngay trên máy Windows bằng cấu hình `store` có sẵn.
+Lý do chọn: Azure Artifact Signing chưa nhận cá nhân/tổ chức tại Việt Nam; SignPath Foundation cấm bộ cài chứa thành phần mã đóng (tại thời điểm chọn, bộ cài còn kèm `agy.exe` của Google). Certum (Asseco, Ba Lan) bán chứng thư Code Signing cho cá nhân ở mọi quốc gia, CA gốc nằm trong Microsoft Trusted Root Program, khóa riêng nằm trên thẻ ảo đám mây **SimplySign** nên ký được ngay trên máy Windows bằng cấu hình `store` có sẵn.
 
 ### Chọn gói (cần xác nhận trên shop.certum.eu)
 
 | Gói | Đứng tên | Ghi chú |
 |---|---|---|
-| **Open Source Code Signing** (SimplySign) | `Open Source Developer, <Họ tên>` | Rẻ nhất, chỉ dành cho phần mềm mã nguồn mở (eGovAI là MIT, công khai). Đọc kỹ điều khoản về việc bộ cài kèm `agy.exe` — ta **không** ký `agy.exe` (đã có chữ ký Google LLC), nhưng nên hỏi Certum nếu chưa chắc. |
+| **Open Source Code Signing** (SimplySign) | `Open Source Developer, <Họ tên>` | Rẻ nhất, chỉ dành cho phần mềm mã nguồn mở (eGovAI là MIT, công khai). |
 | **Standard Code Signing** (SimplySign), cá nhân hoặc tổ chức | Họ tên / tên tổ chức | Không giới hạn mã nguồn mở. Đắt hơn. Nếu sau này phát hành dưới tên đơn vị (ví dụ Phòng GD&ĐT) thì chọn gói tổ chức. |
 
 Không cần gói EV: không còn được SmartScreen tin ngay, Smart App Control chấp nhận OV như EV.
@@ -123,33 +123,9 @@ Lưu ý:
 - Workflow GitHub Actions `release.yml` (SignPath) **không dùng** với Certum — SimplySign cần mã từ điện thoại nên ký trên máy cá nhân. Ký và phát hành bằng `pnpm release` trên máy của bạn.
 - Sau khi ký, Smart App Control hết chặn. SmartScreen vẫn có thể hiện cảnh báo (kèm tên nhà phát hành) trong thời gian đầu cho tới khi bộ cài có đủ lượt tải; dùng cùng một chứng thư qua các bản để danh tiếng tích lũy.
 
-## 4b. Ký qua SignPath Foundation (phương án dự phòng, chưa dùng)
+## 4b. Ký qua SignPath Foundation
 
-> Không dùng lúc này vì điều khoản SignPath Foundation không cho bộ cài chứa thành phần mã đóng (`agy.exe`). Muốn chuyển sang SignPath phải bỏ `agy.exe` khỏi bộ cài và cho ứng dụng tải nó khi chạy lần đầu.
-
-Kho đã có sẵn mọi thứ phía mã nguồn:
-
-- `.github/workflows/release.yml` — workflow chạy tay: build trên `windows-latest`, cài `agy.exe`, chạy `build-installer.ps1 -Phase Stage` để gom các tệp PE chưa ký, gửi SignPath ký (cấu hình `app-files`), chạy `-Phase Bundle` để ghép bộ cài từ tệp đã ký, gửi SignPath ký bộ cài (cấu hình `installer`), kiểm tra chữ ký + tem thời gian, tính SHA-256 và (tùy chọn) tải lên GitHub Release.
-- `.signpath/artifact-configurations/app-files.xml` và `installer.xml` — nội dung artifact configuration để dán vào SignPath.
-- README có mục **Code signing policy** và **Privacy policy** mà SignPath Foundation yêu cầu.
-
-Việc bạn (chủ dự án) cần tự làm:
-
-1. Nộp đơn tại https://signpath.org (mục *Apply*), khai kho `github.com/toilatrung/eHub`, giấy phép MIT. Chờ duyệt (thời gian **cần xác nhận**).
-2. Khi được duyệt, trên SignPath:
-   - Tạo (hoặc kiểm tra) project slug **`eGovAI`**, signing policy slug **`release-signing`**, liên kết với GitHub trusted build system.
-   - Thêm 2 artifact configuration slug **`app-files`** và **`installer`** từ hai tệp XML trên.
-   - Tạo CI user, lấy API token; ghi lại Organization ID.
-3. Trên GitHub (Settings → Secrets and variables → Actions):
-   - Secret `SIGNPATH_API_TOKEN`
-   - Variable `SIGNPATH_ORGANIZATION_ID`
-4. Vào Actions → **Build & ký bộ cài** → Run workflow (tích *upload_to_release* để thay bộ cài trên Release). Khi workflow chờ, vào SignPath phê duyệt 2 yêu cầu ký.
-
-Điểm **cần xác nhận** với SignPath Foundation khi nộp đơn:
-
-- `eGovAI.exe` là `electron.exe` (mã nguồn mở, giấy phép MIT) đã đổi biểu tượng; các DLL `ffmpeg.dll`, `libEGL.dll`, `libGLESv2.dll`, `vk_swiftshader.dll`, `vulkan-1.dll` đi kèm Electron và `agent-desktop-win32-*.exe` (gói npm `agent-desktop`) đều chưa ký. Hỏi rõ SignPath có đồng ý ký các thành phần mã nguồn mở bên thứ ba này không — nếu không, Smart App Control vẫn chặn khi nạp chúng.
-- `agy.exe` là phần mềm đóng của Google (đã có chữ ký Google LLC, không gửi đi ký). Hỏi SignPath có chấp nhận bộ cài kèm thành phần đóng đã ký sẵn không; nếu không, cần chuyển sang cho ứng dụng tải `agy.exe` khi cài/chạy lần đầu (ứng dụng đã có sẵn luồng cài `agy` qua `irm https://antigravity.google/cli/install.ps1 | iex`).
-- Tên các tham số của action `signpath/github-action-submit-signing-request@v1` và cú pháp XML artifact configuration đối chiếu lại với tài liệu SignPath hiện hành.
+Bộ cài không còn kèm agy.exe; `pnpm package:egovai` dựng đúng bản gửi thẩm định. Workflow mặc định chạy ở chế độ thẩm định. Xem [hồ sơ đăng ký SignPath](signpath-egovai.md) để biết điều kiện còn cần xác nhận, danh sách tệp PE và cách kích hoạt ký.
 
 ## 5. Kiểm tra chữ ký
 
@@ -185,9 +161,9 @@ Có hai hướng ký miễn phí là **Microsoft Store (MSIX)** và **SignPath F
 
 | Thành phần | Mã | Hiện có trong bộ cài? | Tách khỏi bộ cài thế nào |
 |---|---|---|---|
-| `agy.exe` (lõi Google Antigravity) | Đóng, Google ký sẵn | **Có**, trong bộ cài eGovAI (`resources\bin`) | `build-installer.ps1 -SkipAgy` bỏ nó khỏi bộ cài. Khi đó app tìm `agy.exe` ở `%LOCALAPPDATA%\agy\bin` và các vị trí cài chuẩn. Nếu không có, màn hình "Chưa tìm thấy lõi AI" có nút **Cài đặt lõi AI** (`irm https://antigravity.google/cli/install.ps1 \| iex`). |
+| `agy.exe` (lõi Google Antigravity) | Đóng, Google ký sẵn | **Không** | eGovAI tự tải bản mới nhất từ Google ở lần dùng đầu, kiểm tra SHA-512 và chữ ký Google LLC. |
 | Phần phụ trợ máy chủ MCP `eoffice` (tạm thời) | Bộ công cụ mã mở của bên thứ ba, người dùng tự cài | **Không** | Lớp kết nối chỉ dò bản đã cài trên máy (`packages/eoffice/src/externalBackend.ts`). Thư mục đóng kèm `resources\eoffice` để dành cho máy chủ eOffice tự viết của eHub. |
 | Trình duyệt của Playwright (nếu cần) | Mã mở, tải khi chạy | Không | Tải khi chạy |
 | eGovAI, eEduAI, eOffice, `packages/*` | Mã mở (MIT) | Có | — |
 
-Muốn chuyển sang SignPath hoặc MSIX cho eGovAI: đóng gói bằng `-SkipAgy` rồi để ứng dụng cài `agy.exe` ở lần chạy đầu. eEduAI chưa có bộ cài; khi làm, theo đúng quy tắc trên ngay từ đầu.
+eEduAI chưa có bộ cài.

@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+coverage/
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# generated keys and sensitive artifacts
+keys/private/*
+keys/public/*
+!keys/private/.gitkeep
+!keys/public/.gitkeep
+keys/private.pem
+keys/*.pem
+
+# test artifacts
+*.lcov

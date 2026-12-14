@@ -33,9 +33,10 @@ import {
   checkAgyStatus,
   fetchAgyQuota,
   getAgyBinaryPath,
-  GoogleOAuthManager,
-  launchOfficialAgyInstaller
+  GoogleOAuthManager
 } from './services/agent/agyBinary'
+import { createEhubIdService } from './services/ehubid/electronEhubId'
+import { ensureLatestAgy } from './services/agent/installAgy'
 import { configureAiWorkDir, getAiWorkDirInfo } from './services/document/aiWorkDirService'
 import {
   loadAntigravityCustomizations,
@@ -72,6 +73,8 @@ import {
   syncGlobalSkillsToOfficialDir
 } from './services/workspace/skillDiscovery'
 import { StorageService } from './services/workspace/storageService'
+import { registerReviewIpc } from './services/review/reviewIpc'
+import type { ReviewOrchestrator } from './services/review/reviewOrchestrator'
 import { AgentAuditTracker, AuditLogService } from './services/security/auditLogService'
 import {
   formatClassificationBlockMessage,
@@ -90,6 +93,7 @@ let interactionManager: InteractionManager | null = null
 let auditLog: AuditLogService
 let auditTracker: AgentAuditTracker
 let updateService: UpdateService | null = null
+let reviewOrchestrator: ReviewOrchestrator | null = null
 const agyAdapter = new AgyCliAdapter()
 const terminalService = new TerminalService()
 const oauthManager = new GoogleOAuthManager()
@@ -149,6 +153,16 @@ function createWindow(): void {
   }
 }
 
+const ehubId = createEhubIdService({
+  serverUrl: () => storageService.getState().settings.ehubIdUrl ?? '',
+  parent: () => mainWindow,
+  onCredentialChanged: (googleEmail) => {
+    oauthManager.cancel()
+    agyAdapter.abortAll()
+    storageService.updateSettings({ accountEmail: googleEmail })
+  }
+})
+
 /** Đường dẫn máy chủ eOffice đã đăng ký thành công với agy trong phiên chạy này (tránh gọi agy mỗi lượt). */
 let eofficeSyncedFor: string | null = null
 
@@ -172,12 +186,11 @@ function registerIpcHandlers(): void {
   // ---- Antigravity Core (agy) ----
   ipcMain.handle('agy:status', async () => {
     const s = storageService.getState().settings
-    return await checkAgyStatus(s.agyPathOverride, s.accountDisplayName, s.accountEmail)
+    return await checkAgyStatus(undefined, s.accountDisplayName, s.accountEmail)
   })
 
   ipcMain.handle('agy:quota', async () => {
-    const override = storageService.getState().settings.agyPathOverride
-    return await fetchAgyQuota(override)
+    return await fetchAgyQuota()
   })
 
   // ---- Computer Use (vercel-labs/agent-desktop) ----
@@ -189,14 +202,27 @@ function registerIpcHandlers(): void {
     return await listDesktopWindows()
   })
 
+  // Tải gói tài nguyên: cài hoặc cập nhật lõi agy. Lời gọi trùng dùng chung một lần tải.
+  let preparingAgy: Promise<{ ok: boolean; error?: string }> | null = null
   ipcMain.handle('agy:install', () => {
-    launchOfficialAgyInstaller()
-    return true
+    preparingAgy ??= ensureLatestAgy((received, total) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('agy:installProgress', { received, total })
+      }
+    })
+      .then(() => {
+        void desktopMcpServer?.registerWithAgy().catch(() => {})
+        return { ok: true }
+      })
+      .catch((error) => ({ ok: false, error: error instanceof Error ? error.message : String(error) }))
+      .finally(() => {
+        preparingAgy = null
+      })
+    return preparingAgy
   })
 
   ipcMain.handle('agy:login', async () => {
-    const override = storageService.getState().settings.agyPathOverride
-    const binary = await getAgyBinaryPath(override)
+    const binary = await getAgyBinaryPath()
     if (!binary) return false
     oauthManager.start(
       binary,
@@ -224,12 +250,26 @@ function registerIpcHandlers(): void {
     return true
   })
 
+  // ---- eHub ID ----
+  ipcMain.handle('ehubid:status', () => ehubId.status())
+  ipcMain.handle('ehubid:login', () => ehubId.login())
+  ipcMain.handle('ehubid:logout', () => ehubId.logout())
+  ipcMain.handle('ehubid:uploadCredential', (_event, email: string) => ehubId.uploadCredential(email))
+
   ipcMain.handle('agy:openExternalUrl', async (_event, url: string) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {
       await shell.openExternal(url)
       return true
     }
     return false
+  })
+
+  reviewOrchestrator = registerReviewIpc({
+    storage: () => storageService,
+    audit: auditLog,
+    send: (event) => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('review:event', event)
+    }
   })
 
   ipcMain.handle('browser:register', (_event, webContentsId: number | null) => {
@@ -258,7 +298,7 @@ function registerIpcHandlers(): void {
       }
     }
     auditTracker.promptSent(payload)
-    const override = storageService.getState().settings.agyPathOverride
+    const override = undefined
 
     // Công cụ văn phòng (xlsx_*) nằm trên cùng máy chủ egovai-desktop → luôn kiểm tra kết nối
     // (lối tắt <1ms khi đã khớp). Khi tắt Điều khiển máy, lỗi kết nối không chặn lượt chat.
@@ -371,6 +411,7 @@ function registerIpcHandlers(): void {
 
   // ---- Data protection: history wipe, storage status, audit export ----
   ipcMain.handle('history:clearAll', () => {
+    reviewOrchestrator?.abortAll()
     agyAdapter.abortAll()
     const count = storageService.clearAllConversations()
     auditTracker.historyCleared(count)
@@ -730,7 +771,7 @@ app.whenReady().then(async () => {
   )
   try {
     await desktopMcpServer.start()
-    void desktopMcpServer.registerWithAgy(storageService.getState().settings.agyPathOverride)
+    void desktopMcpServer.registerWithAgy()
   } catch {
     // non-fatal
   }
@@ -772,6 +813,7 @@ app.on('before-quit', () => {
   schedulerService?.stop()
   terminalService.killActive()
   agyAdapter.abortAll()
+  reviewOrchestrator?.abortAll()
 })
 
 app.on('window-all-closed', () => {
@@ -781,6 +823,7 @@ app.on('window-all-closed', () => {
   schedulerService?.stop()
   terminalService.killActive()
   agyAdapter.abortAll()
+  reviewOrchestrator?.abortAll()
   if (process.platform !== 'darwin') {
     app.quit()
   }

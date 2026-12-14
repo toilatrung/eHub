@@ -9,6 +9,7 @@ import {
   Loader2,
   PenLine,
   Save,
+  ShieldCheck,
   Sparkles
 } from 'lucide-react'
 import { useAppStore, type LiveDraftState } from '../../stores/useAppStore'
@@ -23,6 +24,8 @@ import {
   splitPlaceholders,
   type PlaceholderOccurrence
 } from '@ehub/shared/draftMarkdown'
+import { useReviewStore } from '../../stores/useReviewStore'
+import { ReviewPanel } from './ReviewPanel'
 
 /**
  * Chữ ngắn cho từng nút chỗ cần điền: vài từ đứng trước (bỏ các chỗ trống khác) + chính chỗ
@@ -198,6 +201,17 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
   const [fillValue, setFillValue] = useState('')
   /** Sửa trực tiếp toàn văn (AI sẽ nhận bản này ở lượt gửi kế tiếp). */
   const [editText, setEditText] = useState<string | null>(null)
+  /** Đang chọn mức thẩm định. */
+  const [choosingReview, setChoosingReview] = useState(false)
+  const reviewRun = useReviewStore((s) => s.run)
+  const startReview = useReviewStore((s) => s.start)
+  const review =
+    reviewRun &&
+    reviewRun.conversationId === draft.conversationId &&
+    reviewRun.messageId === draft.messageId &&
+    reviewRun.docIndex === draft.docIndex
+      ? reviewRun
+      : null
 
   const content = useMemo(() => normalizeDraftMarkdown(draft.content), [draft.content])
   const placeholders = useMemo(
@@ -216,6 +230,7 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     setNote(null)
     setFillIdx(null)
     setEditText(null)
+    setChoosingReview(false)
   }, [draft.messageId, draft.docIndex])
 
   const handleScroll = (): void => {
@@ -400,6 +415,16 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
               </button>
             </>
           )}
+          <button
+            type="button"
+            disabled={draft.streaming || editText !== null || !draft.content.trim() || review?.status === 'running'}
+            onClick={() => setChoosingReview((v) => !v)}
+            title="Nhiều tác nhân AI cùng rà văn bản và góp ý"
+            className={pillBtn}
+          >
+            <ShieldCheck className="h-3 w-3" />
+            <span>Thẩm định</span>
+          </button>
           <button type="button" onClick={handleCopy} disabled={draft.streaming} className={pillBtn}>
             {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
@@ -436,6 +461,37 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
           </button>
         </div>
       </div>
+
+      {choosingReview && (
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line bg-sunken px-3 py-2 text-[11.5px] text-muted">
+          <span className="min-w-0 flex-1">
+            Văn bản và tệp đính kèm của hội thoại sẽ được gửi lên dịch vụ AI. Không dùng cho tài liệu mật.
+          </span>
+          {(
+            [
+              ['quick', 'Nhanh (2 tác nhân)'],
+              ['full', 'Đầy đủ (4 tác nhân, có tra cứu web)']
+            ] as const
+          ).map(([depth, label]) => (
+            <button
+              key={depth}
+              type="button"
+              className={pillBtn}
+              onClick={() => {
+                setChoosingReview(false)
+                void startReview(depth)
+              }}
+            >
+              <span>{label}</span>
+            </button>
+          ))}
+          <button type="button" className={pillBtn} onClick={() => setChoosingReview(false)}>
+            <span>Hủy</span>
+          </button>
+        </div>
+      )}
+
+      {review && <ReviewPanel run={review} />}
 
       {placeholders.length > 0 && editText === null && (
         <div className="shrink-0 border-b border-amber-300/50 bg-amber-50 px-3 py-2 text-[12px] text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">

@@ -2,14 +2,13 @@
 # Cách dùng (tại thư mục apps\egovai; hoặc `pnpm package:egovai` ở gốc eHub):
 #   powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1            # build đầy đủ
 #   powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1 -SkipApp   # chỉ biên dịch lại bộ cài
-#   ... -AgyPath <path>  # chỉ định đường dẫn tệp agy.exe để đóng gói kèm (mặc định tự tìm)
-#   ... -SkipAgy         # bỏ qua đóng gói lõi agy.exe (chỉ dùng cho thử nghiệm nội bộ)
+#   Bộ cài không đóng kèm agy.exe: ứng dụng tải bản mới nhất từ Google ở lần dùng đầu.
 #   ... -RequireSign     # dừng lại nếu chưa cấu hình ký số (release.ps1 dùng mặc định)
 # Ký số: đặt biến môi trường theo docs\code-signing.md (EGOVAI_SIGN_PFX, EGOVAI_SIGN_THUMBPRINT hoặc EGOVAI_SIGN_DLIB + EGOVAI_SIGN_METADATA).
 # Ký từ xa (SignPath, chạy trên GitHub Actions — xem .github\workflows\release.yml):
 #   ... -Phase Stage                       # ghép ứng dụng + trình gỡ cài, chép mọi tệp PE CHƯA ký vào build\to-sign rồi dừng
 #   ... -Phase Bundle -SignedDir <thư mục> # chép tệp đã ký từ <thư mục> đè vào ứng dụng, rồi nén và biên dịch bộ cài
-param([switch]$SkipApp, [switch]$RequireSign, [string]$AgyPath, [switch]$SkipAgy,
+param([switch]$SkipApp, [switch]$RequireSign,
   [ValidateSet('All', 'Stage', 'Bundle')][string]$Phase = 'All', [string]$SignedDir)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent          # apps\egovai
@@ -17,8 +16,8 @@ $repo = Split-Path (Split-Path $root -Parent) -Parent  # gốc monorepo eHub
 Set-Location $root
 $inst = Join-Path $root 'installer'
 $build = Join-Path $root 'build'
-$stage = Join-Path $build 'stage\eGovAI'
 $dist = Join-Path $root 'dist'
+$stage = Join-Path $build 'stage\eGovAI'
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
@@ -27,12 +26,11 @@ $fx = Split-Path $csc -Parent
 function Step($m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
 
 . (Join-Path $inst 'codesign.ps1')
-$sign = Get-SignConfig
+$sign = if ($Phase -eq 'All') { Get-SignConfig }
 if ($Phase -eq 'Bundle') {
   $SkipApp = $true
   if (-not $SignedDir -or -not (Test-Path $SignedDir)) { throw '-Phase Bundle cần -SignedDir trỏ tới thư mục tệp đã ký.' }
 }
-if ($Phase -ne 'All' -and $sign) { Write-Host 'Bỏ qua cấu hình ký cục bộ vì đang ký theo pha (SignPath).' -ForegroundColor Yellow; $sign = $null }
 if ($sign) { Write-Host "Ký số: $($sign.Label) — signtool: $($sign.SignTool)" -ForegroundColor Green }
 elseif ($RequireSign -and $Phase -eq 'All') { throw 'Chưa cấu hình ký số mà có -RequireSign. Xem docs\code-signing.md.' }
 elseif ($Phase -eq 'All') { Write-UnsignedWarning }
@@ -65,7 +63,16 @@ if (-not $SkipApp) {
   if ($LASTEXITCODE -ne 0) { throw 'pnpm run build thất bại' }
 
   Step 'Chuẩn bị thư mục ứng dụng'
-  if (Test-Path (Join-Path $build 'stage')) { Remove-Item (Join-Path $build 'stage') -Recurse -Force }
+  $stageRoot = Join-Path $build 'stage'
+  if (Test-Path -LiteralPath $stageRoot) {
+    foreach ($dir in (Join-Path $root 'build'), $build, $stageRoot) {
+      $item = Get-Item -LiteralPath $dir -Force
+      if ($item.FullName -ne $dir -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Unexpected stage path: $dir"
+      }
+    }
+    Remove-Item -LiteralPath $stageRoot -Recurse -Force
+  }
   $app = Join-Path $build 'stage\app'
 
   Step 'Cài thư viện chạy (pnpm deploy, production, hoisted)'
@@ -84,34 +91,11 @@ if (-not $SkipApp) {
   Rename-Item (Join-Path $stage 'electron.exe') 'eGovAI.exe'
   Remove-Item (Join-Path $stage 'resources\default_app.asar') -ErrorAction SilentlyContinue
   Move-Item $app (Join-Path $stage 'resources\app')
-
-  if (-not $SkipAgy) {
-    Step 'Đóng gói lõi AI (agy.exe)'
-    $agyCandidates = @()
-    if ($AgyPath) { $agyCandidates += $AgyPath }
-    if ($env:EGOVAI_AGY_BIN) { $agyCandidates += $env:EGOVAI_AGY_BIN }
-    if ($env:LOCALAPPDATA) { $agyCandidates += (Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe') }
-    if ($env:USERPROFILE) {
-      $agyCandidates += (Join-Path $env:USERPROFILE 'AppData\Local\agy\bin\agy.exe')
-      $agyCandidates += (Join-Path $env:USERPROFILE '.local\bin\agy.exe')
-    }
-    $cmdAgy = Get-Command agy.exe -ErrorAction SilentlyContinue
-    if ($cmdAgy) { $agyCandidates += $cmdAgy.Source }
-
-    $agySrc = $agyCandidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-    if (-not $agySrc) {
-      throw 'Không tìm thấy lõi agy.exe để đóng gói kèm. Cài đặt bằng `irm https://antigravity.google/cli/install.ps1 | iex` hoặc truyền -AgyPath <đường-dẫn-agy.exe>.'
-    }
-    $binDir = Join-Path $stage 'resources\bin'
-    New-Item -ItemType Directory $binDir -Force | Out-Null
-    $agyDest = Join-Path $binDir 'agy.exe'
-    Copy-Item $agySrc $agyDest -Force
-    $agyVer = (& $agyDest --version 2>$null | Select-Object -First 1)
-    $agySig = (Get-AuthenticodeSignature $agyDest).Status
-    Write-Host ('  Đã ghép agy.exe ({0}, {1:N1} MB, chữ ký: {2}) từ {3}' -f $agyVer, ((Get-Item $agyDest).Length / 1MB), $agySig, $agySrc) -ForegroundColor Green
-  }
 }
 if (-not (Test-Path (Join-Path $stage 'eGovAI.exe'))) { throw "Chưa có ứng dụng tại $stage. Chạy lại không kèm -SkipApp." }
+if (Get-ChildItem -LiteralPath $stage -Recurse -File -Filter agy.exe | Select-Object -First 1) {
+  throw 'Thư mục ứng dụng còn agy.exe. Hãy ghép lại từ đầu.'
+}
 
 Step 'Tạo biểu tượng'
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $inst 'make-icon.ps1')

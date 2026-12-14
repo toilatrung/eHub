@@ -1,0 +1,4 @@
+
+# chạy thử trên máy
+backend/.local-data/
+backend/keys/*.json

@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useAppStore } from './stores/useAppStore'
 import { TitleBar } from './components/layout/TitleBar'
 import { Sidebar } from './components/layout/Sidebar'
+import { ResourceSetup } from './components/onboarding/ResourceSetup'
+import { EhubIdGate } from './components/onboarding/EhubIdGate'
 import { OnboardingBanner } from './components/onboarding/OnboardingBanner'
 import { GoogleOAuthModal } from './components/onboarding/GoogleOAuthModal'
 import { InteractivePromptBar } from './components/interaction/InteractivePromptBar'
@@ -102,6 +104,8 @@ export function App(): React.JSX.Element {
       </div>
 
       <GoogleOAuthModal />
+      <EhubIdGate />
+      <ResourceSetup />
       <UpdateBanner />
     </div>
   )

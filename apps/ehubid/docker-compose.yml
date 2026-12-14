@@ -1,0 +1,85 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: ehubid-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - oidc-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping').ok", "--quiet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: ehubid-redis
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    networks:
+      - oidc-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ehubid-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/ehubid
+      REDIS_URL: redis://redis:6379
+      APP_BASE_URL: http://localhost:3010
+      OIDC_CLIENTS_JSON: '[{"clientId":"ehubid-web","redirectUris":["http://localhost:8080/callback"]},{"clientId":"ehub-desktop","redirectUris":["http://127.0.0.1:47831/callback"]}]'
+    volumes:
+      - ./backend/keys:/app/keys
+    ports:
+      - "3010:3000"
+    networks:
+      - oidc-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:3010
+        VITE_APP_BASE_URL: http://localhost:8080
+        VITE_OIDC_AUTHORIZE_URL: http://localhost:3010/authorize
+    container_name: ehubid-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - oidc-net
+
+volumes:
+  mongo_data:
+  redis_data:
+
+networks:
+  oidc-net:
+    driver: bridge

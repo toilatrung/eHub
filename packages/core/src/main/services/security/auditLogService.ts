@@ -23,6 +23,8 @@ export const PROMPT_PREVIEW_CHARS = 200
 export type AuditEventType =
   | 'prompt_sent'
   | 'classified_blocked'
+  | 'review_started'
+  | 'review_finished'
   | 'tool_step'
   | 'file_written'
   | 'desktop_action'
@@ -51,6 +53,8 @@ export interface AuditEntry {
 const EVENT_LABELS: Record<AuditEventType, string> = {
   prompt_sent: 'Gửi yêu cầu tới AI',
   classified_blocked: 'Chặn tài liệu mật',
+  review_started: 'Bắt đầu thẩm định văn bản',
+  review_finished: 'Kết thúc thẩm định văn bản',
   tool_step: 'Bước công cụ AI',
   file_written: 'AI ghi/sửa tệp',
   desktop_action: 'Thao tác điều khiển máy tính',

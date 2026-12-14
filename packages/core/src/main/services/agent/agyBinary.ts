@@ -473,23 +473,3 @@ export class GoogleOAuthManager {
     }
   }
 }
-
-/**
- * Runs the official Google Antigravity CLI installer on Windows in a visible PowerShell window.
- */
-export function launchOfficialAgyInstaller(): void {
-  if (process.platform === 'win32') {
-    spawn(
-      'powershell.exe',
-      [
-        '-NoExit',
-        '-Command',
-        'Write-Host "Đang cài đặt lõi AI cho eGovAI..." -ForegroundColor Cyan; irm https://antigravity.google/cli/install.ps1 | iex; Write-Host "Hoàn tất! Hãy đóng cửa sổ này và bấm Kiểm tra lại trong eGovAI." -ForegroundColor Green'
-      ],
-      {
-        detached: true,
-        stdio: 'ignore'
-      }
-    ).unref()
-  }
-}

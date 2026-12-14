@@ -10,6 +10,7 @@
   "exclude": [
     "tests/editResend.test.ts",
     "tests/projectConversations.test.ts",
-    "tests/interactivePrompt.test.ts"
+    "tests/interactivePrompt.test.ts",
+    "tests/reviewStore.test.ts"
   ]
 }

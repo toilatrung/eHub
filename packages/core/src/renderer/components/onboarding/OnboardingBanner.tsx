@@ -5,6 +5,7 @@ import { useAppStore } from '../../stores/useAppStore'
 export function OnboardingBanner(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { agyStatus, checkingStatus, settings, refreshAgyStatus, startGoogleOAuth } = useAppStore()
+  const { openSetup } = useAppStore()
 
   if (checkingStatus || !agyStatus) return null
   if (agyStatus.installed && agyStatus.authenticated) return null
@@ -38,11 +39,11 @@ export function OnboardingBanner(): React.JSX.Element | null {
       <div className="flex items-center gap-2">
         {!agyStatus.installed ? (
           <button
-            onClick={() => void window.googleAI.installAgy()}
+            onClick={openSetup}
             className="press flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white transition hover:bg-blue-500"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{t('settings.installAgy')}</span>
+            <span>{t('setup.title')}</span>
           </button>
         ) : (
           <button

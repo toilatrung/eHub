@@ -1,0 +1,163 @@
+import { Check, Loader2, X } from 'lucide-react'
+import type { ReviewerId, ReviewerState, Severity } from '@ehub/shared/review'
+import { useReviewStore, type ReviewRun } from '../../stores/useReviewStore'
+
+const REVIEWER_LABELS: Record<ReviewerId, string> = {
+  format: 'Thể thức',
+  legal: 'Căn cứ pháp lý',
+  content: 'Nội dung, số liệu',
+  style: 'Văn phong'
+}
+
+const STATE_LABELS: Record<ReviewerState, string> = {
+  queued: 'chờ',
+  running: 'đang rà',
+  done: 'xong',
+  error: 'lỗi'
+}
+
+const SEVERITY_LABELS: Record<Severity, { label: string; className: string }> = {
+  must_fix: { label: 'Phải sửa', className: 'bg-red-500/15 text-red-600 dark:text-red-400' },
+  should_fix: { label: 'Nên sửa', className: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' },
+  note: { label: 'Lưu ý', className: 'bg-sunken text-muted' }
+}
+
+const button =
+  'press inline-flex h-7 items-center gap-1 rounded-md border border-line bg-canvas px-2 text-[11.5px] font-medium text-muted hover:text-ink disabled:opacity-45'
+
+function hostOf(url: string): string | null {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' ? u.hostname : null
+  } catch {
+    return null
+  }
+}
+
+function summary(run: ReviewRun): string {
+  if (run.status === 'running') return 'Đang thẩm định…'
+  if (run.status === 'blocked') return 'Không thẩm định'
+  if (run.status === 'error') return 'Thẩm định lỗi'
+  return `${run.findings.length} góp ý`
+}
+
+export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
+  const { toggle, apply, undo, close } = useReviewStore()
+  return (
+    <section
+      aria-label="Kết quả thẩm định"
+      className="flex max-h-[50%] shrink-0 flex-col border-b border-line bg-surface text-[12px]"
+    >
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2">
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          {run.status === 'running' && <Loader2 className="h-3 w-3 animate-spin" />}
+          {summary(run)}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {run.undo && (
+            <button type="button" onClick={undo} className={button}>
+              Hoàn tác
+            </button>
+          )}
+          {run.status === 'done' && run.findings.some((f) => f.applicable) && (
+            <button
+              type="button"
+              onClick={apply}
+              disabled={run.selected.length === 0}
+              className="press inline-flex h-7 items-center gap-1 rounded-md bg-brand px-2.5 text-[11.5px] font-medium text-white hover:opacity-90 disabled:opacity-45"
+            >
+              <Check className="h-3 w-3" />
+              Áp dụng {run.selected.length > 0 ? run.selected.length : ''}
+            </button>
+          )}
+          <button type="button" onClick={close} className={button}>
+            <X className="h-3 w-3" />
+            {run.status === 'running' ? 'Dừng' : 'Đóng'}
+          </button>
+        </div>
+      </div>
+
+      <div className="min-h-0 overflow-y-auto px-3 pb-2">
+        <div className="flex flex-wrap gap-1.5">
+          {run.reviewers.map((r) => (
+            <span
+              key={r.id}
+              title={r.error}
+              className={`rounded-full px-2 py-0.5 text-[11px] ${
+                r.state === 'error' ? 'bg-red-500/15 text-red-600 dark:text-red-400' : 'bg-sunken text-muted'
+              }`}
+            >
+              {REVIEWER_LABELS[r.id]}: {STATE_LABELS[r.state]}
+            </span>
+          ))}
+        </div>
+
+        {run.message && <p className="mt-2 whitespace-pre-line text-red-600 dark:text-red-400">{run.message}</p>}
+        {run.failed.length > 0 && (
+          <p className="mt-2 text-red-600 dark:text-red-400">
+            Chưa thẩm định được: {run.failed.map((id) => REVIEWER_LABELS[id]).join(', ')}.
+          </p>
+        )}
+        {run.skippedAttachments.length > 0 && (
+          <p className="mt-1 text-faint">
+            Không đọc được nên không đối chiếu: {run.skippedAttachments.map((p) => p.split(/[\\/]/).pop()).join(', ')}.
+          </p>
+        )}
+        {run.dropped > 0 && (
+          <p className="mt-1 text-faint">Đã bỏ {run.dropped} góp ý vì đoạn trích không có trong văn bản.</p>
+        )}
+        {run.notice && <p className="mt-1 text-muted">{run.notice}</p>}
+
+        {run.status === 'done' && (
+          <>
+            <p className="mt-1 text-faint">Góp ý do AI đề xuất, cần cán bộ kiểm tra lại trước khi áp dụng.</p>
+            <ul className="mt-2 space-y-1.5">
+              {run.findings.map((f) => {
+                const host = f.sourceUrl ? hostOf(f.sourceUrl) : null
+                return (
+                  <li key={f.id} className="rounded-md border border-line bg-canvas p-2">
+                    <label className="flex gap-2">
+                      <input
+                        type="checkbox"
+                        checked={run.selected.includes(f.id)}
+                        disabled={!f.applicable}
+                        onChange={() => toggle(f.id)}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span className={`rounded px-1.5 py-px text-[10.5px] font-medium ${SEVERITY_LABELS[f.severity].className}`}>
+                            {SEVERITY_LABELS[f.severity].label}
+                          </span>
+                          <span className="text-[11px] text-faint">{REVIEWER_LABELS[f.reviewer]}</span>
+                          {f.unverified && <span className="text-[11px] text-amber-700 dark:text-amber-400">chưa kiểm chứng</span>}
+                          {f.conflictsWith.length > 0 && <span className="text-[11px] text-faint">trùng đoạn với góp ý khác</span>}
+                        </span>
+                        <span className="mt-1 block">{f.problem}</span>
+                        <span className="mt-1 block break-words text-faint">“{f.quote}”</span>
+                        {f.replacement !== undefined && (
+                          <span className="mt-0.5 block break-words text-emerald-700 dark:text-emerald-400">
+                            → {f.replacement}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                    {host && (
+                      <button
+                        type="button"
+                        onClick={() => void window.googleAI.openExternalUrl(f.sourceUrl!)}
+                        className="press ml-5 mt-1 text-[11px] text-brand underline"
+                      >
+                        Nguồn: {host}
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}

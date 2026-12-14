@@ -146,6 +146,31 @@ function buildLooseRegex(find: string): RegExp | null {
   }
 }
 
+/** Một đoạn khớp trong văn bản: vị trí [start, end). */
+export interface TextRange {
+  start: number
+  end: number
+}
+
+/**
+ * Mọi chỗ trong văn bản khớp với đoạn cần tìm, theo đúng cách khớp của `applyDocEdits`:
+ * nguyên văn trước, không thấy mới khớp nới lỏng.
+ */
+export function findEditRanges(content: string, find: string): TextRange[] {
+  if (!find.trim()) return []
+  const ranges: TextRange[] = []
+  for (let i = content.indexOf(find); i >= 0; i = content.indexOf(find, i + find.length)) {
+    ranges.push({ start: i, end: i + find.length })
+  }
+  if (ranges.length > 0) return ranges
+  const re = buildLooseRegex(find)
+  if (!re) return []
+  return Array.from(content.matchAll(new RegExp(re.source, 'g')), (m) => ({
+    start: m.index,
+    end: m.index + m[0].length
+  }))
+}
+
 /**
  * Áp các cặp sửa theo thứ tự. Khớp nguyên văn trước; nếu không được thì khớp nới lỏng
  * (khoảng trắng, xuống dòng, kiểu dấu gạch/ngoặc). Cặp không tìm thấy được trả về ở `failed`.

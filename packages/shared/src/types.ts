@@ -260,7 +260,9 @@ export interface AppSettings {
   useSandbox: boolean
   computerUseEnabled: boolean
   fastModelForComputerUse?: boolean
-  agyPathOverride: string
+  resourcesReady: boolean
+  /** Máy chủ eHub ID. Đặt rồi thì phải đăng nhập mới dùng được ứng dụng. Rỗng = tắt. */
+  ehubIdUrl?: string
   accountDisplayName?: string
   accountEmail?: string
   agencyProfile?: AgencyRulesProfile
@@ -271,6 +273,14 @@ export interface AppSettings {
   autoUpdateCheck?: boolean
   /** Version the user chose "Bỏ qua phiên bản này" for — automatic checks stay silent for it. */
   skippedUpdateVersion?: string
+}
+
+export interface EhubIdStatus {
+  enabled: boolean
+  user: { email: string; name: string; isAdmin: boolean } | null
+  /** Tài khoản Google eHub ID đã cấp cho agy trên máy này. */
+  googleEmail: string | null
+  error?: string
 }
 
 /** Release checker / updater state, pushed from main on `update:state`. */
@@ -589,7 +599,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   useSandbox: false,
   computerUseEnabled: true,
   fastModelForComputerUse: false,
-  agyPathOverride: '',
+  resourcesReady: false,
   agencyProfile: { ...DEFAULT_AGENCY_PROFILE },
   historyRetentionDays: 90,
   autoUpdateCheck: true

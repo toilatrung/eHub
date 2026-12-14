@@ -17,6 +17,7 @@ import type {
   InteractionRequest,
   InteractionResponse,
   OAuthFlowEvent,
+  EhubIdStatus,
   OpenedDocument,
   PersistedState,
   ProjectWorkspace,
@@ -28,6 +29,7 @@ import type {
   UpdateState,
   WorkspaceEntry
 } from '@ehub/shared/types'
+import type { ReviewEvent, ReviewRequest } from '@ehub/shared/review'
 
 const googleAIApi = {
   // Core Antigravity (agy)
@@ -50,7 +52,21 @@ const googleAIApi = {
       ipcRenderer.removeListener('interaction:request', listener)
     }
   },
-  installAgy: (): Promise<boolean> => ipcRenderer.invoke('agy:install'),
+  ehubIdStatus: (): Promise<EhubIdStatus> => ipcRenderer.invoke('ehubid:status'),
+  ehubIdLogin: (): Promise<EhubIdStatus> => ipcRenderer.invoke('ehubid:login'),
+  ehubIdLogout: (): Promise<EhubIdStatus> => ipcRenderer.invoke('ehubid:logout'),
+  ehubIdUploadCredential: (email: string): Promise<void> =>
+    ipcRenderer.invoke('ehubid:uploadCredential', email),
+  installAgy: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('agy:install'),
+  onAgyInstallProgress: (callback: (p: { received: number; total: number }) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: { received: number; total: number }): void => {
+      callback(data)
+    }
+    ipcRenderer.on('agy:installProgress', listener)
+    return () => {
+      ipcRenderer.removeListener('agy:installProgress', listener)
+    }
+  },
   loginAgy: (): Promise<boolean> => ipcRenderer.invoke('agy:login'),
   submitOAuthCode: (code: string): Promise<boolean> =>
     ipcRenderer.invoke('agy:oauthSubmit', code),
@@ -88,6 +104,19 @@ const googleAIApi = {
     ipcRenderer.on('agy:stream', listener)
     return () => {
       ipcRenderer.removeListener('agy:stream', listener)
+    }
+  },
+
+  // Thẩm định văn bản
+  startReview: (request: ReviewRequest): Promise<boolean> =>
+    ipcRenderer.invoke('review:start', request),
+  abortReview: (reviewId: string): Promise<boolean> =>
+    ipcRenderer.invoke('review:abort', reviewId),
+  onReviewEvent: (callback: (event: ReviewEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: ReviewEvent): void => callback(data)
+    ipcRenderer.on('review:event', listener)
+    return () => {
+      ipcRenderer.removeListener('review:event', listener)
     }
   },
 

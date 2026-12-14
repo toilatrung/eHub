@@ -164,13 +164,11 @@
     },
     "subtitle": "Cấu hình giao diện, ngôn ngữ và kết nối lõi AI",
     "coreSection": "Kết nối lõi AI",
-    "binaryPath": "Đường dẫn lõi agy.exe",
     "version": "Phiên bản chính thức",
     "authStatus": "Trạng thái tài khoản Google",
     "authenticated": "Đã đăng nhập tài khoản Google",
     "unauthenticated": "Chưa đăng nhập. Hãy đăng nhập tài khoản Google để dùng trợ lý.",
     "recheck": "Kiểm tra lại kết nối",
-    "installAgy": "Cài đặt lõi AI",
     "loginGoogle": "Đăng nhập tài khoản Google",
     "languageSection": "Ngôn ngữ & Phản hồi",
     "uiLanguage": "Ngôn ngữ giao diện",
@@ -186,12 +184,11 @@
     "defaultEffort": "Mức độ suy luận mặc định",
     "defaultMode": "Chế độ thực thi mặc định",
     "sandbox": "Chạy lệnh trong hộp cát an toàn (Sandbox)",
-    "sandboxDesc": "Giới hạn quyền truy cập hệ thống khi AI thực thi lệnh terminal.",
-    "customAgyPath": "Đường dẫn agy.exe tùy chỉnh (để trống để tự phát hiện)"
+    "sandboxDesc": "Giới hạn quyền truy cập hệ thống khi AI thực thi lệnh terminal."
   },
   "onboarding": {
     "missingAgyTitle": "Chưa tìm thấy lõi AI (agy.exe)",
-    "missingAgyDesc": "eGovAI cần lõi AI được cài trên máy để hoạt động. Nhấn nút bên dưới để cài đặt.",
+    "missingAgyDesc": "Tải gói tài nguyên để bật các tính năng AI.",
     "needLoginTitle": "Đăng nhập tài khoản Google",
     "needLoginDesc": "Lõi AI đã sẵn sàng nhưng chưa đăng nhập. Hãy đăng nhập tài khoản Google để liên kết."
   },
@@ -240,5 +237,31 @@
       "installFailed": "Lần cập nhật trước chưa thành công, eGovAI vẫn ở phiên bản cũ.",
       "notPackaged": "Chỉ bản đã cài đặt mới tự cập nhật được."
     }
+  },
+  "ehubid": {
+    "title": "Tài khoản eHub ID",
+    "hint": "Đăng nhập một lần, lõi AI tự dùng tài khoản Google được quản trị viên cấp.",
+    "server": "Địa chỉ máy chủ eHub ID",
+    "serverHint": "Để trống nếu cơ quan không dùng eHub ID.",
+    "save": "Lưu",
+    "login": "Đăng nhập bằng eHub ID",
+    "loggingIn": "Đang chờ đăng nhập…",
+    "logout": "Đăng xuất",
+    "google": "Tài khoản Google được cấp: {{email}}",
+    "noGoogle": "Chưa được cấp tài khoản Google. Liên hệ quản trị viên.",
+    "uploadTitle": "Nạp phiên Google lên eHub ID",
+    "uploadHint": "Đăng nhập tài khoản Google cần cấp ở mục đăng nhập AI, rồi nhập đúng email đó.",
+    "uploadGoogle": "Đăng nhập Google khác",
+    "upload": "Nạp phiên",
+    "uploaded": "Đã nạp phiên lên eHub ID."
+  },
+  "setup": {
+    "title": "Tải gói tài nguyên",
+    "desc": "eGovAI đang chuẩn bị cho lần dùng đầu tiên. Việc này tự chạy, bạn chỉ cần giữ kết nối Internet.",
+    "stepApp": "Kiểm tra và cập nhật eGovAI",
+    "stepAgy": "Cài lõi AI (agy) phiên bản mới nhất",
+    "terms": "Lõi AI được tải từ máy chủ Google, áp dụng điều khoản tại https://antigravity.google/terms",
+    "later": "Để sau",
+    "retry": "Thử lại"
   }
 }

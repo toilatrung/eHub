@@ -159,13 +159,11 @@
     },
     "subtitle": "Configure appearance, language and the AI engine",
     "coreSection": "AI engine connection",
-    "binaryPath": "agy.exe Path",
     "version": "Official Version",
     "authStatus": "Google Account Status",
     "authenticated": "Signed in with Google",
     "unauthenticated": "Not signed in. Sign in with Google to use the assistant.",
     "recheck": "Recheck Connection",
-    "installAgy": "Install AI engine",
     "loginGoogle": "Sign in with Google",
     "languageSection": "Language & Responses",
     "uiLanguage": "Interface Language",
@@ -181,12 +179,11 @@
     "defaultEffort": "Default Reasoning Effort",
     "defaultMode": "Default Execution Mode",
     "sandbox": "Run commands in Terminal Sandbox",
-    "sandboxDesc": "Restrict filesystem & network access during terminal tool execution.",
-    "customAgyPath": "Custom agy.exe path (leave empty for auto-detect)"
+    "sandboxDesc": "Restrict filesystem & network access during terminal tool execution."
   },
   "onboarding": {
     "missingAgyTitle": "AI engine (agy.exe) not found",
-    "missingAgyDesc": "eGovAI needs the AI engine installed on this computer. Click below to install it.",
+    "missingAgyDesc": "Download the resource pack to enable AI features.",
     "needLoginTitle": "Sign in with Google",
     "needLoginDesc": "The AI engine is ready but not signed in. Sign in with your Google account to connect."
   },
@@ -235,5 +232,31 @@
       "installFailed": "The last update did not complete; eGovAI is still on the old version.",
       "notPackaged": "Only the installed app can update itself."
     }
+  },
+  "ehubid": {
+    "title": "eHub ID account",
+    "hint": "Sign in once; the AI core uses the Google account your administrator assigned.",
+    "server": "eHub ID server address",
+    "serverHint": "Leave empty if your office does not use eHub ID.",
+    "save": "Save",
+    "login": "Sign in with eHub ID",
+    "loggingIn": "Waiting for sign-in…",
+    "logout": "Sign out",
+    "google": "Assigned Google account: {{email}}",
+    "noGoogle": "No Google account assigned. Contact your administrator.",
+    "uploadTitle": "Upload Google session to eHub ID",
+    "uploadHint": "Sign the AI core in to the Google account to provision, then enter that email.",
+    "uploadGoogle": "Sign in another Google account",
+    "upload": "Upload session",
+    "uploaded": "Session uploaded to eHub ID."
+  },
+  "setup": {
+    "title": "Download resource pack",
+    "desc": "eGovAI is getting ready for first use. This runs automatically; just stay connected to the Internet.",
+    "stepApp": "Check for and update eGovAI",
+    "stepAgy": "Install the latest AI engine (agy)",
+    "terms": "The AI engine is downloaded from Google and is subject to the terms at https://antigravity.google/terms",
+    "later": "Later",
+    "retry": "Retry"
   }
 }
