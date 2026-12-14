@@ -56,6 +56,11 @@ export class EhubIdService {
     return next
   }
 
+  /** Đã được cấp phiên AI hay chưa, theo phiên lưu trên máy (không gọi mạng). */
+  activated(): boolean {
+    return Boolean(this.deps.loadSession()?.googleEmail)
+  }
+
   status(): Promise<EhubIdStatus> {
     return this.serial(async () => {
       const server = normalizeServerUrl(this.deps.serverUrl())
@@ -64,15 +69,15 @@ export class EhubIdService {
         await this.clear(session)
         session = null
       }
-      if (!server) return { enabled: false, user: null, googleEmail: null }
-      if (!session) return { enabled: true, user: null, googleEmail: null }
+      if (!server) return { enabled: false, user: null, activated: false }
+      if (!session) return { enabled: true, user: null, activated: false }
       try {
         const accessToken = await this.refresh(session)
         await this.syncCredential(session, accessToken)
       } catch (error) {
         if (error instanceof SessionRejected) {
           await this.clear(session)
-          return { enabled: true, user: null, googleEmail: null, error: error.message }
+          return { enabled: true, user: null, activated: false, error: error.message }
         }
         return this.describe(session, error)
       }
@@ -97,7 +102,7 @@ export class EhubIdService {
         code_challenge_method: 'S256'
       })
       const callback = await this.deps.authorize(`${server}/authorize?${query}`)
-      if (!callback) return { enabled: true, user: null, googleEmail: null }
+      if (!callback) return { enabled: true, user: null, activated: false }
       const params = new URL(callback).searchParams
       const code = params.get('code')
       if (!code || params.get('state') !== state) throw new Error('Đăng nhập eHub ID không thành công.')
@@ -137,23 +142,7 @@ export class EhubIdService {
           .catch(() => {})
         await this.clear(session)
       }
-      return { enabled: Boolean(this.deps.serverUrl().trim()), user: null, googleEmail: null }
-    })
-  }
-
-  /** Quản trị viên: gửi phiên Google đang đăng nhập trên máy này lên eHub ID. */
-  uploadCredential(email: string): Promise<void> {
-    return this.serial(async () => {
-      const session = this.deps.loadSession()
-      if (!session?.user.isAdmin) throw new Error('Chỉ quản trị viên eHub ID được nạp phiên Google.')
-      const credential = await this.deps.credentials.read()
-      if (!credential) throw new Error('Máy này chưa đăng nhập Google trong agy.')
-      const accessToken = await this.refresh(session)
-      await this.json(`${session.server}/api/v1/agy/credential`, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, credential })
-      })
+      return { enabled: Boolean(this.deps.serverUrl().trim()), user: null, activated: false }
     })
   }
 
@@ -161,7 +150,7 @@ export class EhubIdService {
     return {
       enabled: true,
       user: session.user,
-      googleEmail: session.googleEmail ?? null,
+      activated: Boolean(session.googleEmail),
       ...(error ? { error: error instanceof Error ? error.message : String(error) } : {})
     }
   }

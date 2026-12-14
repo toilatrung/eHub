@@ -235,20 +235,17 @@
   },
   "ehubid": {
     "title": "eHub ID account",
-    "hint": "Sign in once; the AI core uses the Google account your administrator assigned.",
+    "hint": "Sign in with the eHub ID account your organisation gave you.",
     "server": "eHub ID server address",
-    "serverHint": "Leave empty if your office does not use eHub ID.",
+    "serverHint": "Your system administrator provides this address.",
     "save": "Save",
     "login": "Sign in with eHub ID",
     "loggingIn": "Waiting for sign-in…",
     "logout": "Sign out",
-    "google": "Assigned Google account: {{email}}",
-    "noGoogle": "No Google account assigned. Contact your administrator.",
-    "uploadTitle": "Upload Google session to eHub ID",
-    "uploadHint": "Sign the AI core in to the Google account to provision, then enter that email.",
-    "uploadGoogle": "Sign in another Google account",
-    "upload": "Upload session",
-    "uploaded": "Session uploaded to eHub ID."
+    "retry": "Check again",
+    "notActivated": "This account is not registered to use eGovAI. Contact your system administrator to activate the service.",
+    "aiNotReady": "AI service is not ready",
+    "aiNotReadyDesc": "Check again. If it still fails, contact your system administrator."
   },
   "setup": {
     "title": "Download resource pack",

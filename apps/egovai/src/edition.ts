@@ -9,6 +9,7 @@ const edition: Edition = {
   // Tên & cổng đã dùng từ các bản trước — giữ nguyên để không phải đăng ký lại với agy.
   mcpServerName: 'egovai-desktop',
   mcpPort: 47821,
+  requiresEhubId: true,
   tagline: 'Trợ lý AI cho cán bộ, công chức',
   updateRepo: 'toilatrung/eHub',
   installerPrefix: 'eGovAI-Setup-',

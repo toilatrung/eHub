@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
+import { adminApi } from '../api/admin.api';
 import { Shield, Clock, XCircle, AlertCircle } from 'lucide-react';
-import type { AdminSessionView } from '../../features/admin/admin.types';
+import type { AdminSessionView } from '../api/admin.types';
 
 const AdminSessionsPage: React.FC = () => {
   const [sessions, setSessions] = useState<AdminSessionView[]>([]);
@@ -79,7 +79,7 @@ const AdminSessionsPage: React.FC = () => {
                         width: '32px',
                         height: '32px',
                         backgroundColor: 'var(--color-bg-subtle)',
-                        borderRadius: '50%',
+                        borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',

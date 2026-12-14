@@ -1,7 +1,9 @@
+import { createHash, randomBytes } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 
 import { config } from '../../config/config.js';
+import { getRedisClient } from '../../infrastructure/redis/client.js';
 import { BaseError } from '../../shared/errors/index.js';
 import { auditService } from '../audit/audit.service.js';
 import type { AuditEventType } from '../audit/audit.types.js';
@@ -17,7 +19,13 @@ const ADMIN_GROUP = 'ehub:admin';
 const email = z.string().trim().toLowerCase().pipe(z.email());
 const accountBody = z.object({ email });
 // Credential Manager của Windows giới hạn 2560 byte.
-const credentialBody = z.object({ email, credential: z.base64().min(1).max(3500) });
+const enrollBody = z.object({
+  ticket: z.string().min(20).max(100),
+  credential: z.base64().min(1).max(3500),
+});
+const ENROLL_TTL_SECONDS = 600;
+const enrollKey = (ticket: string): string =>
+  `agy:enroll:${createHash('sha256').update(ticket).digest('hex')}`;
 const assignBody = z.object({ accountEmail: email.nullable() });
 
 const fail = (statusCode: number, code: string, message: string): BaseError =>
@@ -111,15 +119,50 @@ export const listGoogleAccountsHandler = handle(async (_request, response) => {
   });
 });
 
-export const createGoogleAccountHandler = handle(async (request, response) => {
+/**
+ * Bước 1 thêm tài khoản: cấp vé dùng một lần cho công cụ tạo phiên trên máy quản trị viên. Chưa lưu
+ * gì; tài khoản chỉ xuất hiện khi công cụ gửi được phiên lên (bước 2).
+ */
+export const startEnrollmentHandler = handle(async (request, response) => {
   const body = parse(accountBody, request.body);
+  encryptionKey();
+  const ticket = randomBytes(32).toString('base64url');
+  const redis = await getRedisClient();
+  await redis.set(
+    enrollKey(ticket),
+    JSON.stringify({ email: body.email, adminSub: adminSub(request) }),
+    'EX',
+    ENROLL_TTL_SECONDS,
+  );
+  response.status(201).json({ data: { ticket, expiresIn: ENROLL_TTL_SECONDS } });
+});
+
+/** Bước 2: công cụ tạo phiên gửi phiên agy kèm vé. Email lấy từ vé, không lấy từ yêu cầu. */
+export const completeEnrollmentHandler = handle(async (request, response) => {
+  const body = parse(enrollBody, request.body);
+  const expired = fail(401, 'invalid_ticket', 'Vé thêm tài khoản không hợp lệ hoặc đã hết hạn.');
+  const redis = await getRedisClient();
+  const key = enrollKey(body.ticket);
+  const stored = await redis.get(key);
+  // del trả 0 nghĩa là yêu cầu khác đã dùng vé này.
+  if (stored === null || (await redis.del(key)) === 0) throw expired;
+
+  const ticket = JSON.parse(stored) as { email: string; adminSub: string };
+  const admin = await userService.getActiveUserBySub(ticket.adminSub).catch(() => null);
+  if (!admin?.groups.includes(ADMIN_GROUP)) throw expired;
+
   await GoogleAccountModel.updateOne(
-    { email: body.email },
-    { $setOnInsert: { email: body.email } },
+    { email: ticket.email },
+    {
+      $set: {
+        credential_enc: sealCredential(body.credential, ticket.email, encryptionKey()),
+        credential_updated_at: new Date(),
+      },
+    },
     { upsert: true },
   );
-  await audit('agy.account.saved', adminSub(request), body.email);
-  response.status(201).json({ data: { email: body.email } });
+  await audit('agy.account.saved', ticket.adminSub, ticket.email);
+  response.status(201).json({ data: { email: ticket.email } });
 });
 
 export const deleteGoogleAccountHandler = handle(async (request, response) => {
@@ -143,26 +186,6 @@ export const assignGoogleAccountHandler = handle(async (request, response) => {
   }
   await audit('agy.account.assigned', adminSub(request), accountEmail ?? '', sub);
   response.json({ data: { accountEmail } });
-});
-
-/** eGovAI (đăng nhập bằng quản trị viên) gửi phiên agy đang có trên máy lên máy chủ. */
-export const uploadAgyCredentialHandler = handle(async (request, response) => {
-  const user = await desktopUser(request);
-  if (!user.isAdmin) throw fail(403, 'FORBIDDEN', 'Chỉ quản trị viên được nạp phiên Google.');
-
-  const body = parse(credentialBody, request.body);
-  await GoogleAccountModel.updateOne(
-    { email: body.email },
-    {
-      $set: {
-        credential_enc: sealCredential(body.credential, body.email, encryptionKey()),
-        credential_updated_at: new Date(),
-      },
-    },
-    { upsert: true },
-  );
-  await audit('agy.account.saved', user.sub, body.email);
-  response.json({ data: { email: body.email } });
 });
 
 /** eGovAI lấy phiên agy của chính người đang đăng nhập. */

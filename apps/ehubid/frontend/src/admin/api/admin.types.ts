@@ -1,4 +1,4 @@
-import type { UserStatus } from '../user/user.types';
+import type { UserStatus } from '../../features/user/user.types';
 
 export interface AdminUserView {
   id: string;
@@ -32,6 +32,7 @@ export interface AdminClientView {
   status: 'active' | 'disabled';
   createdAt: string;
   updatedAt: string;
+  source?: 'config';
 }
 
 export interface AdminClientWithSecret extends AdminClientView {

@@ -23,6 +23,7 @@ import type {
  * Current implementation uses 'x-admin-sub' header for context.
  */
 
+const agent = 'http://127.0.0.1:47832';
 const getAdminHeaders = (adminSub?: string) => ({
   'x-admin-sub': adminSub || 'system-admin', // Default placeholder for dev/foundation
 });
@@ -101,8 +102,35 @@ export const adminApi = {
     return response.data.data;
   },
 
-  createGoogleAccount: async (email: string) => {
-    await apiClient.post('/admin/google-accounts', { email });
+  /**
+   * Thêm hoặc nạp lại tài khoản: xin vé rồi giao cho công cụ trên máy này. Đăng nhập, dán mã và
+   * xác nhận làm ở cửa sổ riêng của công cụ, không làm trên trang máy chủ.
+   */
+  enrollGoogleAccount: async (email: string) => {
+    // Mở cửa sổ ngay trong lúc bấm, nếu không trình duyệt sẽ chặn.
+    const tool = window.open('', 'ehub-agent', 'width=520,height=640');
+    const fail = (message: string) => {
+      tool?.close();
+      return new Error(message);
+    };
+    const missing = 'Chưa thấy công cụ tạo phiên trên máy này. Chạy apps/ehubid/admin-tool/start.cmd rồi thử lại.';
+    const health = await fetch(`${agent}/health`).catch(() => null);
+    if (!health?.ok) throw fail(missing);
+    if (!tool) throw new Error('Trình duyệt đã chặn cửa sổ công cụ. Cho phép cửa sổ bật lên rồi thử lại.');
+    const { data } = await apiClient.post<{ data: { ticket: string } }>(
+      '/admin/google-accounts/enrollments',
+      { email },
+    ).catch(() => {
+      throw fail('Máy chủ chưa cấp được vé thêm tài khoản.');
+    });
+    const request = fetch(`${agent}/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, ticket: data.data.ticket }),
+    });
+    tool.location.href = `${agent}/`;
+    const response = await request;
+    if (!response.ok) throw new Error(((await response.json()) as { error: string }).error);
   },
 
   deleteGoogleAccount: async (email: string) => {

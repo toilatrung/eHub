@@ -37,52 +37,6 @@ export function EhubServerField(): React.JSX.Element {
   )
 }
 
-function UploadCredential(): React.JSX.Element {
-  const { t } = useTranslation()
-  const startGoogleOAuth = useAppStore((s) => s.startGoogleOAuth)
-  const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const upload = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    setBusy(true)
-    try {
-      await window.googleAI.ehubIdUploadCredential(email.trim())
-      setMessage(t('ehubid.uploaded'))
-    } catch (error) {
-      setMessage(String(error).replace(/^.*?Error: (?=[^:]*$)/, ''))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <form onSubmit={upload} className="space-y-2 border-t border-line pt-3">
-      <div className="text-xs font-semibold">{t('ehubid.uploadTitle')}</div>
-      <p className="text-[11px] text-muted">{t('ehubid.uploadHint')}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={() => void startGoogleOAuth()}>
-          {t('ehubid.uploadGoogle')}
-        </button>
-        <input
-          required
-          type="email"
-          aria-label="Email Google"
-          className={input}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="taikhoan@gmail.com"
-        />
-        <button type="submit" className={button} disabled={busy}>
-          {t('ehubid.upload')}
-        </button>
-      </div>
-      {message && <p className="text-xs">{message}</p>}
-    </form>
-  )
-}
-
 export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.Element {
   const { t } = useTranslation()
   const { status, busy, error, logout } = useEhubIdStore()
@@ -97,11 +51,6 @@ export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.E
               <div className="font-medium">
                 {status.user.name} · {status.user.email}
               </div>
-              <div className="mt-0.5 text-muted">
-                {status.googleEmail
-                  ? t('ehubid.google', { email: status.googleEmail })
-                  : t('ehubid.noGoogle')}
-              </div>
             </div>
             <button className={button} disabled={busy} onClick={() => void logout()}>
               {t('ehubid.logout')}
@@ -111,7 +60,6 @@ export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.E
           <EhubServerField />
         )}
         {error && <p className="text-xs text-blue-600">{error}</p>}
-        {status?.user?.isAdmin && <UploadCredential />}
       </div>
     </section>
   )

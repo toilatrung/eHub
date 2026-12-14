@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
-import type { AdminClientView } from '../../features/admin/admin.types';
+import { adminApi } from '../api/admin.api';
+import type { AdminClientView } from '../api/admin.types';
 import { Plus, Copy, AlertTriangle, RotateCw } from 'lucide-react';
 
 const AdminClientsPage: React.FC = () => {
@@ -170,6 +170,9 @@ const AdminClientsPage: React.FC = () => {
                     </div>
                   </td>
                   <td style={{ padding: '1.25rem 1.5rem', textAlign: 'right' }}>
+                    {client.source === 'config' ? (
+                      <span style={{ color: 'var(--color-text-subtle)' }}>Theo cấu hình máy chủ</span>
+                    ) : (
                     <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '1rem' }}>
                       <button
                         onClick={() => handleRotateSecret(client.clientId)}
@@ -190,6 +193,7 @@ const AdminClientsPage: React.FC = () => {
                         <span className="slider"></span>
                       </label>
                     </div>
+                    )}
                   </td>
                 </tr>
               ))}

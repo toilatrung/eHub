@@ -240,20 +240,17 @@
   },
   "ehubid": {
     "title": "Tài khoản eHub ID",
-    "hint": "Đăng nhập một lần, lõi AI tự dùng tài khoản Google được quản trị viên cấp.",
+    "hint": "Đăng nhập bằng tài khoản eHub ID do cơ quan cấp.",
     "server": "Địa chỉ máy chủ eHub ID",
-    "serverHint": "Để trống nếu cơ quan không dùng eHub ID.",
+    "serverHint": "Địa chỉ do quản trị hệ thống cung cấp.",
     "save": "Lưu",
     "login": "Đăng nhập bằng eHub ID",
     "loggingIn": "Đang chờ đăng nhập…",
     "logout": "Đăng xuất",
-    "google": "Tài khoản Google được cấp: {{email}}",
-    "noGoogle": "Chưa được cấp tài khoản Google. Liên hệ quản trị viên.",
-    "uploadTitle": "Nạp phiên Google lên eHub ID",
-    "uploadHint": "Đăng nhập tài khoản Google cần cấp ở mục đăng nhập AI, rồi nhập đúng email đó.",
-    "uploadGoogle": "Đăng nhập Google khác",
-    "upload": "Nạp phiên",
-    "uploaded": "Đã nạp phiên lên eHub ID."
+    "retry": "Kiểm tra lại",
+    "notActivated": "Tài khoản chưa được đăng ký sử dụng eGovAI, hãy liên hệ quản trị hệ thống để kích hoạt sử dụng dịch vụ",
+    "aiNotReady": "Dịch vụ AI chưa sẵn sàng",
+    "aiNotReadyDesc": "Bấm kiểm tra lại. Nếu vẫn lỗi, hãy liên hệ quản trị hệ thống."
   },
   "setup": {
     "title": "Tải gói tài nguyên",

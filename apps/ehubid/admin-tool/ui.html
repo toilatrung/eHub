@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo phiên Google · máy quản trị</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12151c; color: #e8ebf2; font: 15px/1.5 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 32px 24px; }
+  .where { color: #f2c230; font-size: 12px; font-weight: 600; }
+  h1 { margin: 4px 0 2px; font-size: 20px; }
+  #email { margin: 0 0 24px; color: #9aa3b5; overflow-wrap: anywhere; }
+  ol { list-style: none; margin: 0 0 24px; padding: 0; counter-reset: s; }
+  li { counter-increment: s; display: flex; gap: 12px; align-items: center; padding: 7px 0; color: #6f788a; }
+  li::before { content: counter(s); width: 24px; height: 24px; border: 1px solid #353b49; border-radius: 3px; display: grid; place-items: center; font-size: 12px; flex: none; }
+  li.done { color: #9aa3b5; }
+  li.done::before { content: '✓'; border-color: #2f9e63; color: #5fd096; }
+  li.now { color: #e8ebf2; font-weight: 600; }
+  li.now::before { border-color: #f2c230; color: #f2c230; }
+  input { width: 100%; padding: 11px 12px; margin-bottom: 12px; background: #1b1f29; border: 1px solid #353b49; border-radius: 3px; color: inherit; font: inherit; }
+  button { padding: 10px 16px; border: 1px solid #353b49; border-radius: 3px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary { background: #b3121b; border-color: #b3121b; color: #fff; }
+  :focus-visible { outline: 2px solid #f2c230; outline-offset: 2px; }
+  #note { margin: 0 0 16px; }
+  #note.error { color: #ff8a8a; }
+  #note.ok { color: #5fd096; }
+</style>
+</head>
+<body>
+<main>
+  <div class="where">Chạy trên máy quản trị này</div>
+  <h1>Tạo phiên Google</h1>
+  <p id="email"></p>
+  <ol>
+    <li>Đăng nhập Google</li>
+    <li>Dán mã xác thực</li>
+    <li>Xác nhận tài khoản</li>
+    <li>Lưu lên eHub ID</li>
+  </ol>
+  <p id="note" role="status"></p>
+  <form id="code" hidden>
+    <input id="value" required autocomplete="off" aria-label="Mã xác thực" placeholder="Mã xác thực từ Google">
+    <button class="primary">Gửi mã</button>
+  </form>
+  <div id="confirm" hidden>
+    <button class="primary" data-answer="yes">Đúng, lưu lên eHub ID</button>
+    <button data-answer="no">Huỷ</button>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let answered = null;
+
+  function show(job) {
+    const step = job.step === answered ? null : job.step;
+    $('email').textContent = job.email ?? '';
+    const at = job.phase === 'done' ? 4 : job.phase === 'idle' ? -1 : step === 'code' ? 1 : step === 'confirm' ? 2 : answered === 'confirm' ? 3 : answered === 'code' ? 1 : 0;
+    document.querySelectorAll('li').forEach((li, i) => {
+      li.className = i < at ? 'done' : i === at && job.phase === 'running' ? 'now' : '';
+    });
+    $('code').hidden = step !== 'code';
+    $('confirm').hidden = step !== 'confirm';
+    const note = $('note');
+    note.className = job.phase === 'error' ? 'error' : job.phase === 'done' ? 'ok' : '';
+    note.textContent =
+      job.phase === 'error' ? job.message :
+      job.phase === 'done' ? 'Đã lưu. Bạn có thể đóng cửa sổ này.' :
+      job.phase === 'idle' ? 'Bấm "Thêm tài khoản Google" trên trang quản trị để bắt đầu.' :
+      step === 'code' ? 'Sao chép mã Google vừa hiện rồi dán vào đây.' :
+      step === 'confirm' ? 'Bạn vừa đăng nhập đúng tài khoản này?' :
+      'Đang chờ. Làm tiếp trên tab Google vừa mở.';
+  }
+
+  async function answer(step, value) {
+    answered = step;
+    await fetch('/input', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }) });
+  }
+
+  $('code').addEventListener('submit', (event) => {
+    event.preventDefault();
+    answer('code', $('value').value.trim());
+    $('value').value = '';
+  });
+  $('confirm').addEventListener('click', (event) => {
+    if (event.target.dataset.answer) answer('confirm', event.target.dataset.answer);
+  });
+
+  async function poll() {
+    try {
+      const job = await (await fetch('/status')).json();
+      if (job.phase !== 'running') answered = null;
+      show(job);
+    } catch {
+      $('note').className = 'error';
+      $('note').textContent = 'Công cụ đã tắt. Chạy lại start.cmd.';
+    }
+    setTimeout(poll, 1000);
+  }
+  poll();
+</script>
+</body>
+</html>

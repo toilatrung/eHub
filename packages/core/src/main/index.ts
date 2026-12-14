@@ -159,7 +159,8 @@ const ehubId = createEhubIdService({
   onCredentialChanged: (googleEmail) => {
     oauthManager.cancel()
     agyAdapter.abortAll()
-    storageService.updateSettings({ accountEmail: googleEmail })
+    // Bản bắt buộc eHub ID không lưu hay hiển thị địa chỉ Google được cấp.
+    storageService.updateSettings({ accountEmail: edition.requiresEhubId ? '' : googleEmail })
   }
 })
 
@@ -184,13 +185,21 @@ async function ensureEOfficeRegistered(override?: string): Promise<boolean> {
 
 function registerIpcHandlers(): void {
   // ---- Antigravity Core (agy) ----
+  // Bản bắt buộc eHub ID: chưa được cấp phiên thì không chạy agy (agy có thể tự mở đăng nhập Google).
+  const agyBlocked = (): boolean => Boolean(edition.requiresEhubId) && !ehubId.activated()
+
   ipcMain.handle('agy:status', async () => {
+    if (agyBlocked()) {
+      const binaryPath = await getAgyBinaryPath()
+      return { installed: Boolean(binaryPath), binaryPath, version: null, authenticated: false, models: [], account: null }
+    }
     const s = storageService.getState().settings
-    return await checkAgyStatus(undefined, s.accountDisplayName, s.accountEmail)
+    const status = await checkAgyStatus(undefined, s.accountDisplayName, s.accountEmail)
+    return edition.requiresEhubId ? { ...status, account: null } : status
   })
 
   ipcMain.handle('agy:quota', async () => {
-    return await fetchAgyQuota()
+    return agyBlocked() ? null : await fetchAgyQuota()
   })
 
   // ---- Computer Use (vercel-labs/agent-desktop) ----
@@ -222,6 +231,7 @@ function registerIpcHandlers(): void {
   })
 
   ipcMain.handle('agy:login', async () => {
+    if (edition.requiresEhubId) return false
     const binary = await getAgyBinaryPath()
     if (!binary) return false
     oauthManager.start(
@@ -254,7 +264,6 @@ function registerIpcHandlers(): void {
   ipcMain.handle('ehubid:status', () => ehubId.status())
   ipcMain.handle('ehubid:login', () => ehubId.login())
   ipcMain.handle('ehubid:logout', () => ehubId.logout())
-  ipcMain.handle('ehubid:uploadCredential', (_event, email: string) => ehubId.uploadCredential(email))
 
   ipcMain.handle('agy:openExternalUrl', async (_event, url: string) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {

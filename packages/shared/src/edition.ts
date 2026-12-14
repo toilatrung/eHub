@@ -28,6 +28,11 @@ export interface Edition {
   updateRepo: string | null
   /** Tên tệp bộ cài trên GitHub Release, VD "eGovAI-Setup-" (+ version + ".exe"). */
   installerPrefix: string
+  /**
+   * true: bắt buộc đăng nhập bằng eHub ID đã được cấp dịch vụ; bỏ hẳn đăng nhập và thông tin
+   * tài khoản Google trên giao diện.
+   */
+  requiresEhubId?: boolean
   /** Đối tượng người dùng, chèn vào lời nhắc hệ thống. */
   audience: string
   /** Quy tắc riêng của ấn bản, nối vào lời nhắc soạn thảo (VD mẫu giáo án cho giáo viên). */
