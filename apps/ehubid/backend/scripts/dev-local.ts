@@ -6,8 +6,6 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { MongoMemoryServer } from 'mongodb-memory-server';
-
 const dataDir = resolve(import.meta.dirname, '../.local-data');
 mkdirSync(resolve(dataDir, 'mongo'), { recursive: true });
 
@@ -28,14 +26,21 @@ if (!existsSync(secretsPath)) {
 }
 const secrets = JSON.parse(readFileSync(secretsPath, 'utf8')) as Record<string, string>;
 
-const mongo = await MongoMemoryServer.create({
-  instance: { dbPath: resolve(dataDir, 'mongo'), storageEngine: 'wiredTiger', port: 27777 },
-});
+// Có sẵn MongoDB (vd chạy trong WSL) thì đặt MONGO_URI; không thì tự tải và chạy bản tạm.
+const mongoUri =
+  process.env.MONGO_URI ??
+  (
+    await (
+      await import('mongodb-memory-server')
+    ).MongoMemoryServer.create({
+      instance: { dbPath: resolve(dataDir, 'mongo'), storageEngine: 'wiredTiger', port: 27777 },
+    })
+  ).getUri('ehubid');
 
 Object.assign(process.env, {
   NODE_ENV: 'development',
   PORT: '3010',
-  MONGO_URI: mongo.getUri('ehubid'),
+  MONGO_URI: mongoUri,
   REDIS_URL: 'redis://memory.local',
   APP_BASE_URL: 'http://localhost:3010',
   OIDC_CLIENTS_JSON: JSON.stringify([

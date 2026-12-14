@@ -15,7 +15,18 @@ npm --prefix apps/ehubid/backend run dev:local
 npm --prefix apps/ehubid/frontend run dev
 ```
 
-Lần đầu, `dev:local` tải MongoDB (khoảng 880 MB) từ fastdl.mongodb.org. Redis được thay bằng bản
+Nếu Smart App Control chặn `mongod.exe` (tệp không ký số), chạy MongoDB bản Linux trong WSL (giải
+nén vào `~/ehubid-mongo`) rồi đặt biến môi trường trước khi chạy `dev:local`:
+
+```powershell
+wsl -d Ubuntu-24.04 -- bash -c "~/ehubid-mongo/bin/mongod --dbpath ~/ehubid-mongo/data --port 27777 --bind_ip 127.0.0.1"
+```
+
+```powershell
+$env:MONGO_URI = "mongodb://127.0.0.1:27777/ehubid"
+```
+
+Không đặt `MONGO_URI` thì lần đầu, `dev:local` tải MongoDB (khoảng 880 MB) từ fastdl.mongodb.org. Redis được thay bằng bản
 trong bộ nhớ. Tài khoản quản trị thử nghiệm nằm ở `backend/.local-data/secrets.json`. Frontend cần
 `frontend/.env.local` chứa `VITE_API_BASE_URL=http://localhost:3010`.
 

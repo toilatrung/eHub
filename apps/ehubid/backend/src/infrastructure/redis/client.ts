@@ -28,7 +28,9 @@ const createClient = async (): Promise<Redis> => {
   const { url } = config.infrastructure.redis;
   if (!config.app.isProduction && new URL(url).hostname === 'memory.local') {
     const { default: RedisMock } = await import('ioredis-mock');
-    return new RedisMock({ lazyConnect: true }) as unknown as Redis;
+    // Bản giả không có thuộc tính status mà /ready dùng để kiểm tra.
+    const mock = new RedisMock({ lazyConnect: true });
+    return Object.assign(mock, { status: 'ready' }) as unknown as Redis;
   }
 
   return new Redis(url, REDIS_OPTIONS);
