@@ -38,6 +38,8 @@ export interface ClientAdminView {
   updatedAt: Date;
   disabledAt?: Date | undefined;
   secretRotatedAt?: Date | undefined;
+  /** 'config': khai trong OIDC_CLIENTS_JSON, không sửa được từ trang quản trị. */
+  source?: 'config';
 }
 
 export interface ClientWithSecret {

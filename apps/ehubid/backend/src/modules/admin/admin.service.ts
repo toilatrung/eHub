@@ -5,6 +5,7 @@ import {
   type RecordAuditEventInput,
 } from '../audit/audit.service.js';
 import type { AuditEventRecord } from '../audit/audit.types.js';
+import { config } from '../../config/config.js';
 import {
   oidcClientService,
   type ClientAdminView,
@@ -24,6 +25,12 @@ import {
   type UserAdminView,
   type UserService,
 } from '../users/user.service.js';
+
+/** Tên hiển thị của các dịch vụ khai trong cấu hình máy chủ. */
+const CONFIG_CLIENT_NAMES: Record<string, string> = {
+  'ehub-desktop': 'eGovAI (ứng dụng máy tính)',
+  'ehubid-web': 'Cổng tài khoản eHub ID',
+};
 
 export interface AdminActor {
   adminSub: string;
@@ -258,7 +265,25 @@ export class AdminService {
   }
 
   async listClients(skip?: number, limit?: number): Promise<ClientAdminView[]> {
-    return oidcClientService.listClients(skip, limit);
+    const stored = await oidcClientService.listClients(skip, limit);
+    if (skip) return stored;
+    // Dịch vụ khai trong OIDC_CLIENTS_JSON không nằm trong cơ sở dữ liệu: chỉ xem, không sửa được.
+    const fromConfig = config.oidc.clients
+      .filter((client) => !stored.some((item) => item.clientId === client.clientId))
+      .map((client): ClientAdminView => ({
+        clientId: client.clientId,
+        name: CONFIG_CLIENT_NAMES[client.clientId] ?? client.clientId,
+        redirectUris: [...client.redirectUris],
+        postLogoutRedirectUris: [],
+        allowedScopes: [],
+        grantTypes: [],
+        responseTypes: [],
+        status: 'active',
+        createdAt: new Date(0),
+        updatedAt: new Date(0),
+        source: 'config',
+      }));
+    return [...fromConfig, ...stored];
   }
 
   async updateClient(

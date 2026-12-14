@@ -32,6 +32,7 @@ export interface AdminClientView {
   status: 'active' | 'disabled';
   createdAt: string;
   updatedAt: string;
+  source?: 'config';
 }
 
 export interface AdminClientWithSecret extends AdminClientView {

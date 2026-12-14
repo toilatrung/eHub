@@ -107,3 +107,34 @@
   .adm-toolbar .adm-search { width: 100%; }
   .adm-add input { width: 100%; }
 }
+
+/* Danh sách thả xuống: mũi tên riêng cho mọi trình duyệt. */
+.adm select {
+  appearance: none;
+  height: 34px;
+  padding: 0 2rem 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475467' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.625rem center;
+  color: var(--color-text-main);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.adm select:hover { border-color: #d0d5dd; }
+.adm select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.adm .adm-table select { border-style: dashed; color: var(--color-text-subtle); }
+
+/* Chrome và Edge mới cho phép tạo kiểu cả phần danh sách xổ ra. */
+@supports (appearance: base-select) {
+  .adm select,
+  .adm select::picker(select) { appearance: base-select; }
+  .adm select { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 34px; padding: 0 0.625rem 0 0.75rem; background-image: none; white-space: nowrap; }
+  .adm select option { white-space: nowrap; }
+  .adm-chip { white-space: nowrap; }
+  .adm select::picker-icon { content: ''; width: 14px; height: 14px; flex-shrink: 0; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .adm select::picker(select) { min-width: anchor-size(width); max-height: 280px; overflow-y: auto; margin-top: 4px; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #fff; box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12); }
+  .adm select option { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; padding: 0 0.625rem; border-radius: var(--radius-sm); font-size: 0.8125rem; color: var(--color-text-main); }
+  .adm select option::checkmark { display: none; }
+  .adm select option:hover, .adm select option:focus { background: var(--color-bg-subtle); outline: 0; }
+  .adm select option:checked { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 600; }
+}
