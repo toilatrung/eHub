@@ -38,7 +38,7 @@ async function signIn(ask: Ask): Promise<string | undefined> {
           console.log(event.message);
           if (event.stage === 'needs_input' && !asking) {
             asking = true;
-            console.log('Dán mã đó vào ô "Mã xác thực" trên trang quản trị.');
+            console.log('Dán mã đó vào cửa sổ "Tạo phiên Google".');
             void ask('code', prompt.signal)
               .then((code) => oauth.submitInput(code))
               .catch(() => {});

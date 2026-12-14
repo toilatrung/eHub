@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
+import { adminApi } from '../api/admin.api';
 import { ShieldCheck, RefreshCw, CheckCircle2 } from 'lucide-react';
-import type { JwksResponse } from '../../features/admin/admin.types';
+import type { JwksResponse } from '../api/admin.types';
 
 const AdminKeysPage: React.FC = () => {
   const [jwks, setJwks] = useState<JwksResponse | null>(null);

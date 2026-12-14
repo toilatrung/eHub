@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
+import { adminApi } from '../api/admin.api';
 import { Server, Database, Zap, AlertCircle, BarChart3 } from 'lucide-react';
-import type { AdminHealthStatus } from '../../features/admin/admin.types';
+import type { AdminHealthStatus } from '../api/admin.types';
 
 const AdminObservabilityPage: React.FC = () => {
   const [health, setHealth] = useState<AdminHealthStatus | null>(null);

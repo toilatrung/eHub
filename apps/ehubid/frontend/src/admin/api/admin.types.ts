@@ -1,4 +1,4 @@
-import type { UserStatus } from '../user/user.types';
+import type { UserStatus } from '../../features/user/user.types';
 
 export interface AdminUserView {
   id: string;

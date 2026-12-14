@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
-import type { AdminClientView } from '../../features/admin/admin.types';
+import { adminApi } from '../api/admin.api';
+import type { AdminClientView } from '../api/admin.types';
 import { Plus, Copy, AlertTriangle, RotateCw } from 'lucide-react';
 
 const AdminClientsPage: React.FC = () => {

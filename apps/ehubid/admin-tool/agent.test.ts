@@ -77,14 +77,20 @@ test('the admin page answers what the tool is waiting for', async () => {
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const headers = { Origin: 'http://admin.test', 'Content-Type': 'application/json' };
-  const post = (path: string, body: object) =>
-    fetch(base + path, { method: 'POST', headers, body: JSON.stringify(body) });
+  const post = (path: string, body: object, origin = base) =>
+    fetch(base + path, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   const step = async () =>
-    ((await (await fetch(`${base}/status`, { headers })).json()) as { step: string | null }).step;
+    ((await (await fetch(`${base}/status`)).json()) as { step: string | null }).step;
 
-  const enrolled = post('/enroll', { email: 'g@x', ticket: 't' });
+  const enrolled = post('/enroll', { email: 'g@x', ticket: 't' }, 'http://admin.test');
   while ((await step()) !== 'code') await new Promise((resolve) => setTimeout(resolve, 10));
+  // Trang trên máy chủ không được tự dán mã hay tự xác nhận.
+  assert.equal((await post('/input', { value: 'x' }, 'http://admin.test')).status, 403);
+  assert.match(await (await fetch(base)).text(), /Tạo phiên Google/);
   assert.equal((await post('/input', { value: 'ma-so' })).status, 200);
   assert.deepEqual(await (await enrolled).json(), { email: 'ma-so' });
   assert.equal((await post('/input', { value: 'x' })).status, 409);

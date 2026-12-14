@@ -1,7 +1,5 @@
 import React from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
 import Button from '../../shared/components/Button';
 import Input from '../../shared/components/Input';
 import Alert from '../../shared/components/Alert';
@@ -16,7 +14,6 @@ import { projectBrand } from '../../config/branding';
 
 const ProfilePage: React.FC = () => {
   const [profile, setProfile] = React.useState<UserProfile | null>(null);
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = React.useState(true);
   const [isSaving, setIsSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -296,22 +293,6 @@ const ProfilePage: React.FC = () => {
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '3rem' }}>
-        {profile.isAdmin && (
-          <Button
-            onClick={() => navigate('/admin/overview')}
-            style={{
-              justifyContent: 'center',
-              fontWeight: 700,
-              backgroundColor: 'var(--color-text-main)',
-              color: '#ffffff',
-              border: 'none'
-            }}
-          >
-            <ShieldCheck size={18} style={{ marginRight: '0.75rem' }} />
-            Trang quản trị
-          </Button>
-        )}
-
         <Button
           variant="outline"
           onClick={() => setIsPasswordModalOpen(true)}

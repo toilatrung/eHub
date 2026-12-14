@@ -43,6 +43,15 @@ Trang quản trị: http://localhost:5173/admin
 
 eGovAI chỉ **nhận** phiên, không còn chức năng nạp.
 
+## Hai giao diện quản trị
+
+| Giao diện | Địa chỉ | Việc làm được |
+|---|---|---|
+| Quản trị máy chủ | `<địa chỉ web>/admin` | Người dùng, tài khoản Google, gán tài khoản, hệ thống. Là ứng dụng riêng (`frontend/admin.html`, `frontend/src/admin`), không chung luồng với cổng người dùng. |
+| Công cụ trên máy quản trị | `http://127.0.0.1:47832` | Chỉ tạo phiên Google: dán mã, xác nhận (`admin-tool/`). |
+
+Hai trang web vẫn dùng chung cookie phiên của máy chủ eHub ID.
+
 ## Thêm tài khoản Google
 
 1. Trên máy quản trị viên (đã cài agy), chạy công cụ và để cửa sổ mở. Máy chủ ở xa thì đặt địa chỉ trước:
@@ -51,8 +60,9 @@ eGovAI chỉ **nhận** phiên, không còn chức năng nạp.
    $env:EHUB_SERVER = 'https://id.coquan.gov.vn'; $env:EHUB_ADMIN_ORIGIN = 'https://id.coquan.gov.vn'; .\apps\ehubid\admin-tool\start.cmd
    ```
 
-2. Trang quản trị › Tài khoản Google: nhập email, bấm **Thêm tài khoản Google**.
-3. Đăng nhập trên trình duyệt vừa mở. Nếu Google đưa mã xác thực, dán vào ô hiện trên trang quản trị, rồi bấm **Đúng, lưu lên eHub ID**.
+2. Trang quản trị (`/admin`, đăng nhập riêng) › Tài khoản Google: nhập email, bấm **Thêm tài khoản Google**.
+3. Cửa sổ **Tạo phiên Google** của công cụ trên máy mở ra. Đăng nhập trên tab Google, dán mã xác thực vào
+   cửa sổ đó (nếu Google đưa mã), rồi bấm **Đúng, lưu lên eHub ID**. Trang trên máy chủ không làm được hai bước này.
 4. Công cụ gửi phiên lên máy chủ. Chỉ khi đó tài khoản mới được lưu. Phiên agy sẵn có trên máy được giữ nguyên.
 5. Gán tài khoản cho người dùng. Phiên hết hiệu lực thì bấm **Nạp lại**.
 

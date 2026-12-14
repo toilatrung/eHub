@@ -24,9 +24,6 @@ import type {
  */
 
 const agent = 'http://127.0.0.1:47832';
-/** Việc công cụ tạo phiên đang chờ: dán mã, xác nhận, hoặc không chờ gì. */
-export type EnrollStep = 'code' | 'confirm' | null;
-
 const getAdminHeaders = (adminSub?: string) => ({
   'x-admin-sub': adminSub || 'system-admin', // Default placeholder for dev/foundation
 });
@@ -105,52 +102,34 @@ export const adminApi = {
     return response.data.data;
   },
 
-  /** Thêm hoặc nạp lại tài khoản: xin vé rồi giao cho công cụ tạo phiên trên máy này. */
-  enrollGoogleAccount: async (email: string, onStep: (step: EnrollStep) => void) => {
-    const missing = new Error(
-      'Chưa thấy công cụ tạo phiên trên máy này. Chạy apps/ehubid/admin-tool/start.cmd rồi thử lại.',
-    );
-    await fetch(`${agent}/health`).then(
-      (response) => {
-        if (!response.ok) throw missing;
-      },
-      () => {
-        throw missing;
-      },
-    );
+  /**
+   * Thêm hoặc nạp lại tài khoản: xin vé rồi giao cho công cụ trên máy này. Đăng nhập, dán mã và
+   * xác nhận làm ở cửa sổ riêng của công cụ, không làm trên trang máy chủ.
+   */
+  enrollGoogleAccount: async (email: string) => {
+    // Mở cửa sổ ngay trong lúc bấm, nếu không trình duyệt sẽ chặn.
+    const tool = window.open('', 'ehub-agent', 'width=520,height=640');
+    const fail = (message: string) => {
+      tool?.close();
+      return new Error(message);
+    };
+    const missing = 'Chưa thấy công cụ tạo phiên trên máy này. Chạy apps/ehubid/admin-tool/start.cmd rồi thử lại.';
+    const health = await fetch(`${agent}/health`).catch(() => null);
+    if (!health?.ok) throw fail(missing);
+    if (!tool) throw new Error('Trình duyệt đã chặn cửa sổ công cụ. Cho phép cửa sổ bật lên rồi thử lại.');
     const { data } = await apiClient.post<{ data: { ticket: string } }>(
       '/admin/google-accounts/enrollments',
       { email },
-    );
-    // Trong lúc công cụ đăng nhập, hỏi xem nó đang chờ mã hay chờ xác nhận.
-    const poll = window.setInterval(() => {
-      void fetch(`${agent}/status`)
-        .then((response) => response.json() as Promise<{ step: EnrollStep }>)
-        .then(({ step }) => onStep(step))
-        .catch(() => {});
-    }, 1000);
-    try {
-      const response = await fetch(`${agent}/enroll`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, ticket: data.data.ticket }),
-      });
-      if (!response.ok) {
-        const body = (await response.json()) as { error: string };
-        throw new Error(body.error);
-      }
-    } finally {
-      window.clearInterval(poll);
-      onStep(null);
-    }
-  },
-
-  answerEnrollment: async (value: string) => {
-    const response = await fetch(`${agent}/input`, {
+    ).catch(() => {
+      throw fail('Máy chủ chưa cấp được vé thêm tài khoản.');
+    });
+    const request = fetch(`${agent}/enroll`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value }),
+      body: JSON.stringify({ email, ticket: data.data.ticket }),
     });
+    tool.location.href = `${agent}/`;
+    const response = await request;
     if (!response.ok) throw new Error(((await response.json()) as { error: string }).error);
   },
 

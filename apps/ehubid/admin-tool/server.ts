@@ -1,11 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { join } from 'node:path';
 
-/** Việc công cụ đang chờ quản trị viên làm trên trang quản trị. */
+/** Việc công cụ đang chờ quản trị viên làm trên giao diện của chính nó. */
 export type Step = 'code' | 'confirm';
 export type Ask = (step: Step, signal?: AbortSignal) => Promise<string>;
 
 export interface AgentOptions {
-  /** Địa chỉ trang quản trị eHub ID; chỉ trang này được gọi công cụ. */
+  /** Địa chỉ trang quản trị trên máy chủ; chỉ trang này được yêu cầu thêm tài khoản. */
   adminOrigin: string;
   run: (email: string, ticket: string, ask: Ask) => Promise<string>;
 }
@@ -14,6 +16,12 @@ interface Body {
   email?: unknown;
   ticket?: unknown;
   value?: unknown;
+}
+
+interface Job {
+  email: string | null;
+  phase: 'idle' | 'running' | 'done' | 'error';
+  message: string;
 }
 
 async function readJson(request: IncomingMessage): Promise<Body> {
@@ -26,7 +34,8 @@ async function readJson(request: IncomingMessage): Promise<Body> {
 }
 
 export function createAgentServer({ adminOrigin, run }: AgentOptions): Server {
-  let busy = false;
+  const page = readFileSync(join(__dirname, 'ui.html'));
+  let job: Job = { email: null, phase: 'idle', message: '' };
   let pending: { step: Step; answer: (value: string) => void } | null = null;
 
   const ask: Ask = (step, signal) =>
@@ -48,23 +57,31 @@ export function createAgentServer({ adminOrigin, run }: AgentOptions): Server {
     });
 
   const server = createServer(async (request, response) => {
+    const address = server.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    const self = `http://127.0.0.1:${port}`;
+    const origin = request.headers.origin;
+    const route = `${request.method} ${request.url}`;
+    // Trang máy chủ chỉ được xin thêm tài khoản; dán mã và xác nhận chỉ làm trên giao diện ở máy này.
+    const remote = request.url === '/health' || request.url === '/enroll';
+    const allowed = remote
+      ? origin === adminOrigin
+      : origin === self || (origin === undefined && request.method === 'GET');
+
     const reply = (status: number, body: unknown): void => {
       response.writeHead(status, {
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store',
-        'Access-Control-Allow-Origin': adminOrigin,
-        Vary: 'Origin',
+        ...(remote ? { 'Access-Control-Allow-Origin': adminOrigin, Vary: 'Origin' } : {}),
       });
       response.end(JSON.stringify(body));
     };
 
-    // Trang web lạ (kể cả qua DNS rebinding) không được mở đăng nhập Google trên máy này.
-    const address = server.address();
-    const port = typeof address === 'object' && address ? address.port : 0;
-    if (request.headers.host !== `127.0.0.1:${port}` || request.headers.origin !== adminOrigin) {
+    // Host sai nghĩa là DNS rebinding.
+    if (request.headers.host !== `127.0.0.1:${port}` || !allowed) {
       return reply(403, { error: 'Nguồn gọi không được phép.' });
     }
-    if (request.method === 'OPTIONS') {
+    if (request.method === 'OPTIONS' && remote) {
       response.writeHead(204, {
         'Access-Control-Allow-Origin': adminOrigin,
         'Access-Control-Allow-Methods': 'GET, POST',
@@ -73,9 +90,18 @@ export function createAgentServer({ adminOrigin, run }: AgentOptions): Server {
       });
       return response.end();
     }
-    const route = `${request.method} ${request.url}`;
+    if (route === 'GET /') {
+      response.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        // Không cho trang khác nhúng để lừa bấm nút xác nhận.
+        'Content-Security-Policy':
+          "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      });
+      return response.end(page);
+    }
     if (route === 'GET /health') return reply(200, { ok: true });
-    if (route === 'GET /status') return reply(200, { step: pending?.step ?? null });
+    if (route === 'GET /status') return reply(200, { ...job, step: pending?.step ?? null });
     if (route !== 'POST /enroll' && route !== 'POST /input') {
       return reply(404, { error: 'Không có đường dẫn này.' });
     }
@@ -93,12 +119,17 @@ export function createAgentServer({ adminOrigin, run }: AgentOptions): Server {
       if (typeof email !== 'string' || typeof ticket !== 'string') {
         return reply(400, { error: 'Thiếu email hoặc vé.' });
       }
-      if (busy) return reply(409, { error: 'Đang thêm một tài khoản khác.' });
-      busy = true;
+      if (job.phase === 'running') return reply(409, { error: 'Đang thêm một tài khoản khác.' });
+      job = { email, phase: 'running', message: '' };
       try {
-        reply(201, { email: await run(email, ticket, ask) });
+        const saved = await run(email, ticket, ask);
+        job = { email: saved, phase: 'done', message: '' };
+        reply(201, { email: saved });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        job = { email, phase: 'error', message };
+        reply(400, { error: message });
       } finally {
-        busy = false;
         pending = null;
       }
     } catch (error) {

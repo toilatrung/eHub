@@ -210,21 +210,9 @@ label {
   height: 100vh;
 }
 
-.app-shell:not(.admin-mode) .auth-side-content {
+.app-shell .auth-side-content {
   margin-left: var(--auth-side-width);
   width: calc(100% - var(--auth-side-width));
-}
-
-.app-shell.admin-mode .auth-side-content {
-  margin-left: 0;
-  width: 100%;
-}
-
-.admin-content-area {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
 }
 
 .main-content {
@@ -511,7 +499,7 @@ h1, h2, h3 {
     display: none;
   }
 
-  .app-shell:not(.admin-mode) .auth-side-content {
+  .app-shell .auth-side-content {
     margin-left: 0;
     width: 100%;
   }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
+import { adminApi } from '../api/admin.api';
 import { Activity, AlertCircle, Clock, User, HardDrive } from 'lucide-react';
-import type { AdminAuditLog } from '../../features/admin/admin.types';
+import type { AdminAuditLog } from '../api/admin.types';
 
 const AdminAuditPage: React.FC = () => {
   const [logs, setLogs] = useState<AdminAuditLog[]>([]);

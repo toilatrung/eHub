@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
-import { Activity, ShieldCheck, Settings, CheckCircle2, AlertCircle } from 'lucide-react';
+import { adminApi } from '../api/admin.api';
+import { Activity, ShieldCheck, Settings } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { projectBrand } from '../../config/branding';
 
@@ -56,8 +56,8 @@ const AdminOverviewPage: React.FC = () => {
         const clients = await adminApi.listClients();
 
         setStats({
-          health: health.status === 'UP' ? 'healthy' : 'degraded',
-          readiness: readiness.status === 'READY' ? 'ready' : 'not-ready',
+          health: health.status === 'ok' ? 'healthy' : 'degraded',
+          readiness: readiness.status === 'ready' ? 'ready' : 'not-ready',
           clients: clients.length.toString(),
         });
       } catch {
@@ -102,61 +102,6 @@ const AdminOverviewPage: React.FC = () => {
         />
       </div>
 
-      <section style={{ marginTop: '3rem' }}>
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--color-text-main)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Activity size={18} />
-          Tóm tắt vận hành
-        </h3>
-
-        <div style={{
-          backgroundColor: 'var(--color-surface)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--color-border)',
-          overflow: 'hidden'
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ backgroundColor: 'var(--color-bg-subtle)' }}>
-              <tr>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 600 }}>Dịch vụ</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 600 }}>Endpoint</th>
-                <th style={{ padding: '1rem 1.5rem', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-subtle)', fontWeight: 600 }}>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style={{ borderTop: '1px solid var(--color-border)' }}>
-                <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>API nền</td>
-                <td style={{ padding: '1rem 1.5rem', color: 'var(--color-text-subtle)', fontFamily: 'monospace' }}>/health</td>
-                <td style={{ padding: '1rem 1.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-success)' }}>
-                    <CheckCircle2 size={16} />
-                    <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>ĐANG HOẠT ĐỘNG</span>
-                  </div>
-                </td>
-              </tr>
-              <tr style={{ borderTop: '1px solid var(--color-border)' }}>
-                <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>Cấu hình OIDC</td>
-                <td style={{ padding: '1rem 1.5rem', color: 'var(--color-text-subtle)', fontFamily: 'monospace' }}>/jwks</td>
-                <td style={{ padding: '1rem 1.5rem' }}>
-                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-success)' }}>
-                    <CheckCircle2 size={16} />
-                    <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>KHẢ DỤNG</span>
-                  </div>
-                </td>
-              </tr>
-              <tr style={{ borderTop: '1px solid var(--color-border)' }}>
-                <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>Luồng nhật ký</td>
-                <td style={{ padding: '1rem 1.5rem', color: 'var(--color-text-subtle)', fontFamily: 'monospace' }}>Internal</td>
-                <td style={{ padding: '1rem 1.5rem' }}>
-                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-subtle)' }}>
-                    <AlertCircle size={16} />
-                    <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>ĐANG GIÁM SÁT</span>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   );
 };

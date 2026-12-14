@@ -7,11 +7,9 @@ import { EgovMark, EhubWordmark } from '../shared/components/Brand';
 
 const App: React.FC = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
-  const [pathname, setPathname] = useState(router.state.location.pathname);
 
   useEffect(() => {
-    const unsubscribe = router.subscribe((state) => {
-      setPathname(state.location.pathname);
+    const unsubscribe = router.subscribe(() => {
       setIsHelpOpen(false);
     });
 
@@ -25,20 +23,16 @@ const App: React.FC = () => {
     setIsHelpOpen(false);
   };
 
-  const isAdmin = pathname.startsWith('/admin');
   
   return (
-    <div className={`app-shell ${isAdmin ? 'admin-mode' : ''}`} onClick={() => isHelpOpen && setIsHelpOpen(false)}>
-      {!isAdmin && (
+    <div className="app-shell" onClick={() => isHelpOpen && setIsHelpOpen(false)}>
         <aside className="auth-side-brand" aria-hidden="true">
           <EgovMark size={176} variant="reverse" />
           <EhubWordmark />
           <p className="auth-side-tagline">Một tài khoản cho eGovAI và các phần mềm eHub.</p>
         </aside>
-      )}
 
       <div className="auth-side-content">
-        {!isAdmin && (
           <header style={{ 
             display: 'flex', 
             justifyContent: 'flex-end', 
@@ -99,16 +93,12 @@ const App: React.FC = () => {
               )}
             </div>
           </header>
-        )}
 
-        <main className={isAdmin ? 'admin-content-area' : 'main-content'}>
-          {!isAdmin && (
+        <main className="main-content">
             <div className="auth-form-logo"><EgovMark size={72} /></div>
-          )}
           <RouterProvider router={router} />
         </main>
 
-        {!isAdmin && (
           <footer style={{ 
             marginTop: 'auto',
             padding: '2rem', 
@@ -119,7 +109,6 @@ const App: React.FC = () => {
           }}>
             &copy; {projectBrand.name} &middot; Tài khoản dùng chung cho các phần mềm eHub
           </footer>
-        )}
       </div>
     </div>
   );

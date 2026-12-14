@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
-import type { AdminUserView } from '../../features/admin/admin.types';
+import { adminApi } from '../api/admin.api';
+import type { AdminUserView } from '../api/admin.types';
 import { Users, Plus, AlertCircle, ShieldCheck, Mail, ShieldAlert } from 'lucide-react';
 
 const AdminUsersPage: React.FC = () => {
