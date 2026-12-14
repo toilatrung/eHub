@@ -3,7 +3,6 @@
  * gọi vào đây khi bấm "Thêm tài khoản Google".
  */
 import { spawn } from 'node:child_process';
-import { createInterface } from 'node:readline/promises';
 
 import {
   checkAgyStatus,
@@ -13,35 +12,34 @@ import {
 import { normalizeServerUrl } from '../../../packages/core/src/main/services/ehubid/ehubIdService';
 import { windowsCredentialStore } from '../../../packages/core/src/main/services/ehubid/winCredential';
 import { enroll } from './enroll';
-import { createAgentServer } from './server';
+import { createAgentServer, type Ask } from './server';
 
 const PORT = 47832;
 const serverUrl = normalizeServerUrl(process.env.EHUB_SERVER ?? 'http://localhost:3010');
 const adminOrigin = new URL(process.env.EHUB_ADMIN_ORIGIN ?? 'http://localhost:5173').origin;
-
-const console_ = createInterface({ input: process.stdin, output: process.stdout });
-const ask = (question: string, signal?: AbortSignal): Promise<string> =>
-  console_.question(question, { signal: signal ?? AbortSignal.timeout(180_000) });
 
 const openBrowser = (url: string): void => {
   // Không qua cmd.exe: URL có ký tự & và đến từ đầu ra của agy.
   if (url.startsWith('https://')) spawn('rundll32', ['url.dll,FileProtocolHandler', url]);
 };
 
-async function signIn(): Promise<string | undefined> {
+async function signIn(ask: Ask): Promise<string | undefined> {
   const binary = await getAgyBinaryPath();
   if (!binary) throw new Error('Máy này chưa có lõi AI agy. Cài eGovAI hoặc agy trước.');
   const oauth = new GoogleOAuthManager();
   const prompt = new AbortController();
+  let asking = false;
   try {
     return await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Quá thời gian đăng nhập Google.')), 240_000);
+      const timer = setTimeout(() => reject(new Error('Quá thời gian đăng nhập Google.')), 360_000);
       oauth.start(
         binary,
         (event) => {
           console.log(event.message);
-          if (event.stage === 'needs_input') {
-            void ask('Dán mã xác thực: ', prompt.signal)
+          if (event.stage === 'needs_input' && !asking) {
+            asking = true;
+            console.log('Dán mã đó vào ô "Mã xác thực" trên trang quản trị.');
+            void ask('code', prompt.signal)
               .then((code) => oauth.submitInput(code))
               .catch(() => {});
           }
@@ -82,14 +80,14 @@ async function upload(ticket: string, credential: string): Promise<string> {
 
 createAgentServer({
   adminOrigin,
-  run: async (email, ticket) => {
+  run: async (email, ticket, ask) => {
     console.log(`\nThêm tài khoản ${email}. Đăng nhập trên trình duyệt vừa mở.`);
     const saved = await enroll(
       {
         credentials: windowsCredentialStore(),
-        signIn,
+        signIn: () => signIn(ask),
         verify: async () => (await checkAgyStatus()).authenticated,
-        confirm: async (question) => /^c/iu.test((await ask(`${question} (c/K) `)).trim()),
+        confirm: async () => (await ask('confirm')) === 'yes',
         upload,
       },
       email,

@@ -69,3 +69,24 @@ test('only the admin origin may start an enrollment', async () => {
   assert.equal(runs, 1);
   server.close();
 });
+
+test('the admin page answers what the tool is waiting for', async () => {
+  const server = createAgentServer({
+    adminOrigin: 'http://admin.test',
+    run: async (_email, _ticket, ask) => ask('code'),
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const headers = { Origin: 'http://admin.test', 'Content-Type': 'application/json' };
+  const post = (path: string, body: object) =>
+    fetch(base + path, { method: 'POST', headers, body: JSON.stringify(body) });
+  const step = async () =>
+    ((await (await fetch(`${base}/status`, { headers })).json()) as { step: string | null }).step;
+
+  const enrolled = post('/enroll', { email: 'g@x', ticket: 't' });
+  while ((await step()) !== 'code') await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal((await post('/input', { value: 'ma-so' })).status, 200);
+  assert.deepEqual(await (await enrolled).json(), { email: 'ma-so' });
+  assert.equal((await post('/input', { value: 'x' })).status, 409);
+  server.close();
+});

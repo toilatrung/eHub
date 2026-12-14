@@ -23,6 +23,10 @@ import type {
  * Current implementation uses 'x-admin-sub' header for context.
  */
 
+const agent = 'http://127.0.0.1:47832';
+/** Việc công cụ tạo phiên đang chờ: dán mã, xác nhận, hoặc không chờ gì. */
+export type EnrollStep = 'code' | 'confirm' | null;
+
 const getAdminHeaders = (adminSub?: string) => ({
   'x-admin-sub': adminSub || 'system-admin', // Default placeholder for dev/foundation
 });
@@ -102,8 +106,7 @@ export const adminApi = {
   },
 
   /** Thêm hoặc nạp lại tài khoản: xin vé rồi giao cho công cụ tạo phiên trên máy này. */
-  enrollGoogleAccount: async (email: string) => {
-    const agent = 'http://127.0.0.1:47832';
+  enrollGoogleAccount: async (email: string, onStep: (step: EnrollStep) => void) => {
     const missing = new Error(
       'Chưa thấy công cụ tạo phiên trên máy này. Chạy apps/ehubid/admin-tool/start.cmd rồi thử lại.',
     );
@@ -119,15 +122,36 @@ export const adminApi = {
       '/admin/google-accounts/enrollments',
       { email },
     );
-    const response = await fetch(`${agent}/enroll`, {
+    // Trong lúc công cụ đăng nhập, hỏi xem nó đang chờ mã hay chờ xác nhận.
+    const poll = window.setInterval(() => {
+      void fetch(`${agent}/status`)
+        .then((response) => response.json() as Promise<{ step: EnrollStep }>)
+        .then(({ step }) => onStep(step))
+        .catch(() => {});
+    }, 1000);
+    try {
+      const response = await fetch(`${agent}/enroll`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, ticket: data.data.ticket }),
+      });
+      if (!response.ok) {
+        const body = (await response.json()) as { error: string };
+        throw new Error(body.error);
+      }
+    } finally {
+      window.clearInterval(poll);
+      onStep(null);
+    }
+  },
+
+  answerEnrollment: async (value: string) => {
+    const response = await fetch(`${agent}/input`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, ticket: data.data.ticket }),
+      body: JSON.stringify({ value }),
     });
-    if (!response.ok) {
-      const body = (await response.json()) as { error: string };
-      throw new Error(body.error);
-    }
+    if (!response.ok) throw new Error(((await response.json()) as { error: string }).error);
   },
 
   deleteGoogleAccount: async (email: string) => {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { adminApi } from '../../features/admin/admin.api';
+import { adminApi, type EnrollStep } from '../../features/admin/admin.api';
 import type { AdminUserView, GoogleAccountView } from '../../features/admin/admin.types';
 
 const cell: React.CSSProperties = { padding: '0.875rem 1.25rem', textAlign: 'left' };
@@ -22,6 +22,8 @@ const AdminGoogleAccountsPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  const [step, setStep] = useState<EnrollStep>(null);
+  const [code, setCode] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -55,7 +57,7 @@ const AdminGoogleAccountsPage: React.FC = () => {
     setAdding(accountEmail);
     setError(null);
     try {
-      await adminApi.enrollGoogleAccount(accountEmail);
+      await adminApi.enrollGoogleAccount(accountEmail, setStep);
       setEmail('');
       await load();
     } catch (err) {
@@ -70,12 +72,20 @@ const AdminGoogleAccountsPage: React.FC = () => {
     void enroll(email.trim());
   };
 
+  const answer = (value: string) => {
+    setStep(null);
+    setCode('');
+    adminApi.answerEnrollment(value).catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : 'Chưa gửi được cho công cụ.');
+    });
+  };
+
   return (
     <div>
       <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 0.5rem' }}>Tài khoản Google</h1>
       <p style={{ color: 'var(--color-text-subtle)', marginTop: 0 }}>
         Thêm tài khoản Google rồi gán cho người dùng. Cần chạy công cụ tạo phiên trên máy này: trình
-        duyệt sẽ mở trang đăng nhập Google, bạn xác nhận ở cửa sổ công cụ. Tài khoản chỉ được lưu khi
+        duyệt sẽ mở trang đăng nhập Google, mã xác thực và bước xác nhận làm ngay tại đây. Tài khoản chỉ được lưu khi
         phiên đã gửi lên thành công; eHub ID không nhận mật khẩu Google.
       </p>
       {error && <p style={{ color: 'var(--color-error)' }}>{error}</p>}
@@ -97,6 +107,44 @@ const AdminGoogleAccountsPage: React.FC = () => {
           {adding !== null ? 'Đang chờ đăng nhập…' : 'Thêm tài khoản Google'}
         </button>
       </form>
+
+      {step === 'code' && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            answer(code.trim());
+          }}
+          style={{ ...card, padding: '1.25rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}
+        >
+          <input
+            required
+            autoFocus
+            autoComplete="off"
+            aria-label="Mã xác thực"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Dán mã xác thực Google vào đây"
+            style={{ ...field, width: '420px' }}
+          />
+          <button type="submit" style={{ ...field, cursor: 'pointer', fontWeight: 600 }}>
+            Gửi mã
+          </button>
+        </form>
+      )}
+      {step === 'confirm' && (
+        <div style={{ ...card, padding: '1.25rem' }}>
+          <p style={{ marginTop: 0 }}>Bạn vừa đăng nhập đúng tài khoản {adding}?</p>
+          <button
+            onClick={() => answer('yes')}
+            style={{ ...field, cursor: 'pointer', fontWeight: 600, marginRight: '0.5rem' }}
+          >
+            Đúng, lưu lên eHub ID
+          </button>
+          <button onClick={() => answer('no')} style={{ ...field, cursor: 'pointer' }}>
+            Huỷ
+          </button>
+        </div>
+      )}
 
       <div style={card}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>

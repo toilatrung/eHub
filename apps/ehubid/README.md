@@ -52,7 +52,7 @@ eGovAI chỉ **nhận** phiên, không còn chức năng nạp.
    ```
 
 2. Trang quản trị › Tài khoản Google: nhập email, bấm **Thêm tài khoản Google**.
-3. Đăng nhập trên trình duyệt vừa mở, rồi gõ `c` trong cửa sổ công cụ để xác nhận.
+3. Đăng nhập trên trình duyệt vừa mở. Nếu Google đưa mã xác thực, dán vào ô hiện trên trang quản trị, rồi bấm **Đúng, lưu lên eHub ID**.
 4. Công cụ gửi phiên lên máy chủ. Chỉ khi đó tài khoản mới được lưu. Phiên agy sẵn có trên máy được giữ nguyên.
 5. Gán tài khoản cho người dùng. Phiên hết hiệu lực thì bấm **Nạp lại**.
 
