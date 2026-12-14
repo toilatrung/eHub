@@ -128,7 +128,7 @@ describe('tích hợp prompt / quyền', () => {
     } as never)
     expect(p).toContain('máy chủ MCP `eoffice`')
     expect(p).toContain('`docs_apply`')
-    expect(p).not.toContain(LEGACY_MCP_SERVER_NAME)
+    expect(p).not.toContain(`máy chủ MCP \`${LEGACY_MCP_SERVER_NAME}\``)
     expect(describeEOfficeTools([join(root, 'a.pdf')], true)).toContain('`pdf_read`')
     expect(describeEOfficeTools([join(root, 'a.pdf')], false)).toBeNull()
     const without = buildComposedPrompt({ prompt: 'x', projectPath: root } as never)

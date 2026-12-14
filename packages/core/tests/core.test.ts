@@ -311,22 +311,37 @@ describe('buildComposedPrompt', () => {
     expect(out).toContain('Soạn kế hoạch năm học')
   })
 
-  it('passes --dangerously-skip-permissions only when computerUseEnabled is on and mode is not plan', () => {
+  it('never passes --dangerously-skip-permissions and denies commands in every chat mode', () => {
     const base = {
       conversationId: 'c1',
       messageId: 'm1',
       projectPath: 'C:\\proj',
       prompt: 'Mở Chrome tra cứu'
     }
-    expect(buildAgyCliArgs({ ...base, computerUseEnabled: true })).toContain(
-      '--dangerously-skip-permissions'
-    )
-    expect(buildAgyCliArgs({ ...base, computerUseEnabled: false })).not.toContain(
-      '--dangerously-skip-permissions'
-    )
-    expect(buildAgyCliArgs({ ...base, computerUseEnabled: true, mode: 'plan' })).not.toContain(
-      '--dangerously-skip-permissions'
-    )
+    for (const computerUseEnabled of [true, false]) {
+      for (const mode of ['default', 'plan', 'accept-edits'] as const) {
+        const args = buildAgyCliArgs({ ...base, computerUseEnabled, mode })
+        expect(args).not.toContain('--dangerously-skip-permissions')
+        const { allow, deny } = JSON.parse(args[args.indexOf('--settings') + 1]).permissions
+        expect(deny).toEqual(expect.arrayContaining(['command(*)', 'unsandboxed(*)', 'execute_url(*)']))
+        // Chỉ "Tự sửa tệp" mới được ghi tệp mà không hỏi.
+        expect(deny.includes('write_file(*)')).toBe(mode !== 'accept-edits')
+        expect(allow.some((rule: string) => rule.startsWith('command('))).toBe(false)
+        // Công cụ điều khiển máy vẫn được phép sẵn (máy chủ MCP tự hỏi phê duyệt).
+        expect(allow.includes('mcp(egovai-desktop/desktop_click)')).toBe(computerUseEnabled)
+      }
+    }
+  })
+
+  it('tells the agent what is blocked, depending on the chat mode', () => {
+    const base = { conversationId: 'c1', messageId: 'm1', projectPath: 'C:\\proj', prompt: 'x' }
+    expect(buildComposedPrompt(base as never)).toContain('Công cụ ghi/sửa tệp của lõi cũng bị chặn')
+    const edits = buildComposedPrompt({ ...base, mode: 'accept-edits' } as never)
+    expect(edits).toContain('chặn chạy lệnh')
+    expect(edits).not.toContain('Công cụ ghi/sửa tệp của lõi cũng bị chặn')
+    // Không chạy được lệnh nên ứng dụng đưa sẵn danh sách tệp ở lượt đầu của phiên.
+    expect(edits).toContain('Tệp trong thư mục dự án')
+    expect(buildComposedPrompt(base as never, { omitSessionPreamble: true })).toBe('x')
   })
 })
 

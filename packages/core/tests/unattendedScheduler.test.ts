@@ -64,8 +64,9 @@ describe('lượt không người duyệt', () => {
     expect(allow).toContain('mcp(eoffice/docs_read)')
   })
 
-  it('lượt có người dùng không bị thêm luật chặn', () => {
-    expect(permissions({ ...payload, unattended: false }).deny).toBeUndefined()
+  it('lượt có người dùng chỉ bị chặn theo luật trò chuyện, không chặn công cụ MCP', () => {
+    const { deny } = permissions({ ...payload, unattended: false })
+    expect(deny!.some((rule) => rule.startsWith('mcp('))).toBe(false)
   })
 
   it('lời nhắc có quy tắc chỉ đọc và danh sách tệp, không mời hỏi lại', () => {

@@ -21,7 +21,7 @@ import {
   type SkillItem
 } from '@ehub/shared/types'
 import i18n from '../i18n'
-import { buildReplayPrompt } from '../utils/conversationTools'
+import { buildReplayPrompt, deniedActionsNote } from '../utils/conversationTools'
 import {
   LIVE_DRAFT_TAB_ID,
   deriveLiveDraftTitle,
@@ -1257,7 +1257,11 @@ export const useAppStore = create<AppState>((set, get) => ({
                 usage: event.usage ?? msg.usage,
                 status: 'done' as const,
                 // Ghi chú tạm ("đang thử lại…") không còn đúng khi đã xong.
-                ...(msg.statusNoteTransient ? { statusNote: undefined, statusNoteTransient: undefined } : {})
+                ...(msg.statusNoteTransient ? { statusNote: undefined, statusNoteTransient: undefined } : {}),
+                // Thao tác bị từ chối có thể làm lượt dừng giữa chừng — không để trả lời trống trơn.
+                ...(event.deniedActions?.length
+                  ? { statusNote: deniedActionsNote(event.deniedActions), statusNoteTransient: undefined }
+                  : {})
               }
             }
 
