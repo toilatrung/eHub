@@ -12,13 +12,13 @@ export interface ReviewMaterial {
 
 const ROLES: Record<ReviewerId, { task: string; tools: string }> = {
   format: {
-    task: 'Rà THỂ THỨC và kỹ thuật trình bày theo Nghị định 30/2020/NĐ-CP: quốc hiệu, tiêu ngữ, tên cơ quan, số và ký hiệu, địa danh và ngày tháng, tên loại và trích yếu, quyền hạn và chức vụ người ký, nơi nhận. Văn bản đang ở dạng Markdown nên KHÔNG nhận xét phông chữ, cỡ chữ, lề.',
+    task: 'Rà THỂ THỨC và kỹ thuật trình bày theo Nghị định 30/2020/NĐ-CP: quốc hiệu, tiêu ngữ, tên cơ quan, số và ký hiệu, địa danh và ngày tháng, tên loại và trích yếu, quyền hạn và chức vụ người ký, nơi nhận. Văn bản đang ở dạng Markdown nên KHÔNG nhận xét phông chữ, cỡ chữ, chữ đậm, chữ nghiêng, gạch chân, căn lề hay khoảng cách dòng.',
     tools: 'Không dùng công cụ nào.'
   },
   legal: {
-    task: 'Kiểm tra CĂN CỨ PHÁP LÝ: từng văn bản được viện dẫn có đúng số, ký hiệu, ngày, cơ quan ban hành, tên gọi và còn hiệu lực không. Mỗi góp ý phải kèm sourceUrl là trang gốc (https) đã tra được; KHÔNG dùng link chuyển hướng của công cụ tìm kiếm (vertexaisearch.cloud.google.com); không có địa chỉ trang gốc thì vẫn nêu nhưng để trống sourceUrl.',
+    task: 'Kiểm tra CĂN CỨ PHÁP LÝ: từng văn bản được viện dẫn có đúng số, ký hiệu, ngày, cơ quan ban hành, tên gọi và còn hiệu lực không. Mỗi góp ý phải kèm sourceUrl là địa chỉ trang gốc (https) xuất hiện trong kết quả tìm kiếm, không tự ghép địa chỉ; KHÔNG dùng link chuyển hướng của công cụ tìm kiếm (vertexaisearch.cloud.google.com); không có địa chỉ trang gốc thì vẫn nêu nhưng để trống sourceUrl.',
     tools:
-      'Chỉ dùng search_web và read_url_content. Khi tìm kiếm CHỈ dùng số hiệu và tên văn bản pháp luật; KHÔNG đưa tên người, tên địa phương, số liệu hay câu chữ của dự thảo vào truy vấn.'
+      'Chỉ dùng search_web (không mở được trang). Khi tìm kiếm CHỈ dùng số hiệu và tên văn bản pháp luật; KHÔNG đưa tên người, tên địa phương, số liệu hay câu chữ của dự thảo vào truy vấn.'
   },
   content: {
     task: 'Rà NỘI DUNG và SỐ LIỆU: mâu thuẫn giữa các phần, phép cộng và tỷ lệ sai, thiếu đơn vị chủ trì hoặc thời hạn, mốc thời gian vô lý, số liệu lệch so với tệp kèm. Không nhận xét chính tả hay thể thức.',

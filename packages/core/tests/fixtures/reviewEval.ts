@@ -43,7 +43,7 @@ function letter(p: Parts): string {
   ].join('\n')
 }
 
-const END = 'Ủy ban nhân dân xã yêu cầu các đơn vị nghiêm túc triển khai thực hiện./.'
+const END = 'Ủy ban nhân dân xã yêu cầu nghiêm túc triển khai thực hiện./.'
 
 export const EVAL_CASES: EvalCase[] = [
   {

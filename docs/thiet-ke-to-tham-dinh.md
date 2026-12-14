@@ -1,6 +1,6 @@
 # Thiết kế: Tổ thẩm định văn bản (multi-agent)
 
-Ngày: 14/12/2026 · Trạng thái: đang triển khai (xong bước 1 đến 3) · Áp dụng: lõi chung, bật cho eGovAI trước
+Ngày: 14/12/2026 · Trạng thái: đang triển khai (xong bước 1 đến 4) · Áp dụng: lõi chung, bật cho eGovAI trước
 
 ## 1. Mục tiêu
 
@@ -58,7 +58,7 @@ Câu hỏi thử: Nghị định 30/2020/NĐ-CP ban hành ngày nào, kèm `--js
 - Cờ: `--input-format stream-json --output-format stream-json --json-schema <tệp> --model <đã chọn> --print-timeout <giới hạn>`.
 - Mỗi tác nhân chạy trong một thư mục tạm rỗng, không phải thư mục dự án; xong thì xoá.
 - Văn bản và tệp kèm (đã trích thành chữ) gửi qua stdin.
-- Lời nhắc luôn ghi: không chạy lệnh, không tạo tệp, không mở trình duyệt. Tác nhân pháp lý chỉ dùng `search_web`, `read_url_content`.
+- Lời nhắc luôn ghi: không chạy lệnh, không tạo tệp, không mở trình duyệt. Tác nhân pháp lý chỉ dùng `search_web` (đã thử: `read_url_content` không khả dụng trong cấu hình này).
 
 Lời nhắc và thư mục rỗng **không phải** là hàng rào bảo mật. Hàng rào là danh sách cấm.
 
@@ -177,13 +177,29 @@ Nếu người dùng sửa văn bản trong lúc thẩm định, khi áp dụng 
 | 1 | `review.ts` và `mergeFindings` (**xong**) | Test: đoạn không khớp, trùng, xung đột, pháp lý thiếu nguồn |
 | 2 | `runReviewer`, bộ điều phối (**xong**) | Test với `spawn` giả: JSON thiếu, quá giờ, huỷ, giới hạn song song, chặn độ mật |
 | 3 | IPC, store, giao diện (**xong**) | Chạy thật: thẩm định một công văn mẫu, áp và hoàn tác |
-| 4 | Chỉnh lời nhắc trên bộ mẫu | 10 dự thảo có lỗi cài sẵn; ghi tỷ lệ bắt đúng và báo nhầm |
+| 4 | Chỉnh lời nhắc trên bộ mẫu (**xong một vòng**) | 10 dự thảo có lỗi cài sẵn; ghi tỷ lệ bắt đúng và báo nhầm |
 
 **Chạy thật sau bước 2 (14/12/2026, một lần, chế độ Đầy đủ, dự thảo 3 dòng):** 122 giây, không tác nhân nào lỗi, bắt đủ 4 lỗi cài sẵn (sai ngày nghị định, cộng sai, sai chính tả, ngày 31/11). Hai góp ý bị bỏ vì đoạn trích không khớp. Tác nhân pháp lý trả link chuyển hướng nên góp ý của nó bị hạ xuống "chưa kiểm chứng". Sau đó đã chỉnh lời nhắc cho hai điểm này, **chưa chạy lại**.
 
 **Sau bước 3:** đã bấm thử trên bản build với thư mục dữ liệu tạm (chế độ Nhanh): thẩm định, chọn, áp dụng, hoàn tác đều chạy. Lần đó 6 góp ý bị bỏ; sau khi tách tiêu đề khỏi khối dự thảo trong lời nhắc, một lần đo lại cho 0 góp ý không khớp.
 
 Khác với thiết kế: chuỗi giao diện viết thẳng tiếng Việt như phần còn lại của tab Tài liệu (chưa đưa vào i18n); hộp xác nhận là dải ngay dưới thanh công cụ.
+
+**Đo ở bước 4 (14/12/2026, 10 dự thảo tự soạn, 16 lỗi cài sẵn, chế độ Đầy đủ, mỗi lần một lượt):**
+
+| | Đo nền | Sau khi chỉnh |
+|---|---|---|
+| Bắt được | 16/16 | 16/16 |
+| Sửa tự động được | 9 | 9 |
+| Góp ý ngoài lỗi cài sẵn | 14 | 5 |
+| Đoạn trích sai | 0 | 0 |
+| Tác nhân lỗi | 0 | 0 |
+
+Đã chỉnh: cấm tác nhân thể thức bắt lỗi chữ đậm, nghiêng, căn lề; bỏ `read_url_content`; sửa câu kết trong bộ mẫu (gọi "các đơn vị" cho các thôn). Vì bộ mẫu cũng đổi, mức giảm 14 → 5 không hoàn toàn do lời nhắc. Kết quả tác nhân nội dung được dùng lại từ đo nền.
+
+Giới hạn: bộ mẫu nhỏ, lỗi rõ ràng, do chính người viết lời nhắc soạn, chưa có văn bản thật. Tác nhân pháp lý phát hiện đúng cả 3 lỗi viện dẫn nhưng không lần nào kèm nguồn, nên cả 3 bị hạ xuống "Lưu ý · chưa kiểm chứng".
+
+Chạy lại: `REVIEW_EVAL=<tệp.json> npx vitest run reviewEval`.
 
 ## 11. Phương án đã cân nhắc
 
