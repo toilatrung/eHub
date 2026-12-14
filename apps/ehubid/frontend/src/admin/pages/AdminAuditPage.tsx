@@ -126,7 +126,7 @@ const AdminAuditPage: React.FC = () => {
                       <div style={{
                         width: '8px',
                         height: '8px',
-                        borderRadius: '50%',
+                        borderRadius: 'var(--radius-sm)',
                         backgroundColor: log.outcome === 'success' ? 'var(--color-success)' : 'var(--color-error)'
                       }}></div>
                       <span style={{ fontSize: '0.875rem', color: 'var(--color-text-main)' }}>{getOutcomeLabel(log.outcome)}</span>

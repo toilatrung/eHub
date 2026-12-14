@@ -14,13 +14,13 @@
   #email { margin: 0 0 24px; color: #9aa3b5; overflow-wrap: anywhere; }
   ol { list-style: none; margin: 0 0 24px; padding: 0; counter-reset: s; }
   li { counter-increment: s; display: flex; gap: 12px; align-items: center; padding: 7px 0; color: #6f788a; }
-  li::before { content: counter(s); width: 24px; height: 24px; border: 1px solid #353b49; border-radius: 50%; display: grid; place-items: center; font-size: 12px; flex: none; }
+  li::before { content: counter(s); width: 24px; height: 24px; border: 1px solid #353b49; border-radius: 3px; display: grid; place-items: center; font-size: 12px; flex: none; }
   li.done { color: #9aa3b5; }
   li.done::before { content: '✓'; border-color: #2f9e63; color: #5fd096; }
   li.now { color: #e8ebf2; font-weight: 600; }
   li.now::before { border-color: #f2c230; color: #f2c230; }
-  input { width: 100%; padding: 11px 12px; margin-bottom: 12px; background: #1b1f29; border: 1px solid #353b49; border-radius: 6px; color: inherit; font: inherit; }
-  button { padding: 10px 16px; border: 1px solid #353b49; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  input { width: 100%; padding: 11px 12px; margin-bottom: 12px; background: #1b1f29; border: 1px solid #353b49; border-radius: 3px; color: inherit; font: inherit; }
+  button { padding: 10px 16px; border: 1px solid #353b49; border-radius: 3px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
   button.primary { background: #b3121b; border-color: #b3121b; color: #fff; }
   :focus-visible { outline: 2px solid #f2c230; outline-offset: 2px; }
   #note { margin: 0 0 16px; }

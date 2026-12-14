@@ -79,7 +79,7 @@ const AdminSessionsPage: React.FC = () => {
                         width: '32px',
                         height: '32px',
                         backgroundColor: 'var(--color-bg-subtle)',
-                        borderRadius: '50%',
+                        borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',

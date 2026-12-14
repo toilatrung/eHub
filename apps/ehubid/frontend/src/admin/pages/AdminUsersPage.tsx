@@ -165,8 +165,7 @@ const AdminUsersPage: React.FC = () => {
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--color-border)',
           overflow: 'hidden',
-          boxShadow: 'var(--shadow-sm)'
-        }}>
+                  }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr style={{ backgroundColor: 'var(--color-bg-subtle)', borderBottom: '1px solid var(--color-border)' }}>
