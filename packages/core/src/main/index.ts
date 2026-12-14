@@ -159,7 +159,8 @@ const ehubId = createEhubIdService({
   onCredentialChanged: (googleEmail) => {
     oauthManager.cancel()
     agyAdapter.abortAll()
-    storageService.updateSettings({ accountEmail: googleEmail })
+    // Bản bắt buộc eHub ID không lưu hay hiển thị địa chỉ Google được cấp.
+    storageService.updateSettings({ accountEmail: edition.requiresEhubId ? '' : googleEmail })
   }
 })
 
@@ -186,7 +187,8 @@ function registerIpcHandlers(): void {
   // ---- Antigravity Core (agy) ----
   ipcMain.handle('agy:status', async () => {
     const s = storageService.getState().settings
-    return await checkAgyStatus(undefined, s.accountDisplayName, s.accountEmail)
+    const status = await checkAgyStatus(undefined, s.accountDisplayName, s.accountEmail)
+    return edition.requiresEhubId ? { ...status, account: null } : status
   })
 
   ipcMain.handle('agy:quota', async () => {
@@ -222,6 +224,7 @@ function registerIpcHandlers(): void {
   })
 
   ipcMain.handle('agy:login', async () => {
+    if (edition.requiresEhubId) return false
     const binary = await getAgyBinaryPath()
     if (!binary) return false
     oauthManager.start(

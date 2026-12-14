@@ -1,6 +1,8 @@
 import { PanelLeft, PanelRight, AlertCircle, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../stores/useAppStore'
+import edition from '@ehub/edition'
+import { useEhubIdStore } from '../../stores/useEhubIdStore'
 import { EditionMark as EgovMark, EditionWordmark as EgovWordmark } from '../brand/EditionMark'
 
 function getInitials(name?: string, email?: string): string {
@@ -30,6 +32,11 @@ export function TitleBar(): React.JSX.Element {
 
   const activeProject = projects.find((p) => p.id === activeProjectId)
   const ready = Boolean(agyStatus?.installed && agyStatus?.authenticated)
+  const ehubUser = useEhubIdStore((s) => s.status?.user)
+  const account = edition.requiresEhubId
+    ? { displayName: ehubUser?.name, email: ehubUser?.email }
+    : { displayName: agyStatus?.account?.displayName, email: agyStatus?.account?.email }
+  const accountTitle = `${account.displayName ?? (edition.requiresEhubId ? '' : 'Tài khoản Google')}${account.email ? ` (${account.email})` : ''}`
 
   return (
     <header className="app-drag flex h-11 shrink-0 select-none items-center gap-2.5 border-b border-line bg-surface px-3 pr-36 text-ink">
@@ -58,7 +65,7 @@ export function TitleBar(): React.JSX.Element {
           onClick={() => setActiveView('settings')}
           title={
             ready
-              ? `${agyStatus?.account?.displayName ?? 'Tài khoản Google'}${agyStatus?.account?.email ? ` (${agyStatus.account.email})` : ''} · ${agyStatus?.models.length ?? 0} mô hình`
+              ? `${accountTitle} · ${agyStatus?.models.length ?? 0} mô hình`
               : undefined
           }
           className={`press flex items-center gap-2 rounded-full py-1 text-[12px] font-medium ${
@@ -77,17 +84,21 @@ export function TitleBar(): React.JSX.Element {
           ) : ready ? (
             <>
               <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
-                {getInitials(agyStatus?.account?.displayName, agyStatus?.account?.email)}
+                {getInitials(account.displayName, account.email)}
                 <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-ok ring-2 ring-surface" />
               </span>
               <span className="max-w-[190px] truncate">
-                {agyStatus?.account?.email || agyStatus?.account?.displayName || t('app.connected')}
+                {account.email || account.displayName || t('app.connected')}
               </span>
             </>
           ) : (
             <>
               <AlertCircle className="h-3 w-3" />
-              <span>{agyStatus?.installed ? t('app.notAuthenticated') : t('app.notInstalled')}</span>
+              <span>
+                {!agyStatus?.installed
+                  ? t('app.notInstalled')
+                  : t(edition.requiresEhubId ? 'ehubid.aiNotReady' : 'app.notAuthenticated')}
+              </span>
             </>
           )}
         </button>

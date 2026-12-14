@@ -5,6 +5,7 @@ import { Sidebar } from './components/layout/Sidebar'
 import { ResourceSetup } from './components/onboarding/ResourceSetup'
 import { EhubIdGate } from './components/onboarding/EhubIdGate'
 import { OnboardingBanner } from './components/onboarding/OnboardingBanner'
+import edition from '@ehub/edition'
 import { GoogleOAuthModal } from './components/onboarding/GoogleOAuthModal'
 import { InteractivePromptBar } from './components/interaction/InteractivePromptBar'
 import { ChatCanvas } from './components/chat/ChatCanvas'
@@ -103,7 +104,7 @@ export function App(): React.JSX.Element {
         {auxOpen && <AuxiliaryPane />}
       </div>
 
-      <GoogleOAuthModal />
+      {!edition.requiresEhubId && <GoogleOAuthModal />}
       <EhubIdGate />
       <ResourceSetup />
       <UpdateBanner />

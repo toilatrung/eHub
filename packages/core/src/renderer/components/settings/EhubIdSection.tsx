@@ -51,11 +51,6 @@ export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.E
               <div className="font-medium">
                 {status.user.name} · {status.user.email}
               </div>
-              <div className="mt-0.5 text-muted">
-                {status.googleEmail
-                  ? t('ehubid.google', { email: status.googleEmail })
-                  : t('ehubid.noGoogle')}
-              </div>
             </div>
             <button className={button} disabled={busy} onClick={() => void logout()}>
               {t('ehubid.logout')}

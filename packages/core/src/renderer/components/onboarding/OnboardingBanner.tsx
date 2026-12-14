@@ -1,6 +1,8 @@
 import { AlertTriangle, Download, LogIn, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import edition from '@ehub/edition'
 import { useAppStore } from '../../stores/useAppStore'
+import { useEhubIdStore } from '../../stores/useEhubIdStore'
 
 export function OnboardingBanner(): React.JSX.Element | null {
   const { t } = useTranslation()
@@ -26,12 +28,12 @@ export function OnboardingBanner(): React.JSX.Element | null {
           <div className="font-semibold">
             {!agyStatus.installed
               ? t('onboarding.missingAgyTitle')
-              : t('onboarding.needLoginTitle')}
+              : t(edition.requiresEhubId ? 'ehubid.aiNotReady' : 'onboarding.needLoginTitle')}
           </div>
           <div className="mt-0.5 opacity-85">
             {!agyStatus.installed
               ? t('onboarding.missingAgyDesc')
-              : t('onboarding.needLoginDesc')}
+              : t(edition.requiresEhubId ? 'ehubid.aiNotReadyDesc' : 'onboarding.needLoginDesc')}
           </div>
         </div>
       </div>
@@ -45,7 +47,7 @@ export function OnboardingBanner(): React.JSX.Element | null {
             <Download className="h-3.5 w-3.5" />
             <span>{t('setup.title')}</span>
           </button>
-        ) : (
+        ) : edition.requiresEhubId ? null : (
           <button
             onClick={() => void startGoogleOAuth()}
             className="press flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white transition hover:bg-blue-500"
@@ -56,7 +58,9 @@ export function OnboardingBanner(): React.JSX.Element | null {
         )}
 
         <button
-          onClick={() => void refreshAgyStatus()}
+          onClick={() =>
+            void (edition.requiresEhubId ? useEhubIdStore.getState().refresh() : refreshAgyStatus())
+          }
           className={`press flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-medium transition ${
             isLight
               ? 'border-amber-300 bg-surface text-amber-900 hover:bg-amber-100'

@@ -1,4 +1,3 @@
-import edition from '@ehub/edition'
 import { useEffect, useMemo, useState } from 'react'
 import { curateModels } from '@ehub/shared/aiPresets'
 import {
@@ -27,6 +26,8 @@ import {
 } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
 import { EhubIdSection } from './EhubIdSection'
+import { useEhubIdStore } from '../../stores/useEhubIdStore'
+import edition from '@ehub/edition'
 import { computeTokenStats, formatCompactTokens } from '../../utils/tokenStats'
 import { AboutPage } from './AboutPage'
 import { McpConfigSection } from './McpConfigSection'
@@ -51,6 +52,7 @@ export function SettingsView(): React.JSX.Element {
     startGoogleOAuth,
     openSetup
   } = useAppStore()
+  const ehubUser = useEhubIdStore((s) => s.status?.user)
   const [showAbout, setShowAbout] = useState(false)
   const [desktopWindows, setDesktopWindows] = useState<DesktopWindowItem[] | null>(null)
   const [scanningWindows, setScanningWindows] = useState(false)
@@ -185,7 +187,7 @@ export function SettingsView(): React.JSX.Element {
               >
                 <div className="flex items-center justify-between">
                   <div className="text-faint">Tài khoản đang sử dụng</div>
-                  {agyStatus?.authenticated && !editingProfile && (
+                  {!edition.requiresEhubId && agyStatus?.authenticated && !editingProfile && (
                     <button
                       onClick={() => setEditingProfile(true)}
                       className="press flex items-center gap-1 text-[11px] font-medium text-blue-500 hover:text-blue-400"
@@ -196,7 +198,12 @@ export function SettingsView(): React.JSX.Element {
                   )}
                 </div>
 
-                {agyStatus?.authenticated ? (
+                {edition.requiresEhubId ? (
+                  <div className="mt-1.5 min-w-0">
+                    <div className="truncate font-semibold">{ehubUser?.name ?? '—'}</div>
+                    <div className="truncate text-[11px] text-faint">{ehubUser?.email}</div>
+                  </div>
+                ) : agyStatus?.authenticated ? (
                   editingProfile ? (
                     <div className="mt-2 space-y-2">
                       <input
@@ -274,7 +281,7 @@ export function SettingsView(): React.JSX.Element {
                   <span>{t('setup.title')}</span>
                 </button>
               )}
-              {agyStatus?.installed && (
+              {!edition.requiresEhubId && agyStatus?.installed && (
                 <button
                   onClick={() => void startGoogleOAuth()}
                   className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
@@ -325,7 +332,7 @@ export function SettingsView(): React.JSX.Element {
               <div className="space-y-2.5">
                 {loadingQuota && !quota ? (
                   <div className="rounded-xl border border-line bg-canvas p-4 text-center text-xs text-faint">
-                    Đang tải hạn mức (Quota) trực tiếp từ máy chủ Google...
+                    Đang tải hạn mức (Quota) trực tiếp từ máy chủ...
                   </div>
                 ) : quota && quota.groups.length > 0 ? (
                   <div className="space-y-2.5">

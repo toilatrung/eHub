@@ -278,8 +278,8 @@ export interface AppSettings {
 export interface EhubIdStatus {
   enabled: boolean
   user: { email: string; name: string; isAdmin: boolean } | null
-  /** Tài khoản Google eHub ID đã cấp cho agy trên máy này. */
-  googleEmail: string | null
+  /** Quản trị viên đã cấp dịch vụ AI cho tài khoản này. */
+  activated: boolean
   error?: string
 }
 
