@@ -154,7 +154,7 @@ function createWindow(): void {
 }
 
 const ehubId = createEhubIdService({
-  serverUrl: () => storageService.getState().settings.ehubIdUrl ?? '',
+  serverUrl: () => storageService.getState().settings.ehubIdUrl || edition.ehubIdUrl || '',
   parent: () => mainWindow,
   onCredentialChanged: (googleEmail) => {
     oauthManager.cancel()

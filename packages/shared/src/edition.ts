@@ -33,6 +33,8 @@ export interface Edition {
    * tài khoản Google trên giao diện.
    */
   requiresEhubId?: boolean
+  /** Địa chỉ máy chủ eHub ID đóng sẵn trong bộ cài; người dùng nhập địa chỉ khác thì dùng địa chỉ đó. */
+  ehubIdUrl?: string
   /** Đối tượng người dùng, chèn vào lời nhắc hệ thống. */
   audience: string
   /** Quy tắc riêng của ấn bản, nối vào lời nhắc soạn thảo (VD mẫu giáo án cho giáo viên). */
