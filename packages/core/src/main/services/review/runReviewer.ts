@@ -23,7 +23,7 @@ export const REVIEWER_DENY = [
   'execute_url(*)'
 ]
 
-export function buildReviewerArgs(modelId?: string): string[] {
+export function buildReviewerArgs(modelId?: string, schema: object = REVIEW_SCHEMA): string[] {
   return [
     '--input-format',
     'stream-json',
@@ -32,7 +32,7 @@ export function buildReviewerArgs(modelId?: string): string[] {
     '--settings',
     JSON.stringify({ permissions: { deny: REVIEWER_DENY } }),
     '--json-schema',
-    JSON.stringify(REVIEW_SCHEMA),
+    JSON.stringify(schema),
     ...(modelId ? ['--model', modelId] : [])
   ]
 }
@@ -46,20 +46,32 @@ export interface RunReviewerOptions {
   spawnFn?: typeof spawn
 }
 
+/** Một lượt `agy` với khuôn và bộ đọc kết quả riêng (Chủ tọa dùng khuôn biên bản). */
+export interface RunStructuredOptions<T> extends RunReviewerOptions {
+  schema: object
+  /** Trả null khi `structured_output` sai khuôn. */
+  parse: (output: unknown) => T | null
+}
+
 interface ResultLine {
   event?: string
   result?: { status?: string; response?: string; error?: string; structured_output?: unknown }
 }
 
 /** Ném lỗi khi bị dừng, quá giờ hoặc không có `structured_output` đúng khuôn. */
-export async function runReviewer(options: RunReviewerOptions): Promise<RawFinding[]> {
+export function runReviewer(options: RunReviewerOptions): Promise<RawFinding[]> {
+  return runStructured({ ...options, schema: REVIEW_SCHEMA, parse: parseFindings })
+}
+
+/** Cùng hàng rào quyền và thư mục tạm rỗng cho mọi loại tác nhân. */
+export async function runStructured<T>(options: RunStructuredOptions<T>): Promise<T> {
   const { signal, timeoutMs } = options
   if (signal.aborted) throw new Error('Đã dừng.')
   // Thư mục rỗng, không phải thư mục dự án.
   const cwd = mkdtempSync(join(tmpdir(), 'ehub-review-'))
   try {
-    return await new Promise<RawFinding[]>((resolve, reject) => {
-      const child = (options.spawnFn ?? spawn)(options.binaryPath, buildReviewerArgs(options.modelId), {
+    return await new Promise<T>((resolve, reject) => {
+      const child = (options.spawnFn ?? spawn)(options.binaryPath, buildReviewerArgs(options.modelId, options.schema), {
         cwd,
         windowsHide: true,
         env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
@@ -94,8 +106,8 @@ export async function runReviewer(options: RunReviewerOptions): Promise<RawFindi
         read(buffer.flush())
         if (failure) return reject(new Error(failure))
         if (result?.status === 'SUCCESS') {
-          const findings = parseFindings(result.structured_output)
-          if (findings) return resolve(findings)
+          const parsed = options.parse(result.structured_output)
+          if (parsed !== null) return resolve(parsed)
         }
         reject(
           new Error(

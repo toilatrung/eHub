@@ -2,11 +2,20 @@
 import { randomUUID } from 'crypto'
 import { basename } from 'path'
 import {
+  agentsForDepth,
+  CHAIR_DEPTHS,
+  CHAIR_ID,
+  isReviewDepth,
   mergeFindings,
+  MINUTES_SCHEMA,
+  normalizeIncidents,
+  parseMinutes,
   REVIEWERS_BY_DEPTH,
+  type AgentId,
   type RawFinding,
   type ReviewerId,
   type ReviewEvent,
+  type ReviewMinutes,
   type ReviewRequest
 } from '@ehub/shared/review'
 import { formatVietnameseDate } from '../agent/agyAdapter'
@@ -19,8 +28,8 @@ import {
   scanAttachmentsForClassification,
   type ClassificationHit
 } from '../security/classificationGuard'
-import { buildReviewerPrompt, type ReviewMaterial } from './reviewerPrompts'
-import { runReviewer, type RunReviewerOptions } from './runReviewer'
+import { buildChairPrompt, buildReviewerPrompt, type ReviewMaterial } from './reviewerPrompts'
+import { runReviewer, runStructured, type RunReviewerOptions } from './runReviewer'
 
 export interface ReviewOrchestratorDeps {
   resolveBinary: () => Promise<string | null>
@@ -28,6 +37,8 @@ export interface ReviewOrchestratorDeps {
   /** Mô hình khác để thử một lần khi máy chủ quá tải. */
   pickFallbackModel?: (binaryPath: string, current?: string) => Promise<string | undefined>
   run?: (options: RunReviewerOptions) => Promise<RawFinding[]>
+  /** Chạy Chủ tọa; trả `structured_output` thô, bộ điều phối tự kiểm tra bằng `parseMinutes`. */
+  runChair?: (options: RunReviewerOptions) => Promise<unknown>
   maxConcurrent?: number
   timeoutMs?: number
 }
@@ -71,11 +82,19 @@ export class ReviewOrchestrator {
   ): Promise<void> {
     const { reviewId } = request
     const base = { project: request.projectPath, conversationId: request.conversationId }
+    // Yêu cầu đến từ renderer qua IPC: kiểm tra lại thay vì tin kiểu TypeScript.
+    if (!isReviewDepth(request.depth)) throw new Error('Chế độ thẩm định không hợp lệ.')
+    const incidents = request.depth === 'incident' ? normalizeIncidents(request.incidents) : []
+    if (request.depth === 'incident' && incidents.length === 0) {
+      throw new Error('Chế độ mô phỏng sự cố cần ít nhất một sự cố.')
+    }
 
     // Quét độ mật cả nội dung dự thảo lẫn tệp kèm trước khi khởi chạy bất kỳ tác nhân nào.
     const scan = await scanAttachmentsForClassification(request.attachments)
     const hits: ClassificationHit[] = [...scan.hits]
-    const stamp = detectSecretStamp(`${request.title}\n${request.content}`)
+    // Quét sự cố ở dạng người dùng gõ (chưa làm sạch): dấu độ mật thường nằm đầu dòng.
+    const rawIncidents = request.depth === 'incident' ? (request.incidents ?? []).filter((x) => typeof x === 'string') : []
+    const stamp = detectSecretStamp(`${request.title}\n${request.content}\n${rawIncidents.join('\n')}`)
     if (stamp) hits.unshift({ path: '', name: request.title || 'Dự thảo', ...stamp })
 
     const attachments: ReviewMaterial['attachments'][number][] = []
@@ -110,12 +129,17 @@ export class ReviewOrchestrator {
     if (!binaryPath) throw new Error('Chưa cài đặt lõi AI (agy.exe).')
 
     const reviewers = REVIEWERS_BY_DEPTH[request.depth]
+    const withChair = CHAIR_DEPTHS.includes(request.depth)
     this.deps.audit.log({
       ...base,
       event: 'review_started',
-      summary: `Thẩm định “${request.title}” với ${reviewers.length} tác nhân`,
+      summary: `Thẩm định “${request.title}” với ${reviewers.length + (withChair ? 1 : 0)} tác nhân`,
       files: request.attachments,
-      details: { depth: request.depth, reviewers: reviewers.join(',') }
+      details: {
+        depth: request.depth,
+        reviewers: agentsForDepth(request.depth).join(','),
+        ...(incidents.length ? { incidents: incidents.length } : {})
+      }
     })
 
     const material: ReviewMaterial = {
@@ -123,12 +147,15 @@ export class ReviewOrchestrator {
       content: request.content,
       attachments,
       today: formatVietnameseDate(new Date()),
-      nonce: randomUUID()
+      nonce: randomUUID(),
+      incidents
     }
     const results: { reviewer: ReviewerId; findings: RawFinding[] }[] = []
     const failed: ReviewerId[] = []
 
-    for (const reviewer of reviewers) emit({ type: 'reviewer', reviewId, reviewer, state: 'queued' })
+    for (const agent of agentsForDepth(request.depth)) {
+      emit({ type: 'reviewer', reviewId, reviewer: agent, state: 'queued' })
+    }
     await Promise.all(
       reviewers.map(async (reviewer) => {
         await this.acquire()
@@ -136,6 +163,7 @@ export class ReviewOrchestrator {
           if (signal.aborted) return
           emit({ type: 'reviewer', reviewId, reviewer, state: 'running' })
           const findings = await this.runWithFallback(
+            this.deps.run ?? runReviewer,
             binaryPath,
             buildReviewerPrompt(reviewer, material),
             request.modelId,
@@ -159,22 +187,94 @@ export class ReviewOrchestrator {
     // Thứ tự cố định theo vai, không theo tác nhân nào xong trước.
     results.sort((a, b) => reviewers.indexOf(a.reviewer) - reviewers.indexOf(b.reviewer))
     const merged = mergeFindings(request.content, results)
+
+    // Chủ tọa chạy sau cùng, chỉ khi có ít nhất một tác nhân xong để có gì mà tổng hợp.
+    let minutes: ReviewMinutes | undefined
+    let chairError: string | undefined
+    if (withChair && results.length > 0) {
+      const outcome = await this.runChair(
+        { binaryPath, request, material, merged: merged.findings, failed, signal },
+        emit
+      )
+      if (signal.aborted) return emit({ type: 'aborted', reviewId })
+      minutes = outcome.minutes
+      chairError = outcome.error
+    } else if (withChair) {
+      chairError = 'Không có tác nhân nào chạy xong nên không lập được biên bản.'
+      emit({ type: 'reviewer', reviewId, reviewer: CHAIR_ID, state: 'error', error: chairError })
+    }
+
     this.deps.audit.log({
       ...base,
       event: 'review_finished',
       summary: `Thẩm định xong: ${merged.findings.length} góp ý, ${failed.length} tác nhân lỗi`,
-      details: { findings: merged.findings.length, failed: failed.join(',') }
+      details: {
+        findings: merged.findings.length,
+        failed: failed.join(','),
+        ...(minutes ? { verdict: minutes.verdict } : {}),
+        ...(chairError ? { chairFailed: true } : {})
+      }
     })
-    emit({ type: 'done', reviewId, ...merged, failed, skippedAttachments: skipped })
+    emit({
+      type: 'done',
+      reviewId,
+      ...merged,
+      failed,
+      skippedAttachments: skipped,
+      ...(minutes ? { minutes } : {}),
+      ...(chairError ? { chairError } : {})
+    })
   }
 
-  private async runWithFallback(
+  private async runChair(
+    ctx: {
+      binaryPath: string
+      request: ReviewRequest
+      material: ReviewMaterial
+      merged: Parameters<typeof buildChairPrompt>[1]
+      failed: ReviewerId[]
+      signal: AbortSignal
+    },
+    emit: (event: ReviewEvent) => void
+  ): Promise<{ minutes?: ReviewMinutes; error?: string }> {
+    const { reviewId } = ctx.request
+    const agent: AgentId = CHAIR_ID
+    await this.acquire()
+    try {
+      if (ctx.signal.aborted) return {}
+      emit({ type: 'reviewer', reviewId, reviewer: agent, state: 'running' })
+      const run =
+        this.deps.runChair ??
+        ((o: RunReviewerOptions) =>
+          runStructured<unknown>({ ...o, schema: MINUTES_SCHEMA, parse: (x) => x ?? null }))
+      const raw = await this.runWithFallback(
+        run,
+        ctx.binaryPath,
+        buildChairPrompt(ctx.material, ctx.merged, ctx.failed),
+        ctx.request.modelId,
+        ctx.signal
+      )
+      const minutes = parseMinutes(raw, ctx.merged, ctx.failed)
+      if (!minutes) throw new Error('Chủ tọa không trả biên bản đúng khuôn.')
+      emit({ type: 'reviewer', reviewId, reviewer: agent, state: 'done' })
+      return { minutes }
+    } catch (err) {
+      if (ctx.signal.aborted) return {}
+      const error = err instanceof Error ? err.message : String(err)
+      emit({ type: 'reviewer', reviewId, reviewer: agent, state: 'error', error })
+      return { error }
+    } finally {
+      this.release()
+    }
+  }
+
+  private async runWithFallback<T>(
+    run: (options: RunReviewerOptions) => Promise<T>,
     binaryPath: string,
     prompt: string,
     modelId: string | undefined,
     signal: AbortSignal
-  ): Promise<RawFinding[]> {
-    const run = this.deps.run ?? runReviewer
+  ): Promise<T> {
     const options = { binaryPath, prompt, modelId, signal, timeoutMs: this.deps.timeoutMs ?? 240_000 }
     try {
       return await run(options)

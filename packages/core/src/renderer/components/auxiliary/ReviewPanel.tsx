@@ -1,12 +1,18 @@
-import { Check, Loader2, X } from 'lucide-react'
-import type { ReviewerId, ReviewerState, Severity } from '@ehub/shared/review'
+import { Check, FileDown, Loader2, X } from 'lucide-react'
+import {
+  AGENT_LABELS as REVIEWER_LABELS,
+  conflictPairs,
+  VERDICT_LABELS,
+  type ReviewerState,
+  type Severity,
+  type Verdict
+} from '@ehub/shared/review'
 import { useReviewStore, type ReviewRun } from '../../stores/useReviewStore'
 
-const REVIEWER_LABELS: Record<ReviewerId, string> = {
-  format: 'Thể thức',
-  legal: 'Căn cứ pháp lý',
-  content: 'Nội dung, số liệu',
-  style: 'Văn phong'
+const VERDICT_CLASS: Record<Verdict, string> = {
+  approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+  approved_with_changes: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+  rejected: 'bg-red-500/15 text-red-600 dark:text-red-400'
 }
 
 const STATE_LABELS: Record<ReviewerState, string> = {
@@ -42,7 +48,9 @@ function summary(run: ReviewRun): string {
 }
 
 export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
-  const { toggle, apply, undo, close } = useReviewStore()
+  const { toggle, apply, undo, close, exportMinutes } = useReviewStore()
+  const conflicts = run.status === 'done' ? conflictPairs(run.findings).filter((c) => c.crossAgent) : []
+  const byId = new Map(run.allFindings.map((f) => [f.id, f]))
   return (
     <section
       aria-label="Kết quả thẩm định"
@@ -54,6 +62,12 @@ export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
           {summary(run)}
         </span>
         <div className="flex items-center gap-1.5">
+          {run.minutes && (
+            <button type="button" onClick={() => void exportMinutes()} className={button}>
+              <FileDown className="h-3 w-3" />
+              Xuất biên bản
+            </button>
+          )}
           {run.undo && (
             <button type="button" onClick={undo} className={button}>
               Hoàn tác
@@ -92,6 +106,17 @@ export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
           ))}
         </div>
 
+        {run.depth === 'incident' && run.incidents.length > 0 && (
+          <div className="mt-2 text-muted">
+            <span className="font-medium">Sự cố mô phỏng:</span>
+            <ol className="ml-4 list-decimal">
+              {run.incidents.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+
         {run.message && <p className="mt-2 whitespace-pre-line text-red-600 dark:text-red-400">{run.message}</p>}
         {run.failed.length > 0 && (
           <p className="mt-2 text-red-600 dark:text-red-400">
@@ -107,6 +132,69 @@ export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
           <p className="mt-1 text-faint">Đã bỏ {run.dropped} góp ý vì đoạn trích không có trong văn bản.</p>
         )}
         {run.notice && <p className="mt-1 text-muted">{run.notice}</p>}
+
+        {run.status === 'done' && run.chairError && (
+          <p className="mt-2 text-red-600 dark:text-red-400">
+            Chủ tọa chưa lập được biên bản: {run.chairError}
+          </p>
+        )}
+        {run.status === 'done' && run.minutes && (
+          <section aria-label="Biên bản của Chủ tọa" className="mt-2 rounded-md border border-line bg-canvas p-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-medium">Biên bản thẩm định</span>
+              <span className={`rounded px-1.5 py-px text-[10.5px] font-medium ${VERDICT_CLASS[run.minutes.verdict]}`}>
+                {VERDICT_LABELS[run.minutes.verdict]}
+              </span>
+            </div>
+            <p className="mt-1 whitespace-pre-line">{run.minutes.reason}</p>
+            {run.minutes.warning && (
+              <p className="mt-1 text-amber-700 dark:text-amber-400">{run.minutes.warning}</p>
+            )}
+            {run.minutes.priorities.length > 0 && (
+              <ol className="mt-1.5 ml-4 list-decimal space-y-0.5">
+                {run.minutes.priorities.map((p) => {
+                  const f = byId.get(p.findingId)
+                  return (
+                    <li key={p.findingId}>
+                      {p.action}
+                      {f && (
+                        <span className="text-faint">
+                          {' '}
+                          ({SEVERITY_LABELS[f.severity].label}, {REVIEWER_LABELS[f.reviewer]})
+                        </span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+          </section>
+        )}
+        {conflicts.length > 0 && (
+          <section aria-label="Xung đột giữa các tác nhân" className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-2">
+            <span className="font-medium text-amber-700 dark:text-amber-400">
+              Xung đột giữa các tác nhân ({conflicts.length}) — chỉ chọn được một bên
+            </span>
+            <ul className="mt-1 space-y-1.5">
+              {conflicts.map((c) => {
+                const a = byId.get(c.a)
+                const b = byId.get(c.b)
+                if (!a || !b) return null
+                return (
+                  <li key={`${c.a}|${c.b}`}>
+                    <span className="block break-words text-faint">“{a.quote}”</span>
+                    <span className="block">
+                      <b>{REVIEWER_LABELS[a.reviewer]}:</b> {a.replacement ?? a.problem}
+                    </span>
+                    <span className="block">
+                      <b>{REVIEWER_LABELS[b.reviewer]}:</b> {b.replacement ?? b.problem}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
 
         {run.status === 'done' && (
           <>

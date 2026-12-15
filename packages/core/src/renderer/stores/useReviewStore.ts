@@ -2,13 +2,17 @@
 import { create } from 'zustand'
 import { applyDocEdits, findEditRanges } from '@ehub/shared/docEdits'
 import {
-  REVIEWERS_BY_DEPTH,
+  agentsForDepth,
+  minutesToMarkdown,
+  normalizeIncidents,
   toEditPairs,
+  type AgentId,
   type ReviewDepth,
   type ReviewerId,
   type ReviewerState,
   type ReviewEvent,
-  type ReviewFinding
+  type ReviewFinding,
+  type ReviewMinutes
 } from '@ehub/shared/review'
 import { useAppStore } from './useAppStore'
 
@@ -17,13 +21,25 @@ export interface ReviewRun {
   conversationId: string
   messageId: string
   docIndex?: number
+  depth: ReviewDepth
+  title: string
+  projectPath: string
+  /** Sự cố đã mô phỏng (chế độ incident). */
+  incidents: string[]
   status: 'running' | 'done' | 'blocked' | 'error'
-  reviewers: { id: ReviewerId; state: ReviewerState; error?: string }[]
+  reviewers: { id: AgentId; state: ReviewerState; error?: string }[]
   findings: ReviewFinding[]
+  /** Danh sách góp ý đầy đủ của đợt, không đổi sau khi áp dụng; dùng cho biên bản. */
+  allFindings: ReviewFinding[]
   selected: string[]
   dropped: number
   failed: ReviewerId[]
   skippedAttachments: string[]
+  /** Biên bản của Chủ tọa. */
+  minutes?: ReviewMinutes
+  chairError?: string
+  /** Đường dẫn tệp biên bản đã xuất. */
+  exportedPath?: string
   /** Lý do bị chặn hoặc lỗi. */
   message?: string
   /** Kết quả lần áp dụng gần nhất. */
@@ -34,11 +50,13 @@ export interface ReviewRun {
 
 interface ReviewState {
   run: ReviewRun | null
-  start: (depth: ReviewDepth) => Promise<void>
+  start: (depth: ReviewDepth, incidents?: string[]) => Promise<void>
   handleEvent: (event: ReviewEvent) => void
   toggle: (id: string) => void
   apply: () => void
   undo: () => void
+  /** Lưu biên bản của Chủ tọa thành tài liệu Word trong thư mục Van-ban của dự án. */
+  exportMinutes: () => Promise<void>
   /** Dừng (nếu đang chạy) và đóng bảng. */
   close: () => void
 }
@@ -59,11 +77,13 @@ let listening = false
 export const useReviewStore = create<ReviewState>((set, get) => ({
   run: null,
 
-  start: async (depth) => {
+  start: async (depth, incidentInput) => {
     const app = useAppStore.getState()
     const draft = app.liveDraft
     const conversation = app.conversations.find((c) => c.id === draft?.conversationId)
     if (!draft || !conversation || draft.streaming || !draft.content.trim()) return
+    const incidents = depth === 'incident' ? normalizeIncidents(incidentInput) : []
+    if (depth === 'incident' && incidents.length === 0) return
     get().close()
     if (!listening) {
       listening = true
@@ -74,15 +94,21 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
       .filter((a) => a.type !== 'folder')
       .map((a) => a.path)
     const reviewId = `review-${Date.now()}`
+    const projectPath = app.projects.find((p) => p.id === app.activeProjectId)?.path ?? ''
     set({
       run: {
         reviewId,
         conversationId: draft.conversationId,
         messageId: draft.messageId,
         docIndex: draft.docIndex,
+        depth,
+        title: draft.title,
+        projectPath,
+        incidents,
         status: 'running',
-        reviewers: REVIEWERS_BY_DEPTH[depth].map((id) => ({ id, state: 'queued' })),
+        reviewers: agentsForDepth(depth).map((id) => ({ id, state: 'queued' })),
         findings: [],
+        allFindings: [],
         selected: [],
         dropped: 0,
         failed: [],
@@ -93,11 +119,12 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
       await window.googleAI.startReview({
         reviewId,
         conversationId: draft.conversationId,
-        projectPath: app.projects.find((p) => p.id === app.activeProjectId)?.path ?? '',
+        projectPath,
         title: draft.title,
         content: draft.content,
         attachments: [...new Set(attachments)],
-        depth
+        depth,
+        ...(depth === 'incident' ? { incidents } : {})
       })
     } catch (err) {
       get().handleEvent({
@@ -121,8 +148,10 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         }
       })
     } else if (event.type === 'done') {
-      const { findings, dropped, failed, skippedAttachments } = event
-      set({ run: { ...run, status: 'done', findings, dropped, failed, skippedAttachments } })
+      const { findings, dropped, failed, skippedAttachments, minutes, chairError } = event
+      set({
+        run: { ...run, status: 'done', findings, allFindings: findings, dropped, failed, skippedAttachments, minutes, chairError }
+      })
     } else if (event.type === 'blocked' || event.type === 'error') {
       set({ run: { ...run, status: event.type, message: event.message } })
     } else {
@@ -198,6 +227,46 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         notice: 'Đã hoàn tác.'
       }
     })
+  },
+
+  exportMinutes: async () => {
+    const run = get().run
+    if (!run?.minutes) return
+    if (!run.projectPath) {
+      set({ run: { ...run, notice: 'Chưa chọn thư mục dự án để lưu biên bản.' } })
+      return
+    }
+    const now = new Date()
+    const markdown = minutesToMarkdown({
+      title: run.title,
+      date: `ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`,
+      minutes: run.minutes,
+      // Biên bản nêu theo danh sách đầy đủ của đợt, kể cả góp ý đã áp dụng.
+      findings: run.allFindings,
+      failed: run.failed,
+      incidents: run.incidents
+    })
+    try {
+      const saved = await window.googleAI.saveDraftDocx(
+        run.projectPath,
+        `Biên bản thẩm định - ${run.title}`,
+        markdown
+      )
+      const current = get().run
+      if (current?.reviewId === run.reviewId) {
+        set({ run: { ...current, exportedPath: saved.path, notice: `Đã lưu biên bản: ${saved.path}` } })
+      }
+    } catch (err) {
+      const current = get().run
+      if (current?.reviewId === run.reviewId) {
+        set({
+          run: {
+            ...current,
+            notice: `Không lưu được biên bản: ${err instanceof Error ? err.message : String(err)}`
+          }
+        })
+      }
+    }
   },
 
   close: () => {

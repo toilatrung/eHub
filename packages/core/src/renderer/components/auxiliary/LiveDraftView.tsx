@@ -25,6 +25,7 @@ import {
   type PlaceholderOccurrence
 } from '@ehub/shared/draftMarkdown'
 import { useReviewStore } from '../../stores/useReviewStore'
+import { ReviewModePicker } from './ReviewModePicker'
 import { ReviewPanel } from './ReviewPanel'
 
 /**
@@ -463,32 +464,14 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
       </div>
 
       {choosingReview && (
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line bg-sunken px-3 py-2 text-[11.5px] text-muted">
-          <span className="min-w-0 flex-1">
-            Văn bản và tệp đính kèm của hội thoại sẽ được gửi lên dịch vụ AI. Không dùng cho tài liệu mật.
-          </span>
-          {(
-            [
-              ['quick', 'Nhanh (2 tác nhân)'],
-              ['full', 'Đầy đủ (4 tác nhân, có tra cứu web)']
-            ] as const
-          ).map(([depth, label]) => (
-            <button
-              key={depth}
-              type="button"
-              className={pillBtn}
-              onClick={() => {
-                setChoosingReview(false)
-                void startReview(depth)
-              }}
-            >
-              <span>{label}</span>
-            </button>
-          ))}
-          <button type="button" className={pillBtn} onClick={() => setChoosingReview(false)}>
-            <span>Hủy</span>
-          </button>
-        </div>
+        <ReviewModePicker
+          buttonClass={pillBtn}
+          onCancel={() => setChoosingReview(false)}
+          onStart={(depth, incidents) => {
+            setChoosingReview(false)
+            void startReview(depth, incidents)
+          }}
+        />
       )}
 
       {review && <ReviewPanel run={review} />}

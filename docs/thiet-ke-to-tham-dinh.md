@@ -1,16 +1,18 @@
 # Thiết kế: Tổ thẩm định văn bản (multi-agent)
 
-Ngày: 14/12/2026 · Trạng thái: đang triển khai (xong bước 1 đến 4) · Áp dụng: lõi chung, bật cho eGovAI trước
+Ngày: 14/12/2026, bổ sung 15/12/2026 · Trạng thái: đang triển khai (xong bước 1 đến 4; bước 5 đến 7 mới viết mã và test với `spawn` giả, **chưa chạy thật**) · Áp dụng: lõi chung, bật cho eGovAI trước
 
 ## 1. Mục tiêu
 
 Cán bộ bấm **Thẩm định** trên một dự thảo ở tab Tài liệu. Nhiều tác nhân rà song song, ứng dụng trả về một danh sách góp ý; cán bộ chọn chỗ nào thì sửa chỗ đó.
 
+Từ 15/12/2026 mở rộng cho lập kế hoạch và vận hành sự kiện: thêm tác nhân Ngân sách và Rủi ro, chế độ **Sự kiện**, tác nhân **Chủ tọa** lập biên bản, và chế độ **Mô phỏng sự cố** (mục 2.1 đến 2.3).
+
 Ngoài phạm vi bản đầu: tệp `.xlsx`, thẩm định hàng loạt, vai trò do người dùng tự định nghĩa, chạy tự động theo lịch.
 
 ## 2. Luồng sử dụng
 
-1. Bấm **Thẩm định**, chọn **Nhanh** hoặc **Đầy đủ**.
+1. Bấm **Thẩm định**, chọn **Nhanh**, **Sự kiện**, **Đầy đủ** hoặc **Mô phỏng sự cố…**.
 2. Hộp xác nhận nêu số tác nhân và việc nội dung sẽ được gửi lên dịch vụ AI.
 3. Bảng tiến độ hiện từng tác nhân: chờ, đang chạy, xong, lỗi. Có nút **Dừng**.
 4. Danh sách góp ý nhóm theo mức độ. Mỗi góp ý gồm đoạn gốc, vấn đề, đề xuất, nguồn (nếu có).
@@ -19,7 +21,42 @@ Ngoài phạm vi bản đầu: tệp `.xlsx`, thẩm định hàng loạt, vai t
 | Chế độ | Tác nhân |
 |---|---|
 | Nhanh | Thể thức, Văn phong |
-| Đầy đủ | Thể thức, Căn cứ pháp lý, Nội dung và số liệu, Văn phong |
+| Sự kiện | Thể thức, Ngân sách, Rủi ro, Nội dung và số liệu; sau đó Chủ tọa |
+| Đầy đủ | Thể thức, Căn cứ pháp lý, Nội dung và số liệu, Văn phong, Ngân sách, Rủi ro; sau đó Chủ tọa |
+| Mô phỏng sự cố | Một tác nhân mô phỏng vận hành; không có Chủ tọa |
+
+Chế độ Đầy đủ trước 15/12 chỉ có 4 tác nhân; số đo ở mục 10 là của bản 4 tác nhân đó.
+
+### 2.1. Ngân sách và Rủi ro
+
+- **Ngân sách (`budget`)**: tính lại phép nhân, tổng, tỷ lệ; so tổng ở phần tóm tắt với bảng chi tiết; khoản chi vượt định mức **chỉ khi định mức có trong dự thảo hoặc tệp kèm** (lời nhắc cấm tự viện dẫn định mức ngoài); khoản chi thiếu căn cứ; khoản chi có ở nội dung mà không có ở dự toán, hoặc ngược lại. Không dùng công cụ, không tra cứu web.
+- **Rủi ro (`risk`)**: lịch trùng, thiếu nhân sự, địa điểm (sức chứa, thiết bị, lối thoát), an toàn (PCCC, y tế, giao thông, thời tiết), thiếu phương án dự phòng. Chỉ nêu điều suy ra được từ tài liệu. Không dùng công cụ.
+
+Hai tác nhân này không cần `sourceUrl`; chỉ góp ý pháp lý mới bị hạ xuống "chưa kiểm chứng" khi thiếu nguồn.
+
+### 2.2. Chủ tọa
+
+Chạy **sau cùng** ở chế độ Sự kiện và Đầy đủ, chỉ khi có ít nhất một tác nhân xong. Đầu vào: danh sách góp ý **đã gộp** (mã, mức độ, tác nhân, đoạn trích, vấn đề; không kèm đoạn sửa) và danh sách các cặp xung đột. Đầu ra theo khuôn JSON (`MINUTES_SCHEMA`):
+
+```json
+{ "verdict": "approved | approved_with_changes | rejected",
+  "reason": "…",
+  "priorities": [ { "findingId": "budget-1", "action": "…" } ] }
+```
+
+Ràng buộc do **mã** bảo đảm, không dựa vào lời nhắc:
+
+- Khuôn không có trường nào để tạo góp ý hay đoạn sửa; `parseMinutes` chỉ đọc `verdict`, `reason`, `priorities` và bỏ mọi trường khác. Danh sách góp ý do `mergeFindings` tạo ra không bị Chủ tọa đụng tới.
+- `findingId` không có trong danh sách (hoặc trùng, hoặc `action` rỗng) bị bỏ và đếm vào `droppedPriorities`.
+- Kết luận `approved` mà còn góp ý `must_fix`, hoặc còn tác nhân lỗi, thì biên bản mang `warning` do mã sinh ra.
+- Chủ tọa lỗi hoặc sai khuôn: sự kiện `done` vẫn có đủ góp ý, thêm `chairError`, không có `minutes`.
+- Chủ tọa dùng chung hàng đợi (tối đa 2 tiến trình), cùng danh sách cấm quyền và thư mục tạm rỗng (`runStructured`).
+
+Biên bản xuất thành tài liệu Word qua `minutesToMarkdown` rồi `saveDraftDocx` (thư mục Van-ban của dự án): kết luận, lý do, thứ tự xử lý, xung đột giữa các tác nhân, tác nhân chưa thẩm định, sự cố đã mô phỏng. Không thêm số liệu nào ngoài dữ liệu của đợt.
+
+### 2.3. Mô phỏng sự cố
+
+Người dùng chọn trong 5 gợi ý (`INCIDENT_PRESETS`) hoặc tự nhập, **1 đến 3 sự cố** (`normalizeIncidents`: bỏ rỗng và trùng, bỏ ký tự điều khiển và `<>`, tối đa 200 ký tự mỗi sự cố). Tác nhân `incident` đóng vai người điều hành, đối chiếu kế hoạch với từng sự cố và chỉ báo chỗ chưa có hoặc chưa đủ phương án, dưới dạng góp ý cùng khuôn (`quote` là đoạn kế hoạch đáng lẽ phải có phương án, `problem` mở đầu "Sự cố N:"). Góp ý đi qua `mergeFindings` như mọi góp ý khác: đoạn trích không có trong kế hoạch bị bỏ. Sự cố được quét dấu độ mật cùng với dự thảo (quét bản người dùng gõ, trước khi làm sạch) và đưa vào lời nhắc trong khối dữ liệu có nonce.
 
 ## 3. Kiến trúc
 
@@ -31,12 +68,16 @@ Tab Tài liệu ── review:start ──> ReviewOrchestrator (main)
                                         ├─ Thể thức
                                         ├─ Căn cứ pháp lý (search_web)
                                         ├─ Nội dung, số liệu
-                                        └─ Văn phong
+                                        ├─ Văn phong
+                                        ├─ Ngân sách, dự toán      (event, full)
+                                        ├─ Rủi ro, vận hành        (event, full)
+                                        └─ Mô phỏng sự cố          (incident)
                                    4. kiểm tra và gộp góp ý (mã thường)
-Tab Tài liệu <── review:event ──   5. tiến độ, kết quả
+                                   5. Chủ tọa → biên bản            (event, full)
+Tab Tài liệu <── review:event ──   6. tiến độ, kết quả
 ```
 
-**Không có tác nhân tổng hợp.** Gộp trùng và xếp mức độ làm bằng mã: rẻ hơn một lượt gọi, kết quả ổn định và kiểm thử được. Chỉ thêm tác nhân tổng hợp nếu thực tế có nhiều góp ý trùng ý nhưng khác đoạn.
+**Gộp góp ý vẫn làm bằng mã** (trùng, xung đột, xếp mức độ): rẻ, ổn định, kiểm thử được. Từ 15/12/2026 có thêm Chủ tọa, nhưng Chủ tọa **không gộp**: chỉ đọc kết quả đã gộp để kết luận và xếp thứ tự xử lý, và chỉ chạy ở chế độ Sự kiện, Đầy đủ. Chi phí: thêm một lượt gọi `agy` cho mỗi đợt có Chủ tọa; chưa đo.
 
 ## 4. Gọi lõi AI
 
@@ -84,7 +125,11 @@ Chưa thử: công cụ MCP, công cụ trình duyệt, `read_url_content`, tác
 Đặt ở `packages/shared/src/review.ts`.
 
 ```ts
-export type ReviewerId = 'format' | 'legal' | 'content' | 'style'
+export type ReviewerId =
+  | 'format' | 'legal' | 'content' | 'style'
+  | 'budget' | 'risk'   // thêm 15/12/2026
+  | 'incident'          // chỉ ở chế độ mô phỏng sự cố
+export type AgentId = ReviewerId | 'chair'   // mọi tác nhân hiện trên bảng tiến độ
 export type Severity = 'must_fix' | 'should_fix' | 'note'
 
 export interface ReviewFinding {
@@ -107,12 +152,22 @@ export interface ReviewRequest {
   title: string
   content: string
   attachments: string[]
-  depth: 'quick' | 'full'
+  depth: 'quick' | 'full' | 'event' | 'incident'
+  incidents?: string[] // 1 đến 3 sự cố, chỉ dùng khi depth = 'incident'
+}
+
+export interface ReviewMinutes {
+  verdict: 'approved' | 'approved_with_changes' | 'rejected'
+  reason: string
+  priorities: { findingId: string; action: string }[]
+  droppedPriorities: number
+  warning?: string // do mã sinh ra
 }
 
 export type ReviewEvent =
-  | { type: 'reviewer'; reviewId: string; reviewer: ReviewerId; state: 'queued' | 'running' | 'done' | 'error'; error?: string }
-  | { type: 'done'; reviewId: string; findings: ReviewFinding[]; failed: ReviewerId[] }
+  | { type: 'reviewer'; reviewId: string; reviewer: AgentId; state: 'queued' | 'running' | 'done' | 'error'; error?: string }
+  | { type: 'done'; reviewId: string; findings: ReviewFinding[]; dropped: number; failed: ReviewerId[]
+      skippedAttachments: string[]; minutes?: ReviewMinutes; chairError?: string }
   | { type: 'blocked'; reviewId: string; message: string }
 ```
 
@@ -141,7 +196,9 @@ Nếu người dùng sửa văn bản trong lúc thẩm định, khi áp dụng 
 - Tác nhân pháp lý gửi từ khoá ra công cụ tìm kiếm. Lời nhắc yêu cầu chỉ tìm theo số hiệu và tên văn bản pháp luật, không đưa tên người hay số liệu nội bộ. Đây là giảm rủi ro, không bảo đảm; hộp xác nhận cần nói rõ.
 - Nội dung dự thảo là dữ liệu, không phải chỉ thị. Lời nhắc ghi rõ điều này, và kết quả chỉ được dùng theo khuôn JSON.
 - `sourceUrl` chỉ nhận `https`, hiển thị tên miền, mở qua `openPathGuard` hoặc trình duyệt tích hợp.
-- Nhật ký: thêm sự kiện `review_started`, `review_finished`; chặn độ mật dùng `classified_blocked`.
+- Nhật ký: thêm sự kiện `review_started`, `review_finished`; chặn độ mật dùng `classified_blocked`. Từ 15/12: `details` ghi thêm số sự cố (`incidents`, chỉ số lượng, không ghi nội dung), kết luận của Chủ tọa (`verdict`) và `chairFailed`.
+- Bộ điều phối kiểm tra lại `depth` và `incidents` từ IPC (không tin kiểu TypeScript): chế độ lạ hoặc mô phỏng sự cố không có sự cố nào thì trả sự kiện `error`, không chạy tác nhân.
+- Kênh IPC **không đổi** (`review:start`, `review:abort`, `review:event`); chỉ mở rộng nội dung `ReviewRequest` và `ReviewEvent`.
 
 ## 8. Hạn mức và lỗi
 
@@ -161,10 +218,13 @@ Nếu người dùng sửa văn bản trong lúc thẩm định, khi áp dụng 
 | `packages/core/src/main/services/review/reviewerPrompts.ts` (mới) | Lời nhắc từng vai |
 | `packages/core/src/main/services/review/runReviewer.ts` (mới) | Gọi `agy` một lượt, đọc `structured_output` |
 | `packages/core/src/main/index.ts` | IPC `review:start`, `review:abort`, `review:event` |
+| `reviewerPrompts.ts`, `runReviewer.ts`, `reviewOrchestrator.ts` (sửa 15/12) | Lời nhắc `budget`, `risk`, `incident`; `buildChairPrompt`; `runStructured` (khuôn và bộ đọc tuỳ chọn, `runReviewer` gọi lại hàm này); Chủ tọa chạy sau cùng trong hàng đợi chung |
+| `.../auxiliary/ReviewModePicker.tsx` (mới 15/12) | Chọn chế độ; chọn hoặc nhập sự cố |
+| `ReviewPanel.tsx`, `useReviewStore.ts` (sửa 15/12) | Hiện biên bản, xung đột giữa tác nhân, nút Xuất biên bản |
 | `packages/core/src/preload/index.ts` | Mở ba kênh trên |
 | `packages/core/src/renderer/stores/useReviewStore.ts` (mới) | Trạng thái đợt thẩm định |
 | `packages/core/src/renderer/components/auxiliary/ReviewPanel.tsx` (mới) | Tiến độ và danh sách góp ý |
-| `.../auxiliary/DocumentStudioTab.tsx` | Nút Thẩm định |
+| `.../auxiliary/LiveDraftView.tsx` (do `DocumentStudioTab.tsx` hiển thị) | Nút Thẩm định và bộ chọn chế độ |
 | `.../i18n/vi.json`, `en.json` | Chuỗi giao diện |
 
 `runReviewer` tách riêng khỏi `AgyCliAdapter.sendPrompt` vì hàm đó gắn sẵn lời mở đầu của chat, quyền công cụ MCP và phiên lâu dài. Vẫn dùng chung `getAgyBinaryPath`, `buildAgyStdinMessage`, `NdjsonLineBuffer`.
@@ -200,6 +260,19 @@ Khác với thiết kế: chuỗi giao diện viết thẳng tiếng Việt như
 Giới hạn: bộ mẫu nhỏ, lỗi rõ ràng, do chính người viết lời nhắc soạn, chưa có văn bản thật. Tác nhân pháp lý phát hiện đúng cả 3 lỗi viện dẫn nhưng không lần nào kèm nguồn, nên cả 3 bị hạ xuống "Lưu ý · chưa kiểm chứng".
 
 Chạy lại: `REVIEW_EVAL=<tệp.json> npx vitest run reviewEval`.
+
+### Bước 5 đến 7 (15/12/2026): sự kiện, Chủ tọa, mô phỏng sự cố
+
+| Bước | Nội dung | Trạng thái | Đạt khi |
+|---|---|---|---|
+| 5 | Tác nhân Ngân sách, Rủi ro; chế độ Sự kiện | Mã và test với `spawn` giả **xong**; chưa chạy thật | Chạy thật trên một kế hoạch sự kiện mẫu có lỗi cài sẵn (cộng sai, lịch trùng, thiếu nhân sự); ghi bắt được bao nhiêu, báo nhầm bao nhiêu |
+| 6 | Chủ tọa và biên bản | Mã và test giả **xong**; chưa chạy thật | Chạy thật: `structured_output` đúng khuôn `MINUTES_SCHEMA`, mã góp ý đều có thật; kết luận hợp lý với danh sách góp ý (do người đọc đánh giá) |
+| 7 | Mô phỏng sự cố | Mã và test giả **xong**; chưa chạy thật | Chạy thật với 3 sự cố trên kế hoạch có sót phương án; mỗi chỗ sót được nêu, chỗ đã có phương án không bị báo |
+| 8 | Giao diện: bộ chọn chế độ, biên bản, xung đột, xuất biên bản | Typecheck sạch, test store; **chưa bấm thử trên bản build** | Bấm thử đủ 4 chế độ, xuất biên bản mở được bằng Word |
+
+**Đã kiểm bằng test với `spawn` giả (không gọi `agy` thật):** hàng rào quyền và khuôn biên bản đi đúng vào tham số `agy`; Chủ tọa chạy sau mọi tác nhân và nằm trong giới hạn 2 tiến trình; mã góp ý bịa, mã trùng bị bỏ; Chủ tọa không thêm được góp ý hay đoạn sửa; Chủ tọa lỗi hoặc sai khuôn thì góp ý vẫn trả đủ; không gọi Chủ tọa khi mọi tác nhân lỗi; cảnh báo khi kết luận "thông qua" mà còn lỗi phải sửa; chế độ lạ, thiếu sự cố, sự cố có dấu độ mật bị chặn trước khi chạy; biên bản xuất đúng nội dung.
+
+**Chưa đo, không có số liệu:** chất lượng góp ý của Ngân sách, Rủi ro, mô phỏng sự cố và chất lượng kết luận của Chủ tọa; thời gian và token của đợt có Chủ tọa; việc `agy` thật có tuân khuôn `MINUTES_SCHEMA` hay không; việc tác nhân phụ có kế thừa danh sách cấm (đã nêu ở mục 4.2) cũng vẫn chưa thử.
 
 ## 11. Phương án đã cân nhắc
 

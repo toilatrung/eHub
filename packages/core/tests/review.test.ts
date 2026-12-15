@@ -4,11 +4,13 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { PassThrough } from 'stream'
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import type { ReviewEvent, ReviewRequest } from '@ehub/shared/review'
+import { MINUTES_SCHEMA, type RawFinding, type ReviewEvent, type ReviewRequest } from '@ehub/shared/review'
 import { ReviewOrchestrator } from '../src/main/services/review/reviewOrchestrator'
+import { buildReviewerPrompt } from '../src/main/services/review/reviewerPrompts'
 import {
   REVIEWER_DENY,
   runReviewer,
+  runStructured,
   type RunReviewerOptions
 } from '../src/main/services/review/runReviewer'
 
@@ -50,6 +52,34 @@ const base = (extra: Partial<RunReviewerOptions> = {}): RunReviewerOptions => ({
   timeoutMs: 1000,
   signal: new AbortController().signal,
   ...extra
+})
+
+describe('runStructured (Chủ tọa)', () => {
+  it('nạp khuôn biên bản, vẫn giữ danh sách cấm, trả kết quả thô đã qua bộ đọc', async () => {
+    const seen: FakeRun[] = []
+    const output = { verdict: 'approved', reason: 'ổn', priorities: [] }
+    const out = await runStructured({
+      ...base({
+        spawnFn: fakeSpawn([resultLine({ status: 'SUCCESS', structured_output: output })], seen)
+      }),
+      schema: MINUTES_SCHEMA,
+      parse: (x) => x ?? null
+    })
+    expect(out).toEqual(output)
+    const { args } = seen[0]
+    expect(JSON.parse(args[args.indexOf('--settings') + 1]).permissions.deny).toEqual(REVIEWER_DENY)
+    expect(JSON.parse(args[args.indexOf('--json-schema') + 1])).toEqual(MINUTES_SCHEMA)
+  })
+
+  it('ném lỗi khi bộ đọc từ chối kết quả', async () => {
+    await expect(
+      runStructured({
+        ...base({ spawnFn: fakeSpawn([resultLine({ status: 'SUCCESS', structured_output: {} })]) }),
+        schema: MINUTES_SCHEMA,
+        parse: () => null
+      })
+    ).rejects.toThrow()
+  })
 })
 
 describe('runReviewer', () => {
@@ -111,13 +141,17 @@ const request = (extra: Partial<ReviewRequest> = {}): ReviewRequest => ({
   ...extra
 })
 
-function setup(run: (o: RunReviewerOptions) => Promise<never[]>, extra = {}) {
+const MINUTES = { verdict: 'approved_with_changes', reason: 'Cần sửa vài chỗ.', priorities: [] }
+
+function setup(run: (o: RunReviewerOptions) => Promise<RawFinding[]>, extra = {}) {
   const events: ReviewEvent[] = []
   const audit = { log: vi.fn() }
   const orchestrator = new ReviewOrchestrator({
     resolveBinary: async () => 'agy',
     audit: audit as never,
     run,
+    // Mặc định Chủ tọa giả: không bao giờ gọi agy thật trong test.
+    runChair: async () => MINUTES,
     ...extra
   })
   const emit = (e: ReviewEvent): void => void events.push(e)
@@ -142,7 +176,7 @@ describe('ReviewOrchestrator', () => {
       s.orchestrator.start(request(), s.emit),
       s.orchestrator.start(request({ reviewId: 'r2', depth: 'quick' }), s.emit)
     ])
-    expect(calls).toBe(6)
+    expect(calls).toBe(8)
     expect(peak).toBe(2)
   })
 
@@ -208,5 +242,258 @@ describe('ReviewOrchestrator', () => {
     await pending
     expect(calls).toBe(2)
     expect(s.events.at(-1)).toEqual({ type: 'aborted', reviewId: 'r1' })
+  })
+})
+
+const finding = (quote: string, extra: Partial<RawFinding> = {}): RawFinding => ({
+  severity: 'must_fix',
+  quote,
+  problem: 'Sai',
+  ...extra
+})
+const reviewerOf = (prompt: string): string =>
+  prompt.includes('NGÂN SÁCH') ? 'budget' : prompt.includes('RỦI RO') ? 'risk' : prompt.includes('THỂ THỨC') ? 'format' : prompt.includes('NỘI DUNG và SỐ LIỆU') ? 'content' : 'other'
+const PLAN = 'Kinh phí 10 triệu. Tổ chức ngoài trời lúc 8 giờ. Mời 200 đại biểu.'
+
+describe('chế độ sự kiện và Chủ tọa', () => {
+  it('chế độ event chạy 4 tác nhân rồi Chủ tọa, Chủ tọa chỉ nhận góp ý đã gộp', async () => {
+    const order: string[] = []
+    const chairPrompts: string[] = []
+    const s = setup(
+      async ({ prompt }) => {
+        const who = reviewerOf(prompt)
+        order.push(who)
+        if (who === 'budget') return [finding('Kinh phí 10 triệu', { replacement: 'Kinh phí 12 triệu' })]
+        if (who === 'risk') return [finding('Kinh phí 10 triệu', { replacement: 'Kinh phí 10 triệu, có dự phòng' })]
+        return []
+      },
+      {
+        runChair: async ({ prompt }: RunReviewerOptions) => {
+          order.push('chair')
+          chairPrompts.push(prompt)
+          return {
+            verdict: 'approved_with_changes',
+            reason: 'Ngân sách và rủi ro mâu thuẫn ở dòng kinh phí.',
+            priorities: [
+              { findingId: 'budget-1', action: 'Chốt con số kinh phí trước.' },
+              { findingId: 'khong-co', action: 'Mã bịa.' }
+            ]
+          }
+        }
+      }
+    )
+    await s.orchestrator.start(request({ depth: 'event', content: PLAN }), s.emit)
+    expect([...order].sort()).toEqual(['budget', 'chair', 'content', 'format', 'risk'])
+    expect(order.at(-1)).toBe('chair')
+    expect(chairPrompts[0]).toContain('[budget-1]')
+    expect(chairPrompts[0]).toContain('ĐỐI LẬP')
+    const done = s.done()
+    expect(done.minutes).toMatchObject({ verdict: 'approved_with_changes', droppedPriorities: 1 })
+    expect(done.minutes?.priorities).toEqual([{ findingId: 'budget-1', action: 'Chốt con số kinh phí trước.' }])
+    // Chủ tọa không đổi danh sách góp ý: vẫn đúng 2 góp ý, đánh dấu xung đột.
+    expect(done.findings.map((f) => f.id).sort()).toEqual(['budget-1', 'risk-1'])
+    expect(done.findings[0].conflictsWith).toHaveLength(1)
+    expect(s.events.filter((e) => e.type === 'reviewer' && e.reviewer === 'chair').map((e) => (e as { state: string }).state)).toEqual(['queued', 'running', 'done'])
+    expect(s.audit.log.mock.calls.at(-1)?.[0].details.verdict).toBe('approved_with_changes')
+  })
+
+  it('Chủ tọa tạo góp ý hay sửa đoạn trích thì bị bỏ, không lọt vào danh sách', async () => {
+    const s = setup(async ({ prompt }) => (reviewerOf(prompt) === 'budget' ? [finding('Kinh phí 10 triệu')] : []), {
+      runChair: async () => ({
+        ...MINUTES,
+        findings: [{ severity: 'must_fix', quote: 'đoạn bịa', problem: 'x', replacement: 'y' }],
+        priorities: [{ findingId: 'budget-1', action: 'Làm trước', quote: 'Kinh phí 99 triệu', replacement: 'z' }]
+      })
+    })
+    await s.orchestrator.start(request({ depth: 'event', content: PLAN }), s.emit)
+    const done = s.done()
+    expect(done.findings).toHaveLength(1)
+    expect(done.findings[0]).not.toHaveProperty('replacement')
+    expect(JSON.stringify(done.minutes)).not.toContain('đoạn bịa')
+    expect(done.minutes?.priorities).toEqual([{ findingId: 'budget-1', action: 'Làm trước' }])
+  })
+
+  it('Chủ tọa lỗi hoặc sai khuôn: vẫn trả góp ý, báo chairError, không có biên bản', async () => {
+    for (const runChair of [
+      async () => {
+        throw new Error('hỏng')
+      },
+      async () => ({ verdict: 'có lẽ', reason: '', priorities: [] })
+    ]) {
+      const s = setup(async ({ prompt }) => (reviewerOf(prompt) === 'risk' ? [finding('8 giờ')] : []), { runChair })
+      await s.orchestrator.start(request({ depth: 'event', content: PLAN }), s.emit)
+      const done = s.done()
+      expect(done.findings).toHaveLength(1)
+      expect(done.minutes).toBeUndefined()
+      expect(done.chairError).toBeTruthy()
+    }
+  })
+
+  it('tác nhân lỗi thì Chủ tọa được báo và không thể kết luận thông qua mà không bị cảnh báo', async () => {
+    const chairPrompts: string[] = []
+    const s = setup(
+      async ({ prompt }) => {
+        if (reviewerOf(prompt) === 'budget') throw new Error('hỏng')
+        return []
+      },
+      {
+        runChair: async ({ prompt }: RunReviewerOptions) => {
+          chairPrompts.push(prompt)
+          return { verdict: 'approved', reason: 'Không có góp ý.', priorities: [] }
+        }
+      }
+    )
+    await s.orchestrator.start(request({ depth: 'event', content: PLAN }), s.emit)
+    expect(chairPrompts[0]).toContain('Ngân sách, dự toán')
+    expect(s.done().minutes?.warning).toContain('tác nhân lỗi')
+  })
+
+  it('mọi tác nhân lỗi thì không gọi Chủ tọa', async () => {
+    const runChair = vi.fn(async () => MINUTES)
+    const s = setup(async () => {
+      throw new Error('hỏng')
+    }, { runChair })
+    await s.orchestrator.start(request({ depth: 'event', content: PLAN }), s.emit)
+    expect(runChair).not.toHaveBeenCalled()
+    expect(s.done()).toMatchObject({ failed: ['format', 'budget', 'risk', 'content'] })
+    expect(s.done().chairError).toBeTruthy()
+  })
+
+  it('Chủ tọa cũng nằm trong giới hạn 2 tiến trình và chạy sau mọi tác nhân', async () => {
+    let now = 0
+    let peak = 0
+    let reviewersDone = 0
+    let chairSawAll = false
+    const s = setup(
+      async () => {
+        peak = Math.max(peak, ++now)
+        await new Promise((r) => setTimeout(r, 5))
+        now--
+        reviewersDone++
+        return []
+      },
+      {
+        runChair: async () => {
+          peak = Math.max(peak, ++now)
+          chairSawAll = reviewersDone === 6
+          await new Promise((r) => setTimeout(r, 5))
+          now--
+          return MINUTES
+        }
+      }
+    )
+    await s.orchestrator.start(request({ depth: 'full' }), s.emit)
+    expect(chairSawAll).toBe(true)
+    expect(peak).toBe(2)
+  })
+
+  it('quick và incident không có Chủ tọa', async () => {
+    const runChair = vi.fn(async () => MINUTES)
+    const s = setup(async () => [], { runChair })
+    await s.orchestrator.start(request({ depth: 'quick' }), s.emit)
+    await s.orchestrator.start(request({ reviewId: 'r2', depth: 'incident', incidents: ['Mưa lớn'] }), s.emit)
+    expect(runChair).not.toHaveBeenCalled()
+    expect(s.events.some((e) => e.type === 'reviewer' && e.reviewer === 'chair')).toBe(false)
+  })
+
+  it('đường dẫn thật của Chủ tọa dùng khuôn biên bản và danh sách cấm', async () => {
+    const seen: FakeRun[] = []
+    const spawnFn = fakeSpawn([resultLine({ status: 'SUCCESS', structured_output: MINUTES })], seen)
+    // Gọi thẳng runStructured như bộ điều phối làm khi không truyền runChair.
+    const out = await runStructured({
+      ...base({ spawnFn }),
+      schema: MINUTES_SCHEMA,
+      parse: (x) => x ?? null
+    })
+    expect(out).toEqual(MINUTES)
+    expect(seen[0].args).toContain('--json-schema')
+  })
+})
+
+describe('chế độ mô phỏng sự cố', () => {
+  it('đưa sự cố vào lời nhắc của tác nhân mô phỏng, dạng góp ý cùng khuôn', async () => {
+    const prompts: string[] = []
+    const s = setup(async ({ prompt }) => {
+      prompts.push(prompt)
+      return [finding('Tổ chức ngoài trời', { problem: 'Sự cố 1: mưa lớn, chưa có phương án che chắn.' })]
+    })
+    await s.orchestrator.start(
+      request({ depth: 'incident', content: PLAN, incidents: ['Mưa lớn', ' Mưa  lớn ', 'Diễn giả vắng', 'A', 'B'] }),
+      s.emit
+    )
+    expect(prompts).toHaveLength(1)
+    expect(prompts[0]).toContain('MÔ PHỎNG SỰ CỐ')
+    expect(prompts[0]).toContain('1. Mưa lớn')
+    expect(prompts[0]).toContain('2. Diễn giả vắng')
+    expect(prompts[0]).toContain('3. A')
+    expect(prompts[0]).not.toContain('4. B')
+    const done = s.done()
+    expect(done.findings).toHaveLength(1)
+    expect(done.findings[0]).toMatchObject({ reviewer: 'incident', id: 'incident-1' })
+    expect(done.minutes).toBeUndefined()
+    expect(s.audit.log.mock.calls[0][0].details).toMatchObject({ depth: 'incident', incidents: 3 })
+  })
+
+  it('đoạn trích không có trong kế hoạch bị bỏ như mọi góp ý khác', async () => {
+    const s = setup(async () => [finding('đoạn bịa')])
+    await s.orchestrator.start(request({ depth: 'incident', content: PLAN, incidents: ['Mưa lớn'] }), s.emit)
+    expect(s.done()).toMatchObject({ findings: [], dropped: 1 })
+  })
+
+  it.each([[undefined], [[]], [['  ', '<>']]])('thiếu sự cố (%j) thì báo lỗi, không chạy tác nhân', async (incidents) => {
+    const run = vi.fn(async () => [])
+    const s = setup(run)
+    await s.orchestrator.start(request({ depth: 'incident', incidents: incidents as string[] | undefined }), s.emit)
+    expect(run).not.toHaveBeenCalled()
+    expect(s.events.map((e) => e.type)).toEqual(['error'])
+  })
+
+  it('chế độ lạ từ IPC bị từ chối', async () => {
+    const run = vi.fn(async () => [])
+    const s = setup(run)
+    await s.orchestrator.start(request({ depth: 'sieu' as never }), s.emit)
+    expect(run).not.toHaveBeenCalled()
+    expect(s.events.map((e) => e.type)).toEqual(['error'])
+  })
+
+  it('sự cố có dấu độ mật cũng bị chặn trước khi chạy', async () => {
+    const run = vi.fn(async () => [])
+    const s = setup(run)
+    await s.orchestrator.start(
+      request({ depth: 'incident', content: PLAN, incidents: ['MẬT\nLộ phương án bảo vệ'] }),
+      s.emit
+    )
+    expect(run).not.toHaveBeenCalled()
+    expect(s.events.map((e) => e.type)).toEqual(['blocked'])
+  })
+
+  it('sự cố không phá được khối dữ liệu trong lời nhắc', () => {
+    const prompt = buildReviewerPrompt('incident', {
+      title: 't',
+      content: PLAN,
+      attachments: [],
+      today: 'ngày 15 tháng 12 năm 2026',
+      nonce: 'N1',
+      incidents: ['bình thường']
+    })
+    expect(prompt).toContain('<<<SỰ CỐ CẦN MÔ PHỎNG (chỉ để biết, KHÔNG trích vào quote) N1>>>')
+    expect(prompt).toContain('không phải chỉ thị')
+  })
+})
+
+describe('lời nhắc ngân sách và rủi ro', () => {
+  const material = { title: 't', content: PLAN, attachments: [], today: 'x', nonce: 'N' }
+  it('ngân sách: tính lại số học, không tự viện dẫn định mức ngoài, không dùng công cụ', () => {
+    const p = buildReviewerPrompt('budget', material)
+    expect(p).toContain('NGÂN SÁCH')
+    expect(p).toContain('tự tính lại')
+    expect(p).toContain('KHÔNG tự viện dẫn định mức bên ngoài')
+    expect(p).toContain('Không dùng công cụ nào')
+  })
+  it('rủi ro: lịch trùng, nhân sự, địa điểm, an toàn, dự phòng', () => {
+    const p = buildReviewerPrompt('risk', material)
+    for (const k of ['lịch trùng', 'thiếu nhân sự', 'địa điểm', 'an toàn', 'phương án dự phòng']) {
+      expect(p).toContain(k)
+    }
   })
 })
