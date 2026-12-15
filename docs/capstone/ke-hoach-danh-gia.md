@@ -2,7 +2,9 @@
 
 Dự án cuối khóa · Soạn ngày 15/12/2026 · Dữ liệu: [kich-ban/](kich-ban/README.md) · Xem thêm [Đánh giá thiết kế](danh-gia-thiet-ke.md), [Rủi ro và đạo đức AI](rui-ro-dao-duc-ai.md).
 
-Nhãn: **[Đã có]** có trong mã `main`; **[Kế hoạch]** thuộc phần phiên khác đang thêm (tác nhân ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố); **[Cần làm]** việc nhóm tự làm; **[Điền]** ô chờ số đo thật.
+Nhãn: **[Đã có]** có trong mã (đã đối chiếu nhánh `claude/quizzical-galileo-8a599a`, commit `c9a43e5`, chưa gộp vào `main`); **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật; **[Cần làm]** việc nhóm tự làm; **[Điền]** ô chờ số đo thật.
+
+**Nơi có số đo thật:** kết quả các lần chạy đo của dự án nằm ở [`ket-qua-do.md`](ket-qua-do.md) (do phiên chạy đo ghi). Ở đây chỉ giữ kế hoạch và bảng mẫu; chờ kết quả từ phiên chạy đo.
 
 **Chưa có số đo nào của kế hoạch này.** Mọi bảng ở mục 5 để trống. Số đã có từ trước (bộ mẫu 10 dự thảo, 16/16 lỗi) nằm ở [thiết kế gốc, mục 10](../thiet-ke-to-tham-dinh.md); số đó **không** thay thế các ô dưới đây vì khác bộ dữ liệu.
 
@@ -15,7 +17,7 @@ Nhãn: **[Đã có]** có trong mã `main`; **[Kế hoạch]** thuộc phần ph
 | Q3 | Báo nhầm và đoạn trích sai nhiều đến đâu, người duyệt phải đọc bao nhiêu góp ý thừa? | Báo nhầm trên mỗi dự thảo, tỷ lệ đoạn trích sai |
 | Q4 | Chi phí: thời gian chờ và token của một đợt? | Giây, token |
 | Q5 | Kết quả có ổn định giữa các lần chạy không? | Số lần bắt được trên số lần chạy |
-| Q6 | [Kế hoạch] Phần sự kiện (ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố) có thêm giá trị so với bản hiện có không? | So B với C; bảng sự cố |
+| Q6 | [Chưa chạy thật] Phần sự kiện (ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố) có thêm giá trị so với bản hiện có không? | So B với C; bảng sự cố |
 
 ## 2. Dữ liệu
 
@@ -35,10 +37,11 @@ Cùng mô hình, cùng khuôn kết quả `REVIEW_SCHEMA`, cùng danh sách cấ
 | Ký hiệu | Phương án | Trạng thái |
 |---|---|---|
 | **A** | **Một tác nhân đơn**: một lượt `agy`, lời nhắc gộp nhiệm vụ của cả bốn vai (thể thức, pháp lý, nội dung, văn phong), được dùng `search_web` | **[Cần làm]** chưa có trong mã (xem mục 3.1) |
-| **B** | Tổ 4 vai, chế độ Đầy đủ, gộp bằng `mergeFindings` | **[Đã có]** |
+| **B** | Tổ 4 vai (`format`, `legal`, `content`, `style`), gộp bằng `mergeFindings`; đây là chế độ Đầy đủ **trước 15/12/2026** | **[Đã có]** các vai, nhưng **không còn là một chế độ của ứng dụng**: chế độ Đầy đủ nay là 6 vai + Chủ tọa. Muốn chạy B phải lọc 4 id trong bộ đo |
 | **B-nhanh** | Tổ 2 vai, chế độ Nhanh (thể thức, văn phong) | **[Đã có]**, chỉ để tham khảo; không có vai pháp lý và nội dung nên thiệt thòi có chủ ý |
-| **C** | B cộng tác nhân Ngân sách và Rủi ro | **[Kế hoạch]** |
-| **D** | C cộng Chủ tọa viết biên bản | **[Kế hoạch]**; Chủ tọa không tìm lỗi mới nên đo riêng ở 3.2 |
+| **C** | B cộng tác nhân Ngân sách (`budget`) và Rủi ro (`risk`): 6 vai, chưa Chủ tọa | **[Đã có, chưa chạy thật]**; cũng là danh sách vai của chế độ Đầy đủ trừ Chủ tọa |
+| **D** | C cộng Chủ tọa viết biên bản = **chế độ Đầy đủ hiện nay** (`full`) | **[Đã có, chưa chạy thật]**; Chủ tọa không tìm lỗi mới nên đo riêng ở 3.2 |
+| **E** | Chế độ Sự kiện (`event`): `format`, `budget`, `risk`, `content` + Chủ tọa | **[Đã có, chưa chạy thật]**; không có `legal` và `style` nên chỉ so sánh trên loại lỗi tương ứng |
 
 ### 3.1. Dựng tác nhân đơn (phương án A)
 
@@ -58,9 +61,9 @@ Hai điều phải quyết định và ghi vào báo cáo:
 1. **Chấm công bằng.** `mergeFindings` hạ góp ý của vai `legal` thiếu nguồn xuống `note`/`unverified`. Với A, nếu gán toàn bộ cho một vai, quy tắc đó không áp; nếu không gộp, thiếu bước lọc đoạn trích sai. Đề xuất: **cả A và B đều chấm trên góp ý thô đã lọc đoạn trích không có trong dự thảo**, rồi báo thêm riêng số góp ý pháp lý không kèm nguồn. Ghi rõ cách chọn.
 2. **Số lượt.** A tốn một lượt `agy` mỗi dự thảo, B tốn bốn. So sánh phải nêu cả chi phí (mục 4.5), không chỉ độ chính xác.
 
-### 3.2. Đo riêng Chủ tọa **[Kế hoạch]**
+### 3.2. Đo riêng Chủ tọa **[Chưa chạy thật]**
 
-Chủ tọa nhận danh sách đã gộp và ra biên bản. Đo: (a) biên bản có trích `id` góp ý không tồn tại không (kỳ vọng 0); (b) kết luận có mâu thuẫn danh sách không; (c) người đọc có hiểu thứ tự ưu tiên không (hỏi 3-5 người). Không tính vào tỷ lệ bắt lỗi.
+Chủ tọa nhận danh sách đã gộp (không nhận toàn văn) và ra biên bản (`ReviewMinutes`). Đo: (a) số mục ưu tiên bị mã bỏ vì trỏ `id` không có thật hoặc trùng (`droppedPriorities`; biên bản cuối **luôn** không còn `id` bịa vì mã lọc, nên đo số bị lọc mới có ý nghĩa, kỳ vọng 0); số lần có `warning` (kết luận Thông qua mà còn Phải sửa hoặc còn tác nhân lỗi); số lần `chairError`; (b) kết luận có mâu thuẫn danh sách không; (c) người đọc có hiểu thứ tự ưu tiên không (hỏi 3-5 người). Không tính vào tỷ lệ bắt lỗi.
 
 ## 4. Cách đo
 
@@ -99,7 +102,7 @@ Mốc đã đo trước để so: 122 giây cho 4 tác nhân trên dự thảo 3
 
 ### 4.5. Token
 
-**Bộ đo hiện không ghi token.** `runReviewer` chỉ giữ `structured_output`, bỏ phần còn lại của dòng `result`; `saved` chỉ có `findings`, `error`, `seconds`. **[Cần xác nhận]** dòng `result` của `agy` có chứa số token hay không (chưa kiểm). Ba cách, theo thứ tự nên thử:
+**Bộ đo hiện không ghi token.** `runReviewer` chỉ giữ `structured_output`, bỏ phần còn lại của dòng `result`; `saved` chỉ có `findings`, `error`, `seconds`. **Đã kiểm 15/12/2026 (`agy 1.5.30`):** dòng `result` của `agy` (cả `--output-format json` lẫn dòng `event: result` ở `stream-json`) **có** trường `usage` gồm `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, `total_tokens` (ví dụ một lượt trả lời một chữ: `total_tokens` 10850), nên cách 1 dưới đây khả thi: chỉ cần giữ `usage` trong bộ đo thay vì bỏ đi. Ba cách, theo thứ tự nên thử:
 
 1. Nếu dòng `result` có số liệu sử dụng: ghi nó vào tệp kết quả (cần sửa mã đo; việc của nhóm, ngoài phạm vi tài liệu này).
 2. Đọc thống kê sử dụng của tài khoản/dịch vụ **trước và sau** một lần chạy riêng không chạy việc khác; trừ nhau. Ghi rõ cách lấy.
@@ -112,7 +115,7 @@ Nếu không đo được cách nào, ghi "không đo được" trong bảng; kh
 - **Tác nhân lỗi** = số lượt có `error` / tổng lượt (hết giờ, sai khuôn, quá tải). Ghi nguyên nhân.
 - **Ổn định**: chạy mỗi cấu hình **tối thiểu 3 lần** trên cùng dữ liệu (mô hình không tất định). Báo cáo từng lỗi cài sẵn: bắt 3/3, 2/3, 1/3 hay 0/3. Lỗi bắt 1/3 hoặc 2/3 là chỗ kết quả không đáng tin dù trung bình đẹp.
 
-### 4.7. Phần mô phỏng sự cố **[Kế hoạch]**
+### 4.7. Phần mô phỏng sự cố **[Chưa chạy thật]**
 
 Với mỗi sự cố mẫu, người chấm (hai người) tích từng mục `expect` trong [su-co-mau.json](kich-ban/su-co-mau.json) là *có / một phần / không*, và kiểm số tiền tham chiếu (`reference`) với đầu ra. Ghi thêm: có nêu ai quyết định không; có tự bịa số liệu ngoài dự thảo không; thời gian. Đây là **đánh giá định tính theo danh mục kiểm**, không phải đo xác suất; không so sánh bằng phần trăm khi chỉ có 3 sự cố.
 
@@ -146,7 +149,7 @@ Thông tin lần chạy (điền một lần cho mỗi đợt đo):
 | Thời gian một đợt, trung vị (giây) | [Điền] | [Điền] | [Điền] | |
 | Thời gian một đợt, nhỏ nhất-lớn nhất | [Điền] | [Điền] | [Điền] | |
 | Token một đợt | [Điền hoặc "không đo được"] | [Điền] | [Điền] | ghi cách lấy |
-| Số lượt `agy` mỗi dự thảo | 1 | 4 | [Điền] | |
+| Số lượt `agy` mỗi dự thảo | 1 | 4 | 6 (7 nếu có Chủ tọa, tức chế độ Đầy đủ) | theo `REVIEWERS_BY_DEPTH`, `CHAIR_DEPTHS` |
 
 ### 5.2. Theo loại lỗi (bắt được / số lỗi, mức duyệt tay)
 
@@ -178,8 +181,8 @@ Dự đoán cần kiểm (không phải kết quả): loại "vượt định m�
 | Căn cứ pháp lý (`legal`) | [Điền] | [Điền] | [Điền] | [Điền] |
 | Nội dung và số liệu (`content`) | [Điền] | [Điền] | [Điền] | [Điền] |
 | Văn phong (`style`) | [Điền] | [Điền] | [Điền] | [Điền] |
-| Ngân sách **[Kế hoạch]** | [Điền] | [Điền] | [Điền] | [Điền] |
-| Rủi ro **[Kế hoạch]** | [Điền] | [Điền] | [Điền] | [Điền] |
+| Ngân sách **[Chưa chạy thật]** | [Điền] | [Điền] | [Điền] | [Điền] |
+| Rủi ro **[Chưa chạy thật]** | [Điền] | [Điền] | [Điền] | [Điền] |
 
 ### 5.4. Pháp lý và nguồn
 
@@ -196,7 +199,7 @@ Dự đoán cần kiểm (không phải kết quả): loại "vượt định m�
 |---|---|---|---|---|
 | (30 hàng, mỗi lỗi một hàng, lấy mã từ các tệp JSON) | [Điền] | [Điền] | [Điền] | [Điền] |
 
-### 5.6. Mô phỏng sự cố **[Kế hoạch]**
+### 5.6. Mô phỏng sự cố **[Chưa chạy thật]**
 
 | Sự cố | Mục `expect` đạt / tổng | Số tiền tham chiếu đúng? | Có bịa số liệu? | Có nêu người quyết định? | Giây |
 |---|---|---|---|---|---|
@@ -225,8 +228,8 @@ Quy tắc của bộ đo: tệp `.json` lưu kết quả từng tác nhân; **ch
 - **Mỗi lần lặp phải dùng một tệp kết quả khác** (`B-lan1.json`, `B-lan2.json`, `B-lan3.json`), nếu không lần sau chỉ đọc lại kết quả cũ.
 - Muốn chạy lại riêng tác nhân bị lỗi: dùng lại đúng tệp cũ; chỉ các mục có `error` được gọi lại.
 - Đổi mô hình, đổi lời nhắc, đổi dữ liệu: **dùng tệp mới**, đặt tên có ngày và mô hình.
-- Bộ đo hiện chạy `EVAL_CASES` của bộ mẫu cũ. Để chạy kịch bản sự kiện, thêm bộ nạp trong [README mục 2](kich-ban/README.md) và cho bài test dùng nó khi có thêm biến môi trường (việc của nhóm; phiên soạn tài liệu này không sửa mã). Nhớ rằng dòng cuối bài test kiểm số kết quả bằng `EVAL_CASES.length * REVIEWER_IDS.length`; khi hai tác nhân mới vào `REVIEWER_IDS`, con số này đổi theo.
-- Ước lượng thời gian thô (chưa đo, nhóm xác nhận): 5 dự thảo x 4 tác nhân = 20 lượt mỗi lần lặp; với hạn mức 2 và mỗi lượt khoảng 1-2 phút thì mỗi lần lặp cỡ 10-20 phút; 3 lần lặp và hai phương án thì cỡ một đến hai giờ chạy máy.
+- Bộ đo hiện chạy `EVAL_CASES` của bộ mẫu cũ. Để chạy kịch bản sự kiện, thêm bộ nạp trong [README mục 2](kich-ban/README.md) và cho bài test dùng nó khi có thêm biến môi trường (việc của nhóm; phiên soạn tài liệu này không sửa mã). **Lưu ý đã đối chiếu mã:** bộ đo `reviewEval.test.ts` ở nhánh **chưa được cập nhật** cho các tác nhân mới: nó chạy mọi id trong `REVIEWER_IDS`, nay gồm **7 vai kể cả `incident`** (mà bộ đo không truyền sự cố nên lời nhắc `incident` có khối sự cố rỗng), gộp tất cả bằng `mergeFindings`, và kiểm số kết quả bằng `EVAL_CASES.length * REVIEWER_IDS.length`. Nên chạy nguyên bộ đo hiện có sẽ không còn tương đương "B" cũ (4 vai): kết quả lẫn góp ý của `budget`, `risk`, `incident`, và chưa có Chủ tọa. Muốn so sánh công bằng, lọc danh sách vai (4 vai cho B, 6 cho C) trong tệp kiểm thử của nhóm, không sửa mã sản phẩm.
+- Ước lượng thời gian thô (chưa đo, nhóm xác nhận): 5 dự thảo x 4 tác nhân = 20 lượt mỗi lần lặp (với 6 vai: 30 lượt; thêm Chủ tọa: 35); với hạn mức 2 và mỗi lượt khoảng 1-2 phút thì mỗi lần lặp cỡ 10-20 phút; 3 lần lặp và hai phương án thì cỡ một đến hai giờ chạy máy.
 
 **Quy trình đề xuất:**
 

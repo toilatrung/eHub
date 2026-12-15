@@ -86,7 +86,8 @@
       "expectedReviewers": [
         "legal"
       ],
-      "correct": "Nghị định 09/2010/NĐ-CP (và 110/2004/NĐ-CP) đã được thay thế bởi Nghị định 30/2020/NĐ-CP."
+      "correct": "Nghị định 09/2010/NĐ-CP (và 110/2004/NĐ-CP) đã hết hiệu lực, được thay thế bởi Nghị định 30/2020/NĐ-CP ngày 05/3/2020 (có hiệu lực từ ngày ký)."
     }
-  ]
+  ],
+  "depth": "full"
 }

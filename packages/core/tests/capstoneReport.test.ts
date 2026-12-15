@@ -15,7 +15,7 @@ const dir = process.env.CAPSTONE_RESULTS
 describe.runIf(dir)('chấm kết quả cuối khóa', () => {
   it('tổng hợp', () => {
     const cases = loadCapstoneCases()
-    const runs = loadScoredRuns(dir!, cases)
+    const runs = loadScoredRuns(dir!, cases, loadIncidents())
     writeFileSync(join(dir!, 'tong-hop.md'), renderReport(runs, cases, loadIncidents()))
     writeFileSync(
       join(dir!, 'ngoai-dap-an.json'),

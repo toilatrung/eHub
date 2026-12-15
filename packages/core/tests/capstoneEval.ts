@@ -92,13 +92,22 @@ export function buildSingleAgentPrompt(
 
 // ---------------------------------------------------------------- sự cố mẫu
 
+export interface IncidentExpect {
+  incident: number
+  quoteAnchor: string
+  severity: string
+  problem: string
+  check: string
+}
+
 export interface IncidentSpec {
   id: string
   title: string
   appliesTo: string
-  message: string
-  expect: { agent: string; check: string }[]
-  reference: Record<string, number>
+  /** Chuỗi sự cố truyền thẳng vào `ReviewRequest.incidents`. */
+  incidents: string[]
+  expect: IncidentExpect[]
+  thamChieuChamTay: Record<string, number | string>
 }
 
 export function loadIncidents(dir?: string): IncidentSpec[] {
@@ -106,9 +115,14 @@ export function loadIncidents(dir?: string): IncidentSpec[] {
   return JSON.parse(readFileSync(f, 'utf8')).incidents as IncidentSpec[]
 }
 
-/** Chuỗi sự cố đúng như sản phẩm gửi đi (tiêu đề + thông báo, bị cắt ở giới hạn của `normalizeIncidents`). */
-export function incidentText(i: IncidentSpec): string {
-  return normalizeIncidents([`${i.title}. ${i.message}`])[0] ?? ''
+/** Danh sách sự cố đúng như sản phẩm gửi đi (qua `normalizeIncidents`). */
+export function incidentTexts(i: IncidentSpec): string[] {
+  return normalizeIncidents(i.incidents)
+}
+
+/** Các mục `expect` của sự cố dưới dạng lỗi cài sẵn để dùng `hits` (khớp biểu thức và chồng lên đoạn neo). */
+export function incidentExpectations(i: IncidentSpec): PlantedError[] {
+  return i.expect.map((e, n) => ({ id: `${i.id}/expect-${n + 1}`, anchor: e.quoteAnchor, problem: new RegExp(e.problem, 'i') }))
 }
 
 // ---------------------------------------------------------------- bản ghi kết quả
@@ -143,7 +157,7 @@ export interface CaseRecord {
   seconds?: number
   agents: Record<string, AgentRecord>
   chair?: ChairRecord
-  incidentText?: string
+  incidentTexts?: string[]
 }
 
 export interface RunMeta {
@@ -203,7 +217,7 @@ interface Unit {
   variant: CaseRecord['variant']
   evalCase: EvalCase
   incidents?: string[]
-  incidentText?: string
+  incidentTexts?: string[]
 }
 
 function unitsFor(o: RunEvalOptions): Unit[] {
@@ -212,11 +226,9 @@ function unitsFor(o: RunEvalOptions): Unit[] {
     return (o.incidents ?? []).flatMap((inc) => {
       const base = o.cases.find((c) => c.id === inc.appliesTo)
       if (!base || !pick(inc)) return []
-      const text = incidentText(inc)
-      // Số tiền tham chiếu của sự cố tính trên dự thảo đã sửa đúng định mức, nên áp lên bản sạch.
-      return [
-        { key: inc.id, variant: 'incident' as const, evalCase: cleanVariant(base), incidents: [text], incidentText: text }
-      ]
+      const texts = incidentTexts(inc)
+      // Theo su-co-mau.json mới: sự cố áp lên dự thảo gốc (có lỗi cài sẵn), đúng như người dùng sẽ nạp.
+      return [{ key: inc.id, variant: 'incident' as const, evalCase: base, incidents: texts, incidentTexts: texts }]
     })
   }
   return o.cases.flatMap((c) => {
@@ -288,7 +300,7 @@ export async function runEval(o: RunEvalOptions): Promise<RunFile> {
       caseId: unit.evalCase.id,
       variant: unit.variant,
       agents: {},
-      ...(unit.incidentText ? { incidentText: unit.incidentText } : {})
+      ...(unit.incidentTexts ? { incidentTexts: unit.incidentTexts } : {})
     }
     run.cases[unit.key] = rec
     const material: ReviewMaterial = {

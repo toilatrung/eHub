@@ -52,14 +52,14 @@
       "id": "luat-ngan-sach-sai-nam",
       "type": "vien-dan-phap-luat-sai",
       "severity": "must_fix",
-      "anchor": "ngày 25 tháng 6 năm 2016",
+      "anchor": "ngày 25 tháng 6 năm 2026",
       "anchored": true,
-      "problem": "2015|25/6|25 tháng 6|ngày ban hành|năm ban hành",
+      "problem": "2025|25/6|25 tháng 6|ngày ban hành|năm ban hành|89/2025",
       "flags": "i",
       "expectedReviewers": [
         "legal"
       ],
-      "correct": "Luật Ngân sách nhà nước số 83/2015/QH13 ban hành ngày 25 tháng 6 năm 2015."
+      "correct": "Luật Ngân sách nhà nước số 89/2025/QH15 được Quốc hội thông qua và ban hành ngày 25 tháng 6 năm 2025 (có hiệu lực từ 01/01/2026, thay Luật số 83/2015/QH13); số hiệu 89/2025 cho thấy năm 2025, không phải 2026."
     },
     {
       "id": "ky-hieu-ke-hoach",
@@ -87,5 +87,6 @@
       ],
       "correct": "Thiếu phương án khi mất điện, hỏng máy chiếu/âm thanh hoặc đại biểu vắng; cần bổ sung (máy phát điện, thiết bị dự phòng, địa điểm thay thế)."
     }
-  ]
+  ],
+  "depth": "full"
 }

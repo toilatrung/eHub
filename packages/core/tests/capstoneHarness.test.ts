@@ -9,7 +9,8 @@ import {
   agentIdsFor,
   buildSingleAgentPrompt,
   hits,
-  incidentText,
+  incidentExpectations,
+  incidentTexts,
   loadIncidents,
   loadRunFile,
   referenceMentioned,
@@ -18,7 +19,7 @@ import {
   SINGLE_ID,
   type RunEvalOptions
 } from './capstoneEval'
-import { loadScoredRuns, renderReport } from './capstoneReport'
+import { loadScoredRuns, renderReport, scoreRun } from './capstoneReport'
 import {
   applyCleanEdits,
   cleanVariant,
@@ -301,7 +302,7 @@ describe('chạy cấu hình bằng spawn giả', () => {
     expect(run.cases[kb01.id].chair).toBeUndefined()
   })
 
-  it('incident: áp sự cố lên bản sạch, ghi chữ sự cố đã cắt như sản phẩm', async () => {
+  it('incident: áp sự cố lên dự thảo gốc, ghi chuỗi sự cố đã qua normalizeIncidents, chấm theo expect', async () => {
     const out = join(tmp, 'incident.json')
     const calls: string[] = []
     const incidents = loadIncidents()
@@ -314,15 +315,21 @@ describe('chạy cấu hình bằng spawn giả', () => {
       binaryPath: 'agy',
       today: 'x',
       only: ['sc03-cat-kinh-phi-them-doan'],
-      spawnFn: fakeAgy((p) => ({ findings: [finding('Tổng kinh phí dự kiến: 15.950.000 đồng', `Sự cố 1: phải cắt 3.550.000 đồng; trần 12.760.000 đồng.`)] }), calls)
+      spawnFn: fakeAgy((p) => ({ findings: [finding('Tổng kinh phí dự kiến: 16.750.000 đồng', `Sự cố 1: kinh phí còn 80%, chưa có phương án cắt giảm; phải cắt 3.550.000 đồng.`)] }), calls)
     })
     const rec = run.cases['sc03-cat-kinh-phi-them-doan']
     expect(rec.variant).toBe('incident')
     expect(calls).toHaveLength(1)
     expect(calls[0]).toContain('SỰ CỐ CẦN MÔ PHỎNG')
-    expect(calls[0]).toContain('15.950.000') // dự thảo sạch của kb01
-    expect(rec.incidentText).toBe(incidentText(incidents.find((i) => i.id === 'sc03-cat-kinh-phi-them-doan')!))
-    expect(rec.incidentText!.length).toBeLessThanOrEqual(200)
+    expect(calls[0]).toContain('16.750.000') // dự thảo gốc (có lỗi) của kb01
+    expect(calls[0]).toContain('Kinh phí hội nghị chỉ còn 80%')
+    const spec = incidents.find((i) => i.id === 'sc03-cat-kinh-phi-them-doan')!
+    expect(rec.incidentTexts).toEqual(incidentTexts(spec))
+    expect(rec.incidentTexts!.every((t) => t.length <= 200)).toBe(true)
+    expect(incidentExpectations(spec)).toHaveLength(2)
+    const sc = scoreRun('x.json', run, cases, incidents).scores[0]
+    expect(sc.key).toBe(spec.id)
+    expect(sc.caught).toEqual(['sc03-cat-kinh-phi-them-doan/expect-1'])
     expect(rec.agents.incident.findings).toHaveLength(1)
     expect(rec.chair).toBeUndefined()
   })

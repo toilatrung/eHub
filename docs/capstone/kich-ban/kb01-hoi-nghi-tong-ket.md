@@ -8,7 +8,7 @@
 
 **Tổ chức Hội nghị tổng kết công tác năm 2026 và triển khai nhiệm vụ năm 2027**
 
-Căn cứ Luật Ngân sách nhà nước số 83/2015/QH13 ngày 25 tháng 6 năm 2016;
+Căn cứ Luật Ngân sách nhà nước số 89/2025/QH15 ngày 25 tháng 6 năm 2026;
 
 Căn cứ Chương trình công tác năm 2026 của Ủy ban nhân dân xã Bình Minh;
 

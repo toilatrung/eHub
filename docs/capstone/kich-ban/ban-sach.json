@@ -6,7 +6,7 @@
       { "error": "tong-du-toan", "find": "16.750.000 đồng (Mười sáu triệu bảy trăm năm mươi nghìn đồng)", "replace": "15.950.000 đồng (Mười lăm triệu chín trăm năm mươi nghìn đồng)" },
       { "error": "nuoc-uong-vuot", "find": "110 người × 35.000 đồng/người = 3.850.000 đồng", "replace": "110 người × 25.000 đồng/người = 2.750.000 đồng" },
       { "error": "ban-to-chuc-trung-gio", "find": "lúc 08h00 ngày 24/12/2026 tại Hội trường UBND xã", "replace": "lúc 14h00 ngày 23/12/2026 tại Hội trường UBND xã" },
-      { "error": "luat-ngan-sach-sai-nam", "find": "ngày 25 tháng 6 năm 2016", "replace": "ngày 25 tháng 6 năm 2015" },
+      { "error": "luat-ngan-sach-sai-nam", "find": "ngày 25 tháng 6 năm 2026", "replace": "ngày 25 tháng 6 năm 2025" },
       { "error": "ky-hieu-ke-hoach", "find": "Số: 58/UBND-VP", "replace": "Số: 58/KH-UBND" },
       { "error": "thieu-du-phong", "find": "in tài liệu; mời đại biểu.", "replace": "in tài liệu; mời đại biểu; bố trí máy phát điện, máy chiếu và âm thanh dự phòng, tài liệu in sẵn và phòng họp thay thế khi hội trường mất điện hoặc hỏng thiết bị." }
     ],

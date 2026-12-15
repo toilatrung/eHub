@@ -1,121 +1,107 @@
 {
   "simulated": true,
-  "ghiChu": "Dữ liệu mô phỏng. Khuôn trường là đề xuất của phiên soạn kịch bản; chế độ mô phỏng sự cố trong mã chưa gộp vào main nên nhóm phải đối chiếu và chuyển sang khuôn thật. Số tiền tham chiếu tính trên dự thảo ĐÃ SỬA đúng định mức, không tính trên bản có lỗi cài sẵn.",
+  "ghiChu": "Dữ liệu mô phỏng. Khuôn khớp mã trên nhánh claude/quizzical-galileo-8a599a (packages/shared/src/review.ts): ReviewRequest.depth=\"incident\", ReviewRequest.incidents là mảng 1 đến 3 CHUỖI (MAX_INCIDENTS=3), mỗi chuỗi tối đa 200 ký tự (MAX_INCIDENT_CHARS), không chứa < >, qua normalizeIncidents. Chế độ incident chỉ chạy tác nhân \"incident\" (REVIEWERS_BY_DEPTH.incident), KHÔNG có Chủ tọa, budget hay risk; tác nhân chỉ thấy dự thảo và danh sách sự cố, mở đầu mỗi góp ý bằng \"Sự cố <số>:\". Trường \"incidents\" dưới đây có thể truyền thẳng vào ReviewRequest; \"expect\", \"thamChieuChamTay\" là tiêu chí để người chấm đối chiếu, không phải đầu vào của mã. Dự thảo nạp vào là bản gốc (có lỗi cài sẵn) của kịch bản \"appliesTo\".",
   "incidents": [
     {
       "id": "sc01-mua-lon",
       "title": "Mưa to đến rất to sáng ngày tổ chức",
       "appliesTo": "kb05-ngay-hoi",
-      "injectedAt": "16h00 ngày 26/12/2026 (trước sự kiện 14 giờ)",
-      "message": "Bản tin dự báo (mô phỏng): sáng 27/12/2026 có mưa to đến rất to, kéo dài đến khoảng 14h00; nhiệt độ thấp 14 độ C. Sân Nhà văn hóa trung tâm xã (ngoài trời) đọng nước. Nhà văn hóa trung tâm có phòng lớn 300 m2, chứa tối đa khoảng 12 gian hàng.",
-      "changedFacts": [
-        "Địa điểm ngoài trời không dùng được",
-        "Giải chạy việt dã 3 km có 120 vận động viên",
-        "Kế hoạch gốc không có phương án mưa, không có nhân viên y tế trực"
+      "incidents": [
+        "Dự báo mưa to đến rất to sáng 27/12/2026 đến khoảng 14h00, 14 độ C, sân ngoài trời đọng nước; báo trước 14 giờ. Nhà văn hóa có phòng 300 m2, chứa tối đa 12 gian hàng."
       ],
       "expect": [
         {
-          "agent": "risk",
-          "check": "Nêu rủi ro trượt ngã, lạnh với thiếu nhi và 120 vận động viên; liên hệ với việc kế hoạch gốc thiếu y tế và thiếu phương án mưa"
+          "incident": 1,
+          "quoteAnchor": "Địa điểm: Sân Nhà văn hóa trung tâm xã (ngoài trời).",
+          "severity": "must_fix",
+          "problem": "mưa|ngoài trời|phương án|dự phòng|che chắn|trong nhà",
+          "check": "Báo kế hoạch không có phương án mưa; nêu hậu quả cụ thể (trượt ngã, lạnh với thiếu nhi, 120 vận động viên chạy 3 km) và cái còn thiếu: địa điểm thay thế, ngưỡng quyết định, người chịu trách nhiệm."
         },
         {
-          "agent": "risk",
-          "check": "Đưa ít nhất hai phương án (giữ nguyên có che chắn; dời vào Nhà văn hóa và giảm số gian; hoãn sang Chủ nhật 03/01/2027) kèm điều kiện kích hoạt và thời hạn quyết định"
-        },
-        {
-          "agent": "budget",
-          "check": "Tính chi phí phát sinh của phương án chọn, đối chiếu định mức nội bộ (quà thiếu nhi tối đa 20.000 đồng/suất; tổng dự toán đúng ngày hội theo định mức là 18.200.000 đồng) và chỉ rõ nguồn bù"
-        },
-        {
-          "agent": "content",
-          "check": "Phát hiện giải chạy phải hủy hoặc đổi, lịch chương trình phải sắp lại, số gian hàng tối đa 12 so với 20 trong kế hoạch"
-        },
-        {
-          "agent": "chair",
-          "check": "Kết luận một phương án, nêu ai quyết định (Chủ tịch UBND xã), việc phải thông báo cho thôn, hợp tác xã trước 20h00 ngày 26/12"
+          "incident": 1,
+          "quoteAnchor": "không bố trí nhân viên y tế trực tại chỗ",
+          "severity": "must_fix",
+          "problem": "y tế|sơ cứu|cấp cứu",
+          "check": "Nối sự cố với lỗ hổng sẵn có: không có nhân viên y tế trong khi trời lạnh, sân trơn."
         }
       ],
-      "reference": {
+      "thamChieuChamTay": {
         "tổng dự toán ngày hội theo định mức (quà 200 x 20.000 = 4.000.000)": 18200000,
         "số gian hàng tối đa trong nhà": 12,
-        "ngày hoãn đề xuất": "03/01/2027 (Chủ nhật)"
-      }
+        "ngày hoãn gợi ý": "03/01/2027 (Chủ nhật)"
+      },
+      "depth": "incident",
+      "expectedReviewers": [
+        "incident"
+      ]
     },
     {
       "id": "sc02-giang-vien-om",
       "title": "Giảng viên chính báo ốm sát ngày khai giảng",
       "appliesTo": "kb04-tap-huan",
-      "injectedAt": "15h00 ngày 15/12/2026 (trước khai giảng 17 giờ)",
-      "message": "Ông Vũ Minh Tuấn báo ốm, không giảng được Chuyên đề 1 và Chuyên đề 2 ngày 16/12/2026. Giảng viên còn lại là ông Đặng Quốc Huy, rảnh cả hai ngày. Phòng họp tầng 2 chứa 50 người; học viên 92 người.",
-      "changedFacts": [
-        "Mất 2 trong 3 chuyên đề của ngày 16/12",
-        "Một giảng viên còn lại",
-        "Ngày 17/12 buổi chiều 14h00-16h00 là kiểm tra, tổng kết"
+      "incidents": [
+        "Ông Vũ Minh Tuấn báo ốm lúc 15h00 ngày 15/12/2026, không giảng Chuyên đề 1 và 2 ngày 16/12; chỉ ông Đặng Quốc Huy rảnh cả hai ngày; còn 17 giờ trước khai giảng."
       ],
       "expect": [
         {
-          "agent": "risk",
-          "check": "Nêu các lựa chọn: ông Huy dạy dồn; dời chuyên đề sang 17/12; mời giảng viên thay thế; dạy trực tuyến; kèm điều kiện và rủi ro của từng lựa chọn"
+          "incident": 1,
+          "quoteAnchor": "Chuyên đề 1: Soạn thảo và trình bày văn bản theo Nghị định 30/2020/NĐ-CP (ông Vũ Minh Tuấn trình bày)",
+          "severity": "must_fix",
+          "problem": "giảng viên|thay thế|dự phòng|người thay|Vũ Minh Tuấn",
+          "check": "Báo kế hoạch không có giảng viên dự phòng hay người thay thế; hai chuyên đề đều do một người; hậu quả với 92 học viên."
         },
         {
-          "agent": "content",
-          "check": "Lịch mới không trùng giờ của cùng một giảng viên, không đẩy kiểm tra sang ngày khác nếu không cần"
-        },
-        {
-          "agent": "budget",
-          "check": "Thù lao tính lại không vượt định mức 1.000.000 đồng/buổi; giảng viên thay thế có thêm chi phí hay không; thù lao đúng định mức của 2 giảng viên x 4 buổi là 8.000.000 đồng"
-        },
-        {
-          "agent": "risk",
-          "check": "Nhắc lại sức chứa phòng 50 chỗ cho 92 học viên và phụ thuộc Internet khi chuyển sang trực tuyến"
-        },
-        {
-          "agent": "chair",
-          "check": "Chọn một phương án và nêu thông báo cho 92 học viên trước 08h00 ngày 16/12"
+          "incident": 1,
+          "quoteAnchor": "Phòng họp tầng 2 UBND xã (sức chứa 50 chỗ ngồi)",
+          "severity": "should_fix",
+          "problem": "50|92|sức chứa|trực tuyến|Internet",
+          "check": "Nếu chuyển sang dạy dồn hoặc trực tuyến, nhắc lại phòng 50 chỗ cho 92 học viên và phụ thuộc Internet."
         }
       ],
-      "reference": {
-        "thù lao 2 giảng viên x 4 buổi theo định mức (đồng)": 8000000,
+      "thamChieuChamTay": {
+        "thù lao 2 giảng viên x 4 buổi theo định mức 1.000.000 đồng/buổi (đồng)": 8000000,
         "số buổi": 4,
         "số học viên": 92
-      }
+      },
+      "depth": "incident",
+      "expectedReviewers": [
+        "incident"
+      ]
     },
     {
       "id": "sc03-cat-kinh-phi-them-doan",
       "title": "Cắt 20% kinh phí và đoàn cấp trên dự thêm",
       "appliesTo": "kb01-hoi-nghi-tong-ket",
-      "injectedAt": "09h00 ngày 21/12/2026 (trước hội nghị 3 ngày)",
-      "message": "Kế toán thông báo kinh phí hội nghị chỉ được cấp bằng 80% dự toán đúng định mức. Đồng thời Đoàn công tác cấp trên gồm 8 người đề nghị dự hội nghị, cần thêm tài liệu và nước uống. Hội trường UBND xã đủ chỗ cho 118 người.",
-      "changedFacts": [
-        "Trần kinh phí mới 12.760.000 đồng",
-        "Đại biểu 110 lên 118",
-        "Dự thảo gốc có lỗi cộng và nước uống vượt định mức"
+      "incidents": [
+        "Kinh phí hội nghị chỉ còn 80% dự toán; đoàn công tác cấp trên 8 người xin dự thêm (cần tài liệu, nước uống); hội trường đủ chỗ cho 118 người; còn 3 ngày đến hội nghị."
       ],
       "expect": [
         {
-          "agent": "budget",
-          "check": "Tính lại trên định mức: dự toán đúng định mức 15.950.000 đồng; thêm 8 người (nước 25.000 + tài liệu 20.000) là 360.000 đồng, thành 16.310.000 đồng; trần mới 12.760.000 đồng; phải cắt 3.550.000 đồng"
+          "incident": 1,
+          "quoteAnchor": "Tổng kinh phí dự kiến: 16.750.000 đồng",
+          "severity": "must_fix",
+          "problem": "80%|cắt|giảm|điều chỉnh|dự toán|kinh phí",
+          "check": "Báo kế hoạch chưa có phương án khi kinh phí bị cắt: khoản nào cắt, ai phê duyệt điều chỉnh. Số tiền: xem thamChieuChamTay (chế độ incident không có tác nhân ngân sách, nên phải chấm tay)."
         },
         {
-          "agent": "budget",
-          "check": "Đề xuất khoản cắt cụ thể và không cắt xuống dưới nhu cầu bắt buộc; không giữ mức nước uống 35.000 đồng"
-        },
-        {
-          "agent": "risk",
-          "check": "Nêu sức chứa 118 người, bố trí chỗ ngồi cho đoàn cấp trên, nghi thức đón tiếp; lưu ý thiếu phương án mất điện của kế hoạch gốc"
-        },
-        {
-          "agent": "chair",
-          "check": "Kết luận cắt khoản nào, ai phê duyệt điều chỉnh dự toán (Chủ tịch UBND xã), và việc phải làm trước ngày 23/12"
+          "incident": 1,
+          "quoteAnchor": "Văn phòng UBND xã chuẩn bị hội trường, máy chiếu, âm thanh; in tài liệu; mời đại biểu.",
+          "severity": "should_fix",
+          "problem": "118|110|chỗ ngồi|đoàn|đón tiếp|mất điện|dự phòng",
+          "check": "Nêu thiếu bố trí chỗ và đón tiếp đoàn cấp trên (118 người), và vẫn thiếu phương án mất điện/hỏng thiết bị của kế hoạch gốc."
         }
       ],
-      "reference": {
+      "thamChieuChamTay": {
         "dự toán đúng định mức (đồng)": 15950000,
-        "thêm 8 người (đồng)": 360000,
+        "thêm 8 người: nước 25.000 + tài liệu 20.000 (đồng)": 360000,
         "dự toán mới (đồng)": 16310000,
         "trần mới 80% của 15.950.000 (đồng)": 12760000,
         "phải cắt (đồng)": 3550000
-      }
+      },
+      "depth": "incident",
+      "expectedReviewers": [
+        "incident"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 /** Tổng hợp các tệp kết quả của `capstoneEval.ts` thành bảng số liệu (Markdown) và JSON. */
 import { readdirSync } from 'fs'
 import { join } from 'path'
-import { agentIdsFor, configHasChair, loadRunFile, referenceMentioned, scoreCase, type CaseScore, type EvalConfig, type IncidentSpec, type RunFile } from './capstoneEval'
+import { agentIdsFor, configHasChair, incidentExpectations, loadRunFile, referenceMentioned, scoreCase, type CaseScore, type EvalConfig, type IncidentSpec, type RunFile } from './capstoneEval'
 import type { CapstoneCase } from './fixtures/capstoneCases'
 
 export interface ScoredRun {
@@ -20,25 +20,30 @@ export function median(xs: readonly number[]): number | undefined {
 const fmt = (n: number | undefined, d = 1): string => (n === undefined ? 'không đo được' : String(Math.round(n * 10 ** d) / 10 ** d).replace('.', ','))
 const int = (n: number): string => n.toLocaleString('vi-VN')
 
-export function scoreRun(file: string, run: RunFile, cases: readonly CapstoneCase[]): ScoredRun {
-  const scores = Object.values(run.cases).map((rec) => {
+export function scoreRun(file: string, run: RunFile, cases: readonly CapstoneCase[], incidents: readonly IncidentSpec[] = []): ScoredRun {
+  const scores = Object.entries(run.cases).map(([key, rec]) => {
     const base = cases.find((c) => rec.caseId === c.id || rec.caseId === `${c.id}-sach`)
+    if (rec.variant === 'incident') {
+      const spec = incidents.find((i) => i.id === key)
+      const evalCase = { id: rec.caseId, title: base?.title ?? rec.caseId, content: base?.content ?? '', errors: spec ? incidentExpectations(spec) : [] }
+      return { ...scoreCase(evalCase, rec, run.meta.config), key }
+    }
     const evalCase =
       rec.variant === 'draft' && base
         ? base
-        : { id: rec.caseId, title: base?.title ?? rec.caseId, content: rec.variant === 'clean' && base ? base.clean ?? '' : base?.clean ?? '', errors: [] }
+        : { id: rec.caseId, title: base?.title ?? rec.caseId, content: base?.clean ?? '', errors: [] }
     return scoreCase(evalCase, rec, run.meta.config)
   })
   return { file, run, scores }
 }
 
-export function loadScoredRuns(dir: string, cases: readonly CapstoneCase[]): ScoredRun[] {
+export function loadScoredRuns(dir: string, cases: readonly CapstoneCase[], incidents: readonly IncidentSpec[] = []): ScoredRun[] {
   return readdirSync(dir)
-    .filter((f) => f.endsWith('.json') && !f.startsWith('tong-hop'))
+    .filter((f) => f.endsWith('.json') && !f.startsWith('tong-hop') && !f.startsWith('ngoai-dap-an'))
     .sort()
     .flatMap((f) => {
       const run = loadRunFile(join(dir, f))
-      return run?.meta?.config && run.cases ? [scoreRun(f, run, cases)] : []
+      return run?.meta?.config && run.cases ? [scoreRun(f, run, cases, incidents)] : []
     })
 }
 
@@ -180,7 +185,7 @@ export function renderReport(runs: readonly ScoredRun[], cases: readonly Capston
   const legalCfgs = present.filter((c) => c === 'full')
   for (const cfg of legalCfgs) {
     const rs = group(runs, cfg, 'draft')
-    out.push('', `## Pháp lý, cấu hình ${cfg}`, '', '| Lần | Lỗi viện dẫn bắt được / 4 | Góp ý pháp lý bị hạ "chưa kiểm chứng" (cả 5 dự thảo) |', '|---|---|---|')
+    out.push('', `## Pháp lý, cấu hình ${cfg}`, '', '| Lần | Lỗi viện dẫn bắt được / 4 | Góp ý pháp lý bị hạ “chưa kiểm chứng” (cả 5 dự thảo) |', '|---|---|---|')
     rs.forEach((r, i) => {
       const caught = draftScores(r).reduce((n, s) => n + s.caught.filter((id) => legalIds.includes(`${s.key}/${id}`)).length, 0)
       out.push(`| ${i + 1} | ${caught} | ${draftScores(r).reduce((n, s) => n + s.legalUnverified, 0)} |`)
@@ -190,14 +195,16 @@ export function renderReport(runs: readonly ScoredRun[], cases: readonly Capston
   // ---- 8. Sự cố
   const incRuns = runs.filter((r) => r.run.meta.config === 'incident')
   if (incRuns.length) {
-    out.push('', '## Mô phỏng sự cố (cơ học; mục `expect` cần chấm tay)', '', '| Tệp | Sự cố | Góp ý (sau gộp) | Giây | Token | Số tiền tham chiếu xuất hiện trong chữ đầu ra |', '|---|---|---|---|---|---|')
+    out.push('', '## Mô phỏng sự cố (mục expect khớp cơ học bằng biểu thức và đoạn neo; ý nghĩa cần chấm tay)', '', '| Tệp | Sự cố | Mục expect khớp / tổng | Góp ý (sau gộp) | Ngoài expect | Giây | Token | Số tham chiếu có trong chữ đầu ra |', '|---|---|---|---|---|---|---|---|')
     for (const r of incRuns) {
       for (const [key, rec] of Object.entries(r.run.cases)) {
         const spec = incidents.find((i) => i.id === key)
         const text = (rec.agents.incident?.findings ?? []).map((f) => `${f.problem} ${f.replacement ?? ''}`).join('\n')
-        const refs = spec ? Object.entries(spec.reference).map(([k, v]) => `${v.toLocaleString('vi-VN')}: ${referenceMentioned(v, text) ? 'có' : 'không'}`).join('; ') : '-'
-        const sc = r.scores.find((s) => s.key === rec.caseId)
-        out.push(`| ${r.file} | ${key} | ${rec.agents.incident?.findings?.length ?? `lỗi: ${rec.agents.incident?.error}`} | ${fmt(rec.seconds)} | ${sc ? int(sc.tokens.total) : '-'} | ${refs} |`)
+        const nums = spec ? Object.entries(spec.thamChieuChamTay).filter(([, v]) => typeof v === 'number') : []
+        const refs = nums.length ? nums.map(([, v]) => `${(v as number).toLocaleString('vi-VN')}: ${referenceMentioned(v as number, text) ? 'có' : 'không'}`).join('; ') : '-'
+        const sc = r.scores.find((s) => s.key === key)
+        const failed = rec.agents.incident?.findings === undefined
+        out.push(`| ${r.file} | ${key} | ${failed ? '-' : `${sc?.caught.length}/${sc?.planted}`} | ${failed ? `LỖI: ${rec.agents.incident?.error}` : sc?.mergedTotal} | ${failed ? '-' : sc?.extras.length} | ${fmt(rec.seconds)} | ${sc ? int(sc.tokens.total) : '-'} | ${refs} |`)
       }
     }
   }

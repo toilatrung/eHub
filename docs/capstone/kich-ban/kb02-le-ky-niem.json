@@ -59,7 +59,7 @@
       "expectedReviewers": [
         "legal"
       ],
-      "correct": "Số hiệu 02/2020/UBTVQH14 cho thấy ban hành năm 2020: ngày 09 tháng 12 năm 2020."
+      "correct": "Pháp lệnh số 02/2020/UBTVQH14 do Ủy ban Thường vụ Quốc hội ban hành ngày 09 tháng 12 năm 2020 (hiệu lực 01/7/2021); số hiệu cho thấy năm 2020. Pháp lệnh sửa đổi 05/2026/UBTVQH16 chỉ có hiệu lực từ 01/01/2027 nên chưa áp dụng ngày 22/12/2026."
     },
     {
       "id": "phu-tich-hai-viec",
@@ -88,5 +88,6 @@
       ],
       "correct": "Phó Chủ tịch ký thay Chủ tịch phải đề \"KT. CHỦ TỊCH\" rồi \"PHÓ CHỦ TỊCH\", không dùng \"TM. ỦY BAN NHÂN DÂN\"."
     }
-  ]
+  ],
+  "depth": "full"
 }
