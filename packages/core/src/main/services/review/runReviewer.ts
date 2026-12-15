@@ -44,6 +44,35 @@ export interface RunReviewerOptions {
   timeoutMs: number
   signal: AbortSignal
   spawnFn?: typeof spawn
+  /** Gọi khi `agy` đã trả dòng `result` (kể cả khi kết quả sai khuôn); dùng cho bộ đo, không ảnh hưởng kết quả. */
+  onUsage?: (info: AgyUsage) => void
+}
+
+/** Số liệu sử dụng `agy` ghi ở dòng `result`; trường nào `agy` không trả thì để trống. */
+export interface AgyUsage {
+  inputTokens?: number
+  outputTokens?: number
+  thinkingTokens?: number
+  cacheReadTokens?: number
+  totalTokens?: number
+  /** Thời gian `agy` tự báo (giây). */
+  durationSeconds?: number
+  numTurns?: number
+}
+
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
+
+export function readAgyUsage(result: ResultLine['result']): AgyUsage {
+  const u = result?.usage
+  return {
+    inputTokens: num(u?.input_tokens),
+    outputTokens: num(u?.output_tokens),
+    thinkingTokens: num(u?.thinking_tokens),
+    cacheReadTokens: num(u?.cache_read_tokens),
+    totalTokens: num(u?.total_tokens),
+    durationSeconds: num(result?.duration_seconds),
+    numTurns: num(result?.num_turns)
+  }
 }
 
 /** Một lượt `agy` với khuôn và bộ đọc kết quả riêng (Chủ tọa dùng khuôn biên bản). */
@@ -55,7 +84,15 @@ export interface RunStructuredOptions<T> extends RunReviewerOptions {
 
 interface ResultLine {
   event?: string
-  result?: { status?: string; response?: string; error?: string; structured_output?: unknown }
+  result?: {
+    status?: string
+    response?: string
+    error?: string
+    structured_output?: unknown
+    duration_seconds?: number
+    num_turns?: number
+    usage?: Record<string, unknown>
+  }
 }
 
 /** Ném lỗi khi bị dừng, quá giờ hoặc không có `structured_output` đúng khuôn. */
@@ -104,6 +141,13 @@ export async function runStructured<T>(options: RunStructuredOptions<T>): Promis
         clearTimeout(timer)
         signal.removeEventListener('abort', onAbort)
         read(buffer.flush())
+        if (result && options.onUsage) {
+          try {
+            options.onUsage(readAgyUsage(result))
+          } catch {
+            // bộ đo lỗi không được làm hỏng lượt chạy
+          }
+        }
         if (failure) return reject(new Error(failure))
         if (result?.status === 'SUCCESS') {
           const parsed = options.parse(result.structured_output)

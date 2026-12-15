@@ -1,0 +1,92 @@
+{
+  "id": "kb02-le-ky-niem",
+  "title": "Kế hoạch tổ chức Lễ kỷ niệm 82 năm Ngày thành lập Quân đội nhân dân Việt Nam",
+  "kind": "ke-hoach",
+  "draft": "kb02-le-ky-niem.md",
+  "simulated": true,
+  "ghiChu": "Dữ liệu mô phỏng. Nội dung nạp vào bộ đo là tệp draft sau khi bỏ dòng chú thích <!-- ... --> ở đầu. Với lỗi anchored=false, không truyền anchor cho bộ đo (lỗi thiếu thành phần chỉ dựa vào problem); anchor vẫn là đoạn nguyên văn gần nhất với chỗ cần bổ sung.",
+  "errors": [
+    {
+      "id": "an-trua-nhan-sai",
+      "type": "so-hoc-du-toan",
+      "severity": "must_fix",
+      "anchor": "36 người × 80.000 đồng/người = 2.480.000 đồng",
+      "anchored": true,
+      "problem": "2[.,]?880|phép nhân|phép tính|không khớp|sai",
+      "flags": "i",
+      "expectedReviewers": [
+        "budget",
+        "content"
+      ],
+      "correct": "36 × 80.000 = 2.880.000 đồng; tổng đúng là 37.980.000 đồng."
+    },
+    {
+      "id": "qua-tang-vuot",
+      "type": "vuot-dinh-muc",
+      "severity": "must_fix",
+      "anchor": "45 suất × 500.000 đồng/suất",
+      "anchored": true,
+      "problem": "300.000|định mức|vượt|tối đa",
+      "flags": "i",
+      "expectedReviewers": [
+        "budget",
+        "content"
+      ],
+      "correct": "Định mức quà tặng tối đa 300.000 đồng/suất; 45 × 300.000 = 13.500.000 đồng."
+    },
+    {
+      "id": "hoi-truong-qua-tai",
+      "type": "thieu-nhan-su-dia-diem",
+      "severity": "must_fix",
+      "anchor": "Hội trường UBND xã (sức chứa 150 chỗ ngồi) cho 220 đại biểu",
+      "anchored": true,
+      "problem": "150|220|sức chứa|chỗ ngồi|không đủ|vượt quá|quá tải",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk",
+        "content"
+      ],
+      "correct": "Hội trường 150 chỗ không đủ cho 220 người; cần địa điểm lớn hơn, hoặc giảm thành phần, hoặc tổ chức hai đợt."
+    },
+    {
+      "id": "phap-lenh-sai-nam",
+      "type": "vien-dan-phap-luat-sai",
+      "severity": "must_fix",
+      "anchor": "ngày 09 tháng 12 năm 2022",
+      "anchored": true,
+      "problem": "2020|2022|ngày ban hành|năm ban hành|số hiệu",
+      "flags": "i",
+      "expectedReviewers": [
+        "legal"
+      ],
+      "correct": "Số hiệu 02/2020/UBTVQH14 cho thấy ban hành năm 2020: ngày 09 tháng 12 năm 2020."
+    },
+    {
+      "id": "phu-tich-hai-viec",
+      "type": "lich-trung",
+      "severity": "must_fix",
+      "anchor": "09h00 - 10h30: Đoàn thăm, tặng quà các gia đình có công với cách mạng do Phó Chủ tịch UBND xã Trần Thị Bích làm trưởng đoàn",
+      "anchored": true,
+      "problem": "trùng|đồng thời|cùng lúc|chồng|xung đột|09h00|mâu thuẫn|không thể",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk",
+        "content"
+      ],
+      "correct": "Cùng một người điều hành lễ (08h00-09h30) và dẫn đoàn đi thăm (từ 09h00): trùng 30 phút; phải đổi người hoặc đổi giờ."
+    },
+    {
+      "id": "ky-thay-mat",
+      "type": "loi-the-thuc",
+      "severity": "must_fix",
+      "anchor": "TM. ỦY BAN NHÂN DÂN",
+      "anchored": true,
+      "problem": "KT. CHỦ TỊCH|ký thay|thay mặt|quyền hạn|người ký|Phó Chủ tịch",
+      "flags": "i",
+      "expectedReviewers": [
+        "format"
+      ],
+      "correct": "Phó Chủ tịch ký thay Chủ tịch phải đề \"KT. CHỦ TỊCH\" rồi \"PHÓ CHỦ TỊCH\", không dùng \"TM. ỦY BAN NHÂN DÂN\"."
+    }
+  ]
+}

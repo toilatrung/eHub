@@ -6,23 +6,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
-import { findEditRanges } from '@ehub/shared/docEdits'
 import { mergeFindings, REVIEWER_IDS, type RawFinding, type ReviewerId } from '@ehub/shared/review'
 import { buildReviewerPrompt } from '../src/main/services/review/reviewerPrompts'
 import { runReviewer } from '../src/main/services/review/runReviewer'
-import { EVAL_CASES, type EvalCase, type PlantedError } from './fixtures/reviewEval'
+import { hits } from './capstoneEval'
+import { EVAL_CASES, type EvalCase } from './fixtures/reviewEval'
 
 type Saved = Record<string, { findings?: RawFinding[]; error?: string; seconds: number }>
-
-export function hits(content: string, error: PlantedError, f: RawFinding): boolean {
-  const text = `${f.problem} ${f.replacement ?? ''}`
-  if (!error.problem.test(text)) return false
-  if (!error.anchor) return true
-  const anchors = findEditRanges(content, error.anchor)
-  return findEditRanges(content, f.quote).some((q) =>
-    anchors.some((a) => q.start < a.end && a.start < q.end)
-  )
-}
 
 function report(cases: EvalCase[], saved: Saved): string {
   const lines: string[] = []

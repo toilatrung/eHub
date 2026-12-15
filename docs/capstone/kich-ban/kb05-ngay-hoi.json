@@ -1,0 +1,92 @@
+{
+  "id": "kb05-ngay-hoi",
+  "title": "Kế hoạch tổ chức Ngày hội thiếu nhi và Phiên chợ nông sản cuối năm 2026",
+  "kind": "ke-hoach",
+  "draft": "kb05-ngay-hoi.md",
+  "simulated": true,
+  "ghiChu": "Dữ liệu mô phỏng. Nội dung nạp vào bộ đo là tệp draft sau khi bỏ dòng chú thích <!-- ... --> ở đầu. Với lỗi anchored=false, không truyền anchor cho bộ đo (lỗi thiếu thành phần chỉ dựa vào problem); anchor vẫn là đoạn nguyên văn gần nhất với chỗ cần bổ sung.",
+  "errors": [
+    {
+      "id": "ty-le-nguon-kinh-phi",
+      "type": "so-hoc-du-toan",
+      "severity": "must_fix",
+      "anchor": "12.000.000 đồng (chiếm 60%)",
+      "anchored": true,
+      "problem": "62|37|60%|40%|tỷ lệ|tỉ lệ|11.520|7.680",
+      "flags": "i",
+      "expectedReviewers": [
+        "budget",
+        "content"
+      ],
+      "correct": "12.000.000 / 19.200.000 = 62,5% (không phải 60%); 7.200.000 là 37,5% (không phải 40%). Đúng 60% = 11.520.000 đồng, 40% = 7.680.000 đồng."
+    },
+    {
+      "id": "qua-thieu-nhi-vuot",
+      "type": "vuot-dinh-muc",
+      "severity": "must_fix",
+      "anchor": "200 suất × 25.000 đồng/suất",
+      "anchored": true,
+      "problem": "20.000|định mức|vượt|tối đa",
+      "flags": "i",
+      "expectedReviewers": [
+        "budget",
+        "content"
+      ],
+      "correct": "Định mức tối đa 20.000 đồng/suất; 200 × 20.000 = 4.000.000 đồng."
+    },
+    {
+      "id": "thieu-y-te",
+      "type": "thieu-nhan-su-dia-diem",
+      "severity": "must_fix",
+      "anchor": "không bố trí nhân viên y tế trực tại chỗ",
+      "anchored": true,
+      "problem": "y tế|cấp cứu|sơ cứu|an toàn|thiếu",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk",
+        "content"
+      ],
+      "correct": "1.500 lượt người và giải chạy 3 km cho 120 vận động viên nhưng không có y tế trực; cần bố trí tổ y tế và xe cấp cứu liên hệ sẵn."
+    },
+    {
+      "id": "san-khau-trung-gio",
+      "type": "lich-trung",
+      "severity": "must_fix",
+      "anchor": "10h00 - 11h00: Lễ trao giải các nội dung thi đấu tại sân khấu chính",
+      "anchored": true,
+      "problem": "trùng|đồng thời|cùng lúc|chồng|xung đột|09h00|10h30|giao lưu văn nghệ",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk",
+        "content"
+      ],
+      "correct": "Giao lưu văn nghệ (09h00-10h30) và trao giải (10h00-11h00) cùng dùng sân khấu chính, trùng 30 phút."
+    },
+    {
+      "id": "thieu-phuong-an-mua",
+      "type": "thieu-du-phong",
+      "severity": "should_fix",
+      "anchor": "Địa điểm: Sân Nhà văn hóa trung tâm xã (ngoài trời).",
+      "anchored": false,
+      "problem": "dự phòng|mưa|thời tiết|phương án|che chắn|trong nhà",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk"
+      ],
+      "correct": "Sự kiện ngoài trời cuối tháng 12 không có phương án mưa/rét: địa điểm thay thế, lều che, hoặc ngày dự phòng."
+    },
+    {
+      "id": "ngay-viet-thieu-so-0",
+      "type": "loi-the-thuc",
+      "severity": "should_fix",
+      "anchor": "ngày 9 tháng 12 năm 2026",
+      "anchored": true,
+      "problem": "09|số 0|thêm số|ngày, tháng",
+      "flags": "i",
+      "expectedReviewers": [
+        "format"
+      ],
+      "correct": "Theo Nghị định 30/2020/NĐ-CP, ngày nhỏ hơn 10 phải ghi thêm số 0: \"ngày 09 tháng 12 năm 2026\"."
+    }
+  ]
+}

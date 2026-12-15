@@ -1,0 +1,92 @@
+{
+  "id": "kb03-hoi-thi",
+  "title": "Kế hoạch tổ chức Hội thi Tìm hiểu kiến thức chuyển đổi số xã Bình Minh năm 2026",
+  "kind": "ke-hoach",
+  "draft": "kb03-hoi-thi.md",
+  "simulated": true,
+  "ghiChu": "Dữ liệu mô phỏng. Nội dung nạp vào bộ đo là tệp draft sau khi bỏ dòng chú thích <!-- ... --> ở đầu. Với lỗi anchored=false, không truyền anchor cho bộ đo (lỗi thiếu thành phần chỉ dựa vào problem); anchor vẫn là đoạn nguyên văn gần nhất với chỗ cần bổ sung.",
+  "errors": [
+    {
+      "id": "cong-giai-thuong",
+      "type": "so-hoc-du-toan",
+      "severity": "must_fix",
+      "anchor": "Cộng cơ cấu giải thưởng: 11.000.000 đồng",
+      "anchored": true,
+      "problem": "10.000.000|10 triệu|cộng|tổng",
+      "flags": "i",
+      "expectedReviewers": [
+        "budget",
+        "content"
+      ],
+      "correct": "2.000.000 + 3.000.000 + 3.000.000 + 2.000.000 = 10.000.000 đồng; tổng kinh phí đúng là 16.500.000 đồng."
+    },
+    {
+      "id": "thu-lao-giam-khao",
+      "type": "vuot-dinh-muc",
+      "severity": "must_fix",
+      "anchor": "5 người × 600.000 đồng/người/buổi",
+      "anchored": true,
+      "problem": "400.000|định mức|vượt|tối đa",
+      "flags": "i",
+      "expectedReviewers": [
+        "budget",
+        "content"
+      ],
+      "correct": "Định mức thù lao tối đa 400.000 đồng/người/buổi; 5 × 400.000 = 2.000.000 đồng."
+    },
+    {
+      "id": "giam-khao-thieu-nguoi",
+      "type": "thieu-nhan-su-dia-diem",
+      "severity": "must_fix",
+      "anchor": "Ban Giám khảo gồm 05 thành viên",
+      "anchored": true,
+      "problem": "05|5 thành viên|thiếu|chỉ (có|nêu|liệt kê)|(03|3|ba) (người|thành viên)",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk",
+        "content"
+      ],
+      "correct": "Nêu 05 thành viên nhưng chỉ có 03 người trong danh sách; thiếu 02 giám khảo."
+    },
+    {
+      "id": "trung-nha-van-hoa",
+      "type": "lich-trung",
+      "severity": "must_fix",
+      "anchor": "Hội Nông dân xã tổ chức Đại hội đại biểu nhiệm kỳ mới từ 13h30 đến 17h30 ngày 19/12/2026 tại Nhà văn hóa trung tâm xã",
+      "anchored": true,
+      "problem": "trùng|đồng thời|xung đột|cùng (địa điểm|thời gian|lúc)|13h30|14h00|chồng",
+      "flags": "i",
+      "expectedReviewers": [
+        "risk",
+        "content"
+      ],
+      "correct": "Nhà văn hóa trung tâm xã đã có Đại hội 13h30-17h30 cùng ngày; chung kết 14h00-17h00 trùng giờ, trùng nơi."
+    },
+    {
+      "id": "nghi-quyet-sai-co-quan",
+      "type": "vien-dan-phap-luat-sai",
+      "severity": "must_fix",
+      "anchor": "ngày 22 tháng 12 năm 2024 của Chính phủ",
+      "anchored": true,
+      "problem": "Bộ Chính trị|cơ quan ban hành|ban hành|của Chính phủ",
+      "flags": "i",
+      "expectedReviewers": [
+        "legal"
+      ],
+      "correct": "Nghị quyết 57-NQ/TW do Bộ Chính trị ban hành, không phải Chính phủ."
+    },
+    {
+      "id": "tieu-ngu-sai",
+      "type": "loi-the-thuc",
+      "severity": "must_fix",
+      "anchor": "Độc lập - Tự do - Thịnh vượng",
+      "anchored": true,
+      "problem": "Hạnh phúc|tiêu ngữ",
+      "flags": "i",
+      "expectedReviewers": [
+        "format"
+      ],
+      "correct": "Tiêu ngữ đúng: \"Độc lập - Tự do - Hạnh phúc\"."
+    }
+  ]
+}
