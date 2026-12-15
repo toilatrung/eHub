@@ -1,12 +1,12 @@
 # Đánh giá thiết kế: các phương án cho Tổ thẩm định đa tác nhân
 
-Dự án cuối khóa · Soạn ngày 15/12/2026, đối chiếu với mã nhánh `claude/quizzical-galileo-8a599a` (commit `c9a43e5`, chưa gộp vào `main`) · Xem [Thiết kế hệ thống](thiet-ke-he-thong.md), [Rủi ro và đạo đức AI](rui-ro-dao-duc-ai.md), [Báo cáo dự án](bao-cao-du-an.md).
+Dự án cuối khóa · Soạn ngày 15/12/2026, đối chiếu với mã commit `c9a43e5` (nay đã gộp vào `main`), bổ sung số đo 15–16/12/2026 · Xem [Thiết kế hệ thống](thiet-ke-he-thong.md), [Rủi ro và đạo đức AI](rui-ro-dao-duc-ai.md), [Báo cáo dự án](bao-cao-du-an.md).
 
 ## 1. Cách đọc tài liệu này
 
 Có bốn quyết định thiết kế. Với mỗi quyết định, tài liệu nêu các lựa chọn, chấm theo năm tiêu chí (chi phí, độ tin cậy, kiểm thử được, bảo mật, độ trễ), nêu đánh đổi và lý do chọn.
 
-**Về số liệu.** Chỉ dùng số đã đo và ghi trong [thiết kế gốc](../thiet-ke-to-tham-dinh.md) (các phép thử ngày 14/12/2026). Các phép đo đều **nhỏ**: mỗi cấu hình chạy một đến hai lần, bộ mẫu 10 dự thảo tự soạn. Chúng cho thấy hướng, không đủ để kết luận thống kê. Chỗ nào chưa có số đo, bảng ghi "chưa đo" và việc chấm điểm là **nhận định định tính**, không phải kết quả đo. Phần ngân sách, rủi ro, Chủ tọa và mô phỏng sự cố nay **đã có mã và test với `spawn` giả nhưng chưa chạy `agy` thật qua bộ điều phối** (gọi là **[chưa chạy thật]**); số đo thật của phần này: chờ kết quả từ phiên chạy đo, xem [`ket-qua-do.md`](ket-qua-do.md).
+**Về số liệu.** Chỉ dùng số đã đo và ghi trong [thiết kế gốc](../thiet-ke-to-tham-dinh.md) (các phép thử ngày 14/12/2026). Các phép đo đều **nhỏ**: mỗi cấu hình chạy một đến hai lần, bộ mẫu 10 dự thảo tự soạn. Chúng cho thấy hướng, không đủ để kết luận thống kê. Chỗ nào chưa có số đo, bảng ghi "chưa đo" và việc chấm điểm là **nhận định định tính**, không phải kết quả đo. Phần ngân sách, rủi ro, Chủ tọa và mô phỏng sự cố nay **đã có mã, test với `spawn` giả và đã đo bằng `agy` thật một lượt mỗi cấu hình** (15–16/12/2026, [`ket-qua-do.md`](ket-qua-do.md)); phép đo mới này cũng **nhỏ**: 1 lượt, một người chấm, 5 dự thảo tự soạn. Nhãn **[chưa chạy thật]** còn lại chỉ nghĩa là chưa đo riêng (ví dụ Chủ tọa) hoặc chưa chạy qua giao diện.
 
 ### Số liệu đã đo (nguồn: thiết kế gốc mục 4 và 10)
 
@@ -59,7 +59,7 @@ Hạn chế các số này (từ chính thiết kế gốc): bộ mẫu do ngư�
 | Bảo mật | Không thêm bề mặt | Thêm một lượt chứa toàn văn + góp ý gửi ra ngoài | Có thể giữ đầu vào chỉ là danh sách đã gộp |
 | Độ trễ | Không thêm | Cộng thêm một lượt nối tiếp | Cộng thêm một lượt nối tiếp |
 
-**Đo được:** chưa đo chi phí hay độ trễ của Chủ tọa (mã đã có ở nhánh nhưng chưa chạy thật). Căn cứ chọn là lập luận cấu trúc và kết quả đo của phần gộp bằng mã: trên bộ mẫu 10 dự thảo, đoạn trích sai sau gộp là 0.
+**Đo được:** chưa tách riêng chi phí hay độ trễ của Chủ tọa; chỉ có tổng từng ca, trong đó `event` (4 tác nhân + Chủ tọa) trung vị 340,2 giây và 140.748 token một ca, `full` (6 + Chủ tọa) 438,2 giây và 210.002 token ([ket-qua-do.md](ket-qua-do.md), một lượt). Căn cứ chọn là lập luận cấu trúc và kết quả đo của phần gộp bằng mã: trên bộ mẫu 10 dự thảo, đoạn trích sai sau gộp là 0.
 
 **Điều kiện thiết kế gốc đặt ra để thêm tác nhân tổng hợp:** "nếu thực tế có nhiều góp ý trùng ý nhưng khác đoạn". Phần gộp bằng mã chỉ gộp được khi **cùng vị trí và cùng đề xuất**; hai góp ý cùng ý nhưng khác đoạn thì vẫn là hai góp ý. Chưa có số liệu đo tần suất hiện tượng này.
 
@@ -124,4 +124,19 @@ Hạn chế các số này (từ chính thiết kế gốc): bộ mẫu do ngư�
 
 - Nên nói thẳng: các quyết định 1 và 3 dựa trên phép thử nhỏ và lập luận cấu trúc, **chưa có thí nghiệm đối chứng** cùng một bộ dữ liệu. Nếu còn thời gian, thí nghiệm đối chứng đáng làm nhất: (a) hạn mức 1, 2, 4; (b) có/không Chủ tọa; đo thời gian, token, số góp ý đúng/sai trên cùng bộ mẫu.
 - Mọi mức "Thấp/Cao" trong tài liệu này là nhận định, trừ chỗ có số đo ghi rõ ở mục 1.
-- Phần Chủ tọa và tác nhân mới đã đối chiếu với mã ở nhánh (mục 3); số đo thật của chúng chờ kết quả từ phiên chạy đo, xem [`ket-qua-do.md`](ket-qua-do.md). Khi có số, nhóm điền vào mục 1 và đối chiếu lại mục 2 (hạn mức 2 nay phải chia cho 6 tác nhân + Chủ tọa).
+- Phần Chủ tọa và tác nhân mới đã đối chiếu với mã (mục 3) và có số đo một lượt ở mục 9 dưới đây. Hạn mức 2 nay phải chia cho 6 tác nhân + Chủ tọa; chưa đo hạn mức 1/2/4.
+
+## 9. Số đo thật của phần sự kiện và điều chúng nói về các quyết định (15–16/12/2026)
+
+Nguồn: [ket-qua-do.md](ket-qua-do.md). **Một lượt mỗi cấu hình, một người chấm, 5 dự thảo tự soạn với 30 lỗi cài sẵn.** Chênh lệch nhỏ không đủ để kết luận.
+
+| Phát hiện | Số | Điều nó nói về thiết kế |
+|---|---|---|
+| `event` và `full` cùng bắt 30/30 | `full` thêm khoảng 49% token (210.002 so với 140.748 mỗi ca) và khoảng 29% thời gian (trung vị 438,2 so với 340,2 giây), 154 so với 128 góp ý | Trên dữ liệu này, hai tác nhân thêm của `full` (pháp lý, văn phong) không thêm lỗi nào bắt được; chỉ thêm góp ý. Với một lượt đo thì chưa đủ để đổi thiết kế, nhưng đủ để nêu thẳng rằng chế độ Đầy đủ đắt hơn mà chưa thấy lợi ích bắt lỗi trên bộ này |
+| Tác nhân pháp lý của `full` | 0 lỗi cài sẵn trúng vai; 3 góp ý bị hạ "chưa kiểm chứng" vì thiếu nguồn https | 4 lỗi viện dẫn do tác nhân nội dung bắt (và `event` cũng bắt đủ 4 mà không có tác nhân pháp lý). Giá trị của vai pháp lý nằm ở nguồn dẫn, mà nguồn vẫn thiếu; không nên coi nó là nơi bắt lỗi viện dẫn |
+| Tác nhân đơn làm cả 6 vai | 24/24 ở 4 ca xong; **hết giờ 240 giây ở kb04** (lần đầu 3/5 ca hết giờ, 12/30); 58.215 token mỗi ca | Hỗ trợ lập luận "một lỗi/hết giờ làm hỏng tất cả": ở đây hỏng cả ca, không có kết quả một phần. Nhưng **không** chứng tỏ tổ bắt tốt hơn; chênh lệch là độ tin cậy hoàn tất và chi phí |
+| Bản sạch, `event` | 24 góp ý, **9 "phải sửa" đều ở kb05**; chấm tay: 2 đúng thật (thiếu "TM. ỦY BAN NHÂN DÂN"; phỏng đoán theo Nghị định 30/2020, chưa đối chiếu bản gốc), 0 sai sự thật, 21 chủ quan, 1 trùng | Gộp bằng mã loại được đoạn trích bịa (0 bị bỏ trên mọi cấu hình) nhưng **không giảm nhiễu hay mức độ thổi phồng**: đây là rủi ro báo nhầm mức nghiêm trọng, nên người duyệt vẫn là người quyết |
+| Bản sạch, `full` | **Không chạy** vì chi phí (ước thêm khoảng 1,05 triệu token) | Chưa biết `full` báo nhầm hơn hay ít hơn `event` |
+| Mô phỏng sự cố | 5/6 mục khớp; 28,2–86,3 giây; 16.181–24.338 token | Rẻ hơn thẩm định đầy đủ rõ rệt; sức chứa phòng (sc02) bị sót |
+
+**Cái chưa trả lời được:** độ ổn định giữa các lần (chỉ 1 lượt); chất lượng riêng của Chủ tọa; hạn mức song song 1/2/4; so với bản 4 tác nhân cũ (không có cấu hình tương ứng); kết quả trên văn bản thật. **Hạn chế phép đo**: mục 6 của [ket-qua-do.md](ket-qua-do.md).

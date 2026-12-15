@@ -13,7 +13,7 @@ Tài liệu đi kèm: [Đánh giá thiết kế](danh-gia-thiet-ke.md) · [Rủi
 | **[Chưa làm]** | Không có trong mã |
 | **[Cần xác nhận]** | Chỗ chỉ nhóm biết hoặc phải kiểm tra lại |
 
-**Phạm vi mã đã đối chiếu (15/12/2026).** Phần ngân sách, rủi ro, Chủ tọa, chế độ Sự kiện và mô phỏng sự cố nằm ở commit `c9a43e5` của nhánh `claude/quizzical-galileo-8a599a`, **chưa gộp vào `main`**. Đường dẫn tệp dưới đây trỏ vào mã của nhánh đó; muốn mở đúng bản, xem bằng `git show claude/quizzical-galileo-8a599a:<đường dẫn>`. Chạy `pnpm test` ở nhánh: 333 test đạt, 1 bỏ qua.
+**Phạm vi mã đã đối chiếu (15/12/2026).** Phần ngân sách, rủi ro, Chủ tọa, chế độ Sự kiện và mô phỏng sự cố nằm ở commit `c9a43e5`, **nay đã gộp vào `main`**; đường dẫn tệp dưới đây mở được trực tiếp trong `main`. Chạy `pnpm test` ở commit đó: 333 test đạt, 1 bỏ qua. Số đo thật bằng `agy` (15–16/12/2026, một lượt mỗi cấu hình): [ket-qua-do.md](ket-qua-do.md).
 
 Mọi đường dẫn tính từ gốc kho mã `eGovAI/`.
 
@@ -60,7 +60,7 @@ eGovAI là phần mềm máy tính (Windows 10/11, Electron) giúp cán bộ, c�
 | NFR3 Hạn mức | Tối đa 2 tiến trình `agy` cùng lúc; mỗi tác nhân 4 phút | `maxConcurrent ?? 2`, `timeoutMs ?? 240_000` trong [reviewOrchestrator.ts](../../packages/core/src/main/services/review/reviewOrchestrator.ts) |
 | NFR4 Kiểm thử được | Phần gộp, hàng đợi, huỷ kiểm thử không cần gọi AI thật | Test ở `packages/shared/tests/review.test.ts`, `packages/core/tests/review.test.ts`, `reviewStore.test.ts` |
 | NFR5 Truy vết | Mọi đợt thẩm định có dấu vết | Nhật ký kiểm toán JSONL, mã hoá bằng `safeStorage` khi có |
-| NFR6 Độ trễ | Chấp nhận được cho việc không tương tác thời gian thực | Đo một lần: 122 giây cho chế độ Đầy đủ **bản 4 tác nhân** (trước khi thêm Ngân sách, Rủi ro, Chủ tọa), dự thảo 3 dòng ([thiết kế gốc, mục 10](../thiet-ke-to-tham-dinh.md)). Bản 6 tác nhân + Chủ tọa: chờ kết quả từ phiên chạy đo, xem [`ket-qua-do.md`](ket-qua-do.md) |
+| NFR6 Độ trễ | Chấp nhận được cho việc không tương tác thời gian thực | Đo một lần: 122 giây cho chế độ Đầy đủ **bản 4 tác nhân** (trước khi thêm Ngân sách, Rủi ro, Chủ tọa), dự thảo 3 dòng ([thiết kế gốc, mục 10](../thiet-ke-to-tham-dinh.md)). Đo 15–16/12/2026, một lượt mỗi cấu hình ([`ket-qua-do.md`](ket-qua-do.md)): chế độ Sự kiện (4 tác nhân + Chủ tọa) trung vị **340,2 giây** một ca (251,2–396,1); chế độ Đầy đủ (6 tác nhân + Chủ tọa) trung vị **438,2 giây** (353,9–540,2), tức dài hơn nhiều so với bản 4 tác nhân 122 giây trên dự thảo 3 dòng (khác dự thảo nên không so ngang) |
 | NFR7 Tiếng Việt | Giao diện và lời nhắc bằng tiếng Việt | Chuỗi giao diện viết thẳng tiếng Việt; chưa đưa vào i18n |
 
 ## 3. Kiến trúc tổng thể

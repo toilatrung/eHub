@@ -2,7 +2,7 @@
 
 Dự án cuối khóa · Soạn ngày 15/12/2026 · Cơ sở: [Thiết kế hệ thống](thiet-ke-he-thong.md), [Đánh giá thiết kế](danh-gia-thiet-ke.md), [Rủi ro và đạo đức AI](rui-ro-dao-duc-ai.md), [thiết kế gốc](../thiet-ke-to-tham-dinh.md), [kế hoạch đánh giá](ke-hoach-danh-gia.md).
 
-Nhãn: **[Đã có]** có trong mã, đã đối chiếu (phần ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố nằm ở nhánh `claude/quizzical-galileo-8a599a`, commit `c9a43e5`, **chưa gộp vào `main`**); **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật qua bộ điều phối; **[Chưa đo]** chưa có số đo; **[Điền]** chỗ nhóm điền khi có số thật.
+Nhãn: **[Đã có]** có trong mã, đã đối chiếu (phần ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố: commit `c9a43e5`, **đã gộp vào `main`**); **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật qua bộ điều phối; **[Chưa đo]** chưa có số đo; **[Điền]** chỗ nhóm điền khi có số thật.
 
 Cách dùng: mỗi câu có **ý chính** (nói trong 30-60 giây), **dẫn chứng** (tệp và tài liệu để mở nếu hội đồng hỏi tiếp), và **đừng nói** (cách trả lời dễ bị bắt bẻ). Nguyên tắc chung: **nhận giới hạn trước khi bị hỏi**; không nâng một phép thử nhỏ thành kết luận.
 
@@ -34,7 +34,7 @@ Cách dùng: mỗi câu có **ý chính** (nói trong 30-60 giây), **dẫn ch�
 3. **Mỗi vai có nhiệm vụ hẹp và cấm rõ** (ví dụ vai thể thức bị cấm nhận xét chữ đậm, căn lề). Dồn lại, các cấm đoán chồng chéo.
 4. **Chạy song song** với hạn mức 2, nên chờ không bằng cộng thời gian các vai.
 
-**Thừa nhận:** chúng em **chưa có thí nghiệm đối chứng** cùng bộ dữ liệu giữa tổ nhiều vai và một tác nhân đơn ([Đánh giá thiết kế, mục 8](danh-gia-thiet-ke.md)). Kế hoạch có làm, xem [kế hoạch đánh giá mục 3 và 5.1](ke-hoach-danh-gia.md). Kết quả: [Điền]. Nếu kết quả cho thấy một tác nhân đơn bắt không kém với chi phí thấp hơn, chúng em sẽ nói thẳng điều đó.
+**Thừa nhận:** chúng em **chưa có thí nghiệm đối chứng** cùng bộ dữ liệu giữa tổ nhiều vai và một tác nhân đơn ([Đánh giá thiết kế, mục 8](danh-gia-thiet-ke.md)). Kế hoạch có làm, xem [kế hoạch đánh giá mục 3 và 5.1](ke-hoach-danh-gia.md). **Kết quả đo (15–16/12/2026, một lượt mỗi cấu hình, một người chấm, dữ liệu tự soạn; [ket-qua-do.md](ket-qua-do.md)):** trên 5 dự thảo, 30 lỗi, tác nhân đơn làm cả 6 vai bắt **24/24 lỗi ở 4 ca xong**, nhưng **hết giờ 240 giây ở kb04** (lần đầu 3/5 ca hết giờ, bắt 12/30); tổ `event` và `full` bắt **30/30** và đều xong cả 5 ca. Tức là chênh lệch đo được là **độ tin cậy hoàn tất**, chi phí (58.215 token một ca so với 140.748 và 210.002) và độ chi tiết (67 / 128 / 154 góp ý), **không** phải độ bắt lỗi. Chúng em không kết luận tổ nhiều tác nhân bắt tốt hơn tác nhân đơn. Cỡ mẫu một lượt nên chênh nhỏ không đủ kết luận.
 
 **Dẫn chứng:** [reviewerPrompts.ts](../../packages/core/src/main/services/review/reviewerPrompts.ts) (`ROLES`); [thiết kế gốc mục 3](../thiet-ke-to-tham-dinh.md); [Đánh giá thiết kế mục 2](danh-gia-thiet-ke.md).
 
@@ -44,17 +44,19 @@ Cách dùng: mỗi câu có **ý chính** (nói trong 30-60 giây), **dẫn ch�
 
 **Ý chính.** **Không.** Các vai độc lập: cùng đọc một dự thảo, không đọc kết quả của nhau; việc gộp (bỏ đoạn trích không có trong dự thảo, gộp trùng, đánh dấu xung đột, xếp mức độ) do **mã thường** làm (`mergeFindings`). Lý do: rẻ hơn một lượt gọi, kết quả ổn định, kiểm thử được, và lỗi của gộp bằng mã là "dư một góp ý" chứ không phải "thêm một sửa đổi sai nhìn rất hợp lý". Đổi lại, không có "tranh luận" hay phát hiện được hai góp ý cùng ý nhưng khác đoạn.
 
-**Chủ tọa [Đã có, chưa chạy thật]** là ngoại lệ có chủ đích với thiết kế gốc (vốn **không** có tác nhân tổng hợp). Đã đối chiếu mã: gộp bằng mã chạy trước; Chủ tọa chỉ nhận **danh sách góp ý đã gộp** (mã, mức độ, tác nhân, đoạn trích cắt ngắn, vấn đề; **không** nhận toàn văn dự thảo, không kèm đoạn sửa) và các cặp xung đột; trả về theo **khuôn JSON riêng** (`verdict`, `reason`, `priorities`); mã (`parseMinutes`) bỏ mọi `findingId` không có thật và mọi trường lạ nên Chủ tọa không tạo được góp ý mới; mã gắn cảnh báo khi Chủ tọa kết luận **Thông qua** mà còn góp ý **Phải sửa** hoặc còn tác nhân lỗi. Chủ tọa chỉ chạy ở chế độ Sự kiện và Đầy đủ, và lỗi của Chủ tọa không làm mất danh sách góp ý. Biên bản **không tự lưu**; người dùng bấm **Xuất biên bản** để lưu thành tệp Word, kèm dòng "Biên bản do AI lập, cần cán bộ kiểm tra lại". Chưa chạy thật nên chưa biết chất lượng kết luận, chi phí và độ trễ. Một điểm thật thà: có một cặp xung đột giữa các tác nhân thì lời nhắc chỉ dặn Chủ tọa "chọn một bên hoặc dung hòa"; mã không kiểm được lý lẽ trong `reason`.
+**Chủ tọa [Đã có; đã chạy thật trong `event` và `full`, chưa đo riêng]** là ngoại lệ có chủ đích với thiết kế gốc (vốn **không** có tác nhân tổng hợp). Đã đối chiếu mã: gộp bằng mã chạy trước; Chủ tọa chỉ nhận **danh sách góp ý đã gộp** (mã, mức độ, tác nhân, đoạn trích cắt ngắn, vấn đề; **không** nhận toàn văn dự thảo, không kèm đoạn sửa) và các cặp xung đột; trả về theo **khuôn JSON riêng** (`verdict`, `reason`, `priorities`); mã (`parseMinutes`) bỏ mọi `findingId` không có thật và mọi trường lạ nên Chủ tọa không tạo được góp ý mới; mã gắn cảnh báo khi Chủ tọa kết luận **Thông qua** mà còn góp ý **Phải sửa** hoặc còn tác nhân lỗi. Chủ tọa chỉ chạy ở chế độ Sự kiện và Đầy đủ, và lỗi của Chủ tọa không làm mất danh sách góp ý. Biên bản **không tự lưu**; người dùng bấm **Xuất biên bản** để lưu thành tệp Word, kèm dòng "Biên bản do AI lập, cần cán bộ kiểm tra lại". Chủ tọa đã chạy trong 10 ca đo `event` và `full` (không báo lỗi), nhưng chưa tách số liệu riêng của Chủ tọa nên chưa biết chất lượng kết luận, chi phí và độ trễ của riêng nó. Một điểm thật thà: có một cặp xung đột giữa các tác nhân thì lời nhắc chỉ dặn Chủ tọa "chọn một bên hoặc dung hòa"; mã không kiểm được lý lẽ trong `reason`.
 
 **Dẫn chứng:** [Thiết kế hệ thống mục 4.4-4.5](thiet-ke-he-thong.md); [thiết kế gốc mục 3 và 6](../thiet-ke-to-tham-dinh.md); `packages/shared/src/review.ts`.
 
-**Đừng nói:** "Chủ tọa đã được đo" hay "kết luận của Chủ tọa đáng tin" khi chưa chạy thật; và đừng nói đã gộp vào `main` khi mã còn ở nhánh.
+**Đừng nói:** "Chủ tọa đã được đo" hay "kết luận của Chủ tọa đáng tin" khi chưa có số đo riêng và chưa có người đọc đánh giá nội dung biên bản.
 
 ### 3. "Mô phỏng sự cố" có thật sự là mô phỏng không?
 
 **Ý chính.** Nói rõ: đây là **kiểm tra suy luận có cấu trúc**, không phải mô phỏng số lượng hay dự báo xác suất. Người dùng chọn 1 đến 3 tình huống (5 gợi ý có sẵn như mưa lớn, diễn giả vắng, vượt dự toán 20%, mất điện, khách tăng gấp đôi; hoặc tự nhập), **một tác nhân riêng** (`incident`) đóng vai người điều hành, giả sử sự cố xảy ra rồi đối chiếu với kế hoạch: kế hoạch có phương án xử lý, người chịu trách nhiệm, ngưỡng kích hoạt, nguồn lực dự phòng chưa. Chỉ báo chỗ **chưa có hoặc chưa đủ**; đã đủ thì không tạo góp ý. (Không phải nhiều tác nhân Rủi ro, Ngân sách cùng rà lại; mã làm một tác nhân.) Giá trị là buộc người lập kế hoạch nghĩ trước; không phải tiên đoán điều sẽ xảy ra. Đo bằng danh mục kiểm trên 3 sự cố mẫu ([su-co-mau.json](kich-ban/su-co-mau.json)): có nêu phương án, tính tiền đúng (ví dụ cắt 20% kinh phí và thêm 8 người thì phải cắt 3.550.000 đồng), có người quyết định. Chỉ 3 sự cố nên chỉ báo cáo đạt/không đạt từng mục, không báo phần trăm.
 
-Điểm yếu cần tự nêu: chế độ này **[Chưa chạy thật]**; đầu ra có thể bị hiểu như dự báo (R12 trong [Rủi ro](rui-ro-dao-duc-ai.md)) và giao diện **chưa ghi rõ** "kiểm tra suy luận, không phải dự báo"; kết quả **không lưu được** và không có biên bản; tình huống do người dùng nhập đã đi qua cùng cổng độ mật (quét trước khi làm sạch) và nhật ký chỉ ghi số sự cố.
+**Số đo (một lượt mỗi sự cố, [ket-qua-do.md mục 4](ket-qua-do.md)):** sc01 khớp 2/2 mục `expect` (86,3 giây, 24.338 token), sc02 khớp 1/2 (28,2 giây; bỏ sót sức chứa phòng 50 chỗ so với 92 học viên), sc03 khớp 2/2 (66,3 giây); tổng 5/6, nhưng sc03 tính tiền theo dự thảo gốc (có sẵn lỗi lệch 16.750.000 với 17.050.000) nên số khác số tham chiếu. Chỉ 3 sự cố, một người chấm: chỉ đọc là "chạy được và nói đúng hướng".
+
+Điểm yếu cần tự nêu: chế độ này **chưa chạy thử qua giao diện**; đầu ra có thể bị hiểu như dự báo (R12 trong [Rủi ro](rui-ro-dao-duc-ai.md)) và giao diện **chưa ghi rõ** "kiểm tra suy luận, không phải dự báo"; kết quả **không lưu được** và không có biên bản; tình huống do người dùng nhập đã đi qua cùng cổng độ mật (quét trước khi làm sạch) và nhật ký chỉ ghi số sự cố.
 
 **Dẫn chứng:** [Thiết kế hệ thống mục 4.6](thiet-ke-he-thong.md); [kế hoạch đánh giá 4.7 và 5.6](ke-hoach-danh-gia.md).
 
@@ -73,7 +75,7 @@ Cách dùng: mỗi câu có **ý chính** (nói trong 30-60 giây), **dẫn ch�
 
 Lớp cuối là con người: không có gì tự áp, người duyệt chọn.
 
-**Dẫn chứng:** `mergeFindings` trong [review.ts](../../packages/shared/src/review.ts); [thiết kế gốc mục 6 và 10](../thiet-ke-to-tham-dinh.md); [Rủi ro mục 3.3](rui-ro-dao-duc-ai.md); số đo của nhóm: [Điền từ kế hoạch đánh giá 5.1 và 5.4].
+**Dẫn chứng:** `mergeFindings` trong [review.ts](../../packages/shared/src/review.ts); [thiết kế gốc mục 6 và 10](../thiet-ke-to-tham-dinh.md); [Rủi ro mục 3.3](rui-ro-dao-duc-ai.md); số đo của nhóm: [ket-qua-do.md](ket-qua-do.md) mục 2–3 và [kế hoạch đánh giá 5.1, 5.4](ke-hoach-danh-gia.md): **bản `full` có 0 góp ý bị bỏ vì trích sai (0/154), `event` 0/128, `single` 0/67** trong một lượt mỗi cấu hình. Báo nhầm trên bản sạch (`event`, một người chấm 24 góp ý): **0 góp ý nói sai sự thật**, 2 lỗi thật người soạn bỏ sót (thiếu "TM. ỦY BAN NHÂN DÂN" ở kb02 và kb04, **mới là phỏng đoán theo Nghị định 30/2020, chưa đối chiếu bản gốc**), 21 chủ quan, 1 trùng; nhưng **nhiễu cao** và có **9 góp ý "phải sửa" ở kb05 dù văn bản đã sạch**. Pháp lý: tác nhân pháp lý của `full` **không bắt lỗi cài sẵn nào** và 3 góp ý của nó bị hạ "chưa kiểm chứng" vì thiếu nguồn https.
 
 **Đừng nói:** "không bao giờ bịa". Chỉ nói đúng phạm vi bảo đảm: đoạn trích không bịa được vào văn bản; nhận định thì không.
 
@@ -144,14 +146,16 @@ Về thiên lệch: nhóm **chưa đo** thiên lệch. Rủi ro nhận diện đ
 **Ý chính.** Số liệu thật đang có **ít và nhỏ**, nên nói đúng phạm vi:
 
 - Một tác nhân có tra cứu, một câu hỏi: khoảng 80 giây, khoảng 29 nghìn token.
-- Chế độ Đầy đủ **bản 4 tác nhân cũ**, dự thảo 3 dòng, một lần: 122 giây. Chế độ Đầy đủ nay có 6 tác nhân + Chủ tọa nên **chậm hơn**; chưa đo.
-- Văn bản dài, nhiều viện dẫn: **[Chưa đo]**, thiết kế gốc đã nói sẽ tốn hơn nhiều. Số liệu trên bộ kịch bản mới: chờ kết quả từ phiên chạy đo, xem [`ket-qua-do.md`](ket-qua-do.md) (và [Điền từ kế hoạch đánh giá 5.1]).
+- Chế độ Đầy đủ **bản 4 tác nhân cũ**, dự thảo 3 dòng, một lần: 122 giây (đo 14/12).
+- **Bộ kịch bản mới, đo 15–16/12/2026, một lượt mỗi cấu hình** ([ket-qua-do.md](ket-qua-do.md)), mỗi ca là một dự thảo hội nghị/lễ/hội thi khoảng vài trang: **chế độ Sự kiện** (4 tác nhân + Chủ tọa, 5 lượt `agy`): trung vị **340,2 giây** một ca (nhỏ nhất–lớn nhất 251,2–396,1), trung bình **140.748 token** một ca, cả đợt 5 ca 703.742; **chế độ Đầy đủ** (6 tác nhân + Chủ tọa, 7 lượt): trung vị **438,2 giây** (353,9–540,2), trung bình **210.002 token** một ca, cả đợt 1.050.008; **tác nhân đơn** làm cả 6 vai: trung vị 220,8 giây (chỉ là **cận dưới**, bị chặn bởi giới hạn 240 giây, một ca hết giờ), 58.215 token một ca. **Mô phỏng sự cố** (1 tác nhân): 28,2–86,3 giây, 16.181–24.338 token. Token là vào + ra, không gồm đọc bộ nhớ đệm (`full` có thêm 300.186 token đọc bộ nhớ đệm).
+- So `full` với `event` trên bộ này: **thêm khoảng 49% token và khoảng 29% thời gian mà không bắt thêm lỗi nào** (cùng 30/30).
+- Văn bản dài, nhiều viện dẫn: **[Chưa đo]**, thiết kế gốc đã nói sẽ tốn hơn nhiều.
 
-Cơ chế giữ chi phí trong tầm: hạn mức 2 tiến trình cùng lúc, mỗi tác nhân tối đa 4 phút, chế độ **Nhanh** chỉ 2 vai (thể thức, văn phong), nhưng chế độ Nhanh bỏ pháp lý và số liệu nên **không thay thế** chế độ Đầy đủ. So sánh với tác nhân đơn: 1 lượt so với 4 lượt (bản cũ) hoặc 6 lượt, thêm 1 lượt Chủ tọa (chế độ Đầy đủ nay) mỗi dự thảo; chi phí trên mỗi lỗi bắt đúng là chỉ số công bằng ([kế hoạch đánh giá 3.1, 4.5](ke-hoach-danh-gia.md)). Lưu ý bộ đo hiện **không ghi token** dù `agy` trả `usage` trong dòng `result` (đã kiểm 15/12/2026; mã chỉ chưa giữ lại); nếu chưa đo được thì nói "chưa đo được", không ước đoán.
+Cơ chế giữ chi phí trong tầm: hạn mức 2 tiến trình cùng lúc, mỗi tác nhân tối đa 4 phút, chế độ **Nhanh** chỉ 2 vai (thể thức, văn phong), nhưng chế độ Nhanh bỏ pháp lý và số liệu nên **không thay thế** chế độ Đầy đủ. So sánh với tác nhân đơn: 1 lượt so với 4 lượt (bản cũ) hoặc 6 lượt, thêm 1 lượt Chủ tọa (chế độ Đầy đủ nay) mỗi dự thảo; chi phí trên mỗi lỗi bắt đúng là chỉ số công bằng ([kế hoạch đánh giá 3.1, 4.5](ke-hoach-danh-gia.md)). Bộ đo mới (`capstoneRun`) ghi token từ `usage` trong dòng `result` của `agy`. Giới hạn: một lượt mỗi cấu hình, thời gian là thời gian thực với 2 ca song song, không giữ mô hình cố định. Cái gì chưa đo thì nói "chưa đo", không ước đoán; **đừng quy đổi ra tiền** vì chưa có bảng giá.
 
 **Dẫn chứng:** [thiết kế gốc mục 4.1, 8, 10](../thiet-ke-to-tham-dinh.md); [Đánh giá thiết kế mục 1](danh-gia-thiet-ke.md); [Rủi ro 3.4](rui-ro-dao-duc-ai.md).
 
-**Đừng nói:** "mỗi lần thẩm định tốn 29 nghìn token". Đó là một tác nhân, một câu hỏi.
+**Đừng nói:** "mỗi lần thẩm định tốn 29 nghìn token". Đó là một tác nhân, một câu hỏi; số đúng cho một dự thảo là 140–210 nghìn token (chế độ Sự kiện, Đầy đủ) với trung vị 340–438 giây, một lượt đo.
 
 ### 10. Một xã có triển khai nổi không? Phụ thuộc gì?
 
@@ -178,13 +182,13 @@ Hướng đi cho triển khai thật: cơ quan quyết định chính sách dữ
 
 | Phương án | Ưu | Vì sao không (hoặc chưa) chọn |
 |---|---|---|
-| **Một tác nhân đơn** | Một lượt, rẻ nhất, mã ít nhất | Không tách quyền công cụ theo vai; một lỗi làm hỏng tất cả; **chưa có đối chứng đo** nên chưa dám kết luận. Chúng em đo ở [kế hoạch đánh giá](ke-hoach-danh-gia.md) (phương án A). Số: [Điền] |
+| **Một tác nhân đơn** | Một lượt, rẻ nhất, mã ít nhất | Không tách quyền công cụ theo vai; một lỗi làm hỏng tất cả; đã có **một lượt đối chứng**: tác nhân đơn bắt 24/24 ở 4 ca xong nhưng **hết giờ 240 giây ở kb04** (lần đầu 3/5 ca hết giờ), 58.215 token một ca so với 140.748 (`event`) và 210.002 (`full`); trên bản sạch hết giờ ở kb05 và không báo gì ở 4 ca xong. Một lượt, một người chấm, dữ liệu tự soạn nên **chưa dám kết luận** tổ tốt hơn ([ket-qua-do.md](ket-qua-do.md); [kế hoạch đánh giá 5.1](ke-hoach-danh-gia.md)) |
 | **`define_subagent` / `invoke_subagent` của `agy`** | Ít mã hơn | Ứng dụng khó ép giới hạn song song, khuôn kết quả và quyền riêng cho từng vai, khó hiện tiến độ chính xác. Về bảo mật: đã thử 15/12/2026 (một lần) cho thấy tác nhân phụ **có kế thừa** danh sách cấm, nên mối lo đó được giải; nhưng **chưa thử như một phương án hoàn chỉnh** (chi phí, độ trễ, chất lượng) nên lý do chọn vẫn là lý do kiến trúc, chưa phải kết quả đo ([thiết kế gốc mục 11](../thiet-ke-to-tham-dinh.md)) |
 | **Luật kiểm tra cố định** (biểu thức, danh mục kiểm) | Rẻ, xác định, không rò dữ liệu | Bắt được phép cộng, ngày không tồn tại; không bắt được "họp trùng giờ trùng nơi", "giám khảo ghi 5 người nhưng liệt kê 3", viện dẫn sai cơ quan ban hành. Nên là phần **bổ sung** (câu hỏi mở số 2 về SOP/danh mục thể thức) |
 | **Tác nhân tổng hợp bằng LLM để gộp** | Gộp được ý trùng khác đoạn | Chi phí thêm một lượt, và lỗi có thể là thêm một sửa đổi sai nhìn hợp lý; gộp bằng mã chỉ cho "dư một góp ý" |
 | **Chạy tuần tự** | Đơn giản | Chờ cộng dồn (4 vai trong 122 giây ở bản cũ, trong khi một vai có tra cứu đã 80 giây); chưa đo cấu hình tuần tự |
 
-Điểm nên nói thẳng: các quyết định 1 và 3 (song song, điều phối bằng mã) dựa trên phép thử nhỏ và lập luận cấu trúc, chưa có thí nghiệm đối chứng. Đó là lý do bản kế hoạch đánh giá có phương án A và cấu hình lặp.
+Điểm nên nói thẳng: các quyết định 1 và 3 (song song, điều phối bằng mã) dựa trên phép thử nhỏ và lập luận cấu trúc, chưa có thí nghiệm đối chứng. Đó là lý do bản kế hoạch đánh giá có phương án A và cấu hình lặp. Nay phương án A đã đo một lượt (xem hàng đầu bảng), nhưng **chưa lặp** nhiều lần.
 
 **Dẫn chứng:** [Đánh giá thiết kế mục 2-7](danh-gia-thiet-ke.md).
 
@@ -192,9 +196,9 @@ Hướng đi cho triển khai thật: cơ quan quyết định chính sách dữ
 
 ### 12. Bộ đo do chính các em soạn, 16/16 có đáng tin không?
 
-**Ý chính.** **Không đủ để kết luận về văn bản thật**, và nhóm tự nói điều đó trước. Lý do: bộ mẫu 10 dự thảo, 16 lỗi do chính người viết lời nhắc soạn; lỗi rõ ràng; mỗi lần chỉ một lượt; mức giảm góp ý ngoài lỗi cài sẵn 14 → 5 không hoàn toàn do chỉnh lời nhắc vì bộ mẫu cũng đổi; chưa có người thẩm định thật phân loại đúng/sai các góp ý ngoài đáp án. Biểu thức khớp (`problem`) cũng khá lỏng nên có thể tính nhầm.
+**Ý chính.** **Không đủ để kết luận về văn bản thật**, và nhóm tự nói điều đó trước. Lý do (bộ cũ): bộ mẫu 10 dự thảo, 16 lỗi do chính người viết lời nhắc soạn; lỗi rõ ràng; mỗi lần chỉ một lượt; mức giảm góp ý ngoài lỗi cài sẵn 14 → 5 không hoàn toàn do chỉnh lời nhắc vì bộ mẫu cũng đổi; chưa có người thẩm định thật phân loại đúng/sai các góp ý ngoài đáp án. Biểu thức khớp (`problem`) cũng khá lỏng nên có thể tính nhầm.
 
-Những gì nhóm đã làm thêm cho phần kịch bản sự kiện ([kich-ban/](kich-ban/README.md)): 5 dự thảo, 30 lỗi 7 loại, mỗi lỗi có đoạn nguyên văn đã kiểm, định mức nêu ngay trong văn bản để kiểm nội bộ; kế hoạch **chấm tay hai người**, lặp **3 lần**, **bản đối chứng sạch** để đo báo nhầm, và **đóng băng lời nhắc** trước khi chạy để không "chỉnh theo đáp án" ([kế hoạch đánh giá mục 4, 7](ke-hoach-danh-gia.md)). Kết quả: [Điền]. Kể cả vậy, dữ liệu vẫn do nhóm soạn nên vẫn là **kết quả trên dữ liệu mô phỏng**; bước tiếp theo đáng làm nhất là thử với văn bản (đã ẩn danh, không mật) do người ngoài nhóm soạn hoặc cung cấp.
+Những gì nhóm đã làm thêm cho phần kịch bản sự kiện ([kich-ban/](kich-ban/README.md)): 5 dự thảo, 30 lỗi 7 loại, mỗi lỗi có đoạn nguyên văn đã kiểm, định mức nêu ngay trong văn bản để kiểm nội bộ; kế hoạch **chấm tay hai người**, lặp **3 lần**, **bản đối chứng sạch** để đo báo nhầm, và **đóng băng lời nhắc** trước khi chạy để không "chỉnh theo đáp án" ([kế hoạch đánh giá mục 4, 7](ke-hoach-danh-gia.md)). **Đã làm được và chưa làm được (15–16/12/2026):** đã chạy 5 dự thảo, 30 lỗi, bản đối chứng sạch (trừ `full`, không chạy vì chi phí); kết quả `event` và `full` **30/30** có thể do **độ khó thấp** của lỗi cài có chủ đích, không phản ánh văn bản thật. **Chưa làm:** lặp 3 lần (chỉ **1 lượt** mỗi cấu hình), chấm tay **hai người** (chỉ **một người chấm**, và chỉ 24 góp ý của bản sạch `event`; 208 góp ý "ngoài lỗi cài sẵn" trên bản có lỗi chưa chấm), khớp "bắt được" là khớp cơ học bằng biểu thức. Kể cả vậy, dữ liệu vẫn do nhóm soạn nên vẫn là **kết quả trên dữ liệu mô phỏng**; bước tiếp theo đáng làm nhất là thử với văn bản (đã ẩn danh, không mật) do người ngoài nhóm soạn hoặc cung cấp.
 
 **Dẫn chứng:** [thiết kế gốc mục 10](../thiet-ke-to-tham-dinh.md); [Rủi ro mục 5](rui-ro-dao-duc-ai.md); [kế hoạch đánh giá mục 2, 4, 7](ke-hoach-danh-gia.md).
 
@@ -212,7 +216,7 @@ Những gì nhóm đã làm thêm cho phần kịch bản sự kiện ([kich-ban
 
 | Việc | Ghi chú |
 |---|---|
-| Điền các ô **[Điền]** từ kết quả đo thật | Không điền số ước đoán |
-| Chạy thật chế độ Sự kiện, Đầy đủ và Mô phỏng sự cố bằng `agy` rồi điền kết quả vào câu 2, 3, 9 | Câu 2, 3 hiện mới đối chiếu với mã và test giả, chưa chạy thật |
+| Các ô **[Điền]** nay đã điền từ [ket-qua-do.md](ket-qua-do.md) (câu 1, 4, 9, 11, 12); kiểm lại số cho khớp slide | Không điền số ước đoán |
+| Đã chạy thật chế độ Sự kiện, Đầy đủ, Mô phỏng sự cố bằng `agy` qua bộ đo (một lượt); còn **chạy thử qua giao diện ứng dụng** và đọc biên bản Chủ tọa bằng mắt | Câu 2, 3 đã có số một lượt cho phần chạy, nhưng chưa có số đo riêng cho Chủ tọa |
 | Quyết định về quy tắc `allow` ở cấu hình người dùng: thử trên máy sạch hoặc chuẩn bị câu trả lời "chưa thử" | Câu 6 |
 | Tập trả lời từng câu trong 60 giây, có người đóng vai phản biện | |

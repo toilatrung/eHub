@@ -2,11 +2,11 @@
 
 Dự án cuối khóa · Soạn ngày 15/12/2026 · Dữ liệu demo: [kb01-hoi-nghi-tong-ket.md](kich-ban/kb01-hoi-nghi-tong-ket.md) và [su-co-mau.json](kich-ban/su-co-mau.json) (**dữ liệu mô phỏng**).
 
-Nhãn: **[Đã có]** có trong mã, đã đối chiếu; **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật qua bộ điều phối, nên chỉ đưa vào demo sau khi nhóm chạy thử đủ ổn định; **[Cần làm]** nhóm chuẩn bị.
+Nhãn: **[Đã có]** có trong mã, đã đối chiếu; **[Chưa chạy thật]** đã đo bằng `agy` thật qua bộ đo (15–16/12/2026, xem [`ket-qua-do.md`](ket-qua-do.md)) nhưng **chưa chạy thử qua giao diện ứng dụng**, nên chỉ đưa vào demo sau khi nhóm chạy thử đủ ổn định; **[Cần làm]** nhóm chuẩn bị.
 
-**Điều kiện về mã:** ngân sách, rủi ro, Chủ tọa, chế độ Sự kiện và mô phỏng sự cố nằm ở nhánh `claude/quizzical-galileo-8a599a` (commit `c9a43e5`), **chưa gộp vào `main`**. Bản cài đặt dùng để demo phải được build từ mã có các commit đó; nếu máy demo cài bản từ `main` thì chỉ có hai chế độ Nhanh/Đầy đủ 4 tác nhân và **không** có các phần trên. Kiểm tra bằng cách xem nút **Thẩm định** có các lựa chọn Nhanh, Sự kiện, Đầy đủ, "Mô phỏng sự cố…" hay không.
+**Điều kiện về mã:** ngân sách, rủi ro, Chủ tọa, chế độ Sự kiện và mô phỏng sự cố (commit `c9a43e5`) **đã gộp vào `main`**. Bản cài đặt dùng để demo phải được build từ `main` hiện tại hoặc mới hơn; một bản cài cũ trước khi gộp chỉ có hai chế độ Nhanh/Đầy đủ 4 tác nhân và **không** có các phần trên. Kiểm tra bằng cách xem nút **Thẩm định** có các lựa chọn Nhanh, Sự kiện, Đầy đủ, "Mô phỏng sự cố…" hay không.
 
-Chưa diễn tập, chưa chạy tác nhân AI thật qua ứng dụng. Thời gian từng bước là kế hoạch, phải bấm giờ khi tập.
+Chưa diễn tập, chưa chạy tác nhân AI thật qua giao diện ứng dụng (số đo thật chỉ từ bộ đo). Thời gian từng bước là kế hoạch, phải bấm giờ khi tập.
 
 ## 1. Thông điệp phải còn lại sau 5 phút
 
@@ -42,15 +42,15 @@ Chưa diễn tập, chưa chạy tác nhân AI thật qua ứng dụng. Thời g
 | 0:00-0:30 | 1. Bài toán | Một slide: sơ đồ các tác nhân song song (thể thức, pháp lý, nội dung, văn phong, ngân sách, rủi ro), gộp bằng mã, Chủ tọa lập biên bản, người duyệt | "Một kế hoạch sự kiện sai số học hay trùng lịch thường bị bỏ sót vì mỗi người chỉ nhìn một góc. Chúng em cho sáu tác nhân chuyên trách rà song song, gộp thành một danh sách, rồi một Chủ tọa lập biên bản để người duyệt quyết định." | Bỏ qua slide, nói miệng |
 | 0:30-1:00 | 2. Dự thảo | Mở `kb01` ở tab Tài liệu, kéo qua phần dự toán | "Đây là kế hoạch hội nghị giả của UBND xã Bình Minh, dữ liệu mô phỏng. Chúng em cài sẵn 6 lỗi nhưng chưa nói cho hệ thống." (Không đọc hết lỗi) | Có thể mở bản ảnh chụp |
 | 1:00-1:25 | 3. Bắt đầu thẩm định | Bấm **Thẩm định**, chọn **Đầy đủ** (6 tác nhân + Chủ tọa), đọc dải xác nhận | "Dải xác nhận nói rõ nội dung sẽ gửi lên dịch vụ AI và không dùng cho tài liệu mật. Đây là quyết định của người dùng." (Dải này không nêu số tác nhân; số tác nhân hiện ở gợi ý khi rê chuột vào từng nút.) | Xem mục 4, tình huống T1-T3 |
-| 1:25-2:40 | 4. Chờ và thuyết minh an toàn | Chỉ vào bảng tiến độ (chờ, đang rà, xong, lỗi; **Chủ tọa** nằm cuối và chỉ chạy sau cùng), nút **Dừng** | Nói trong lúc chờ: "Tối đa 2 tiến trình cùng lúc. Mỗi tác nhân chạy trong thư mục rỗng, bị cấm ghi tệp và chạy lệnh bằng danh sách cấm. Trước khi gửi, hệ thống đã quét dấu độ mật. Một tác nhân lỗi không làm hỏng cả đợt." | Quá 2 phút chưa xong: mục 4, T4 |
+| 1:25-2:40 | 4. Chờ và thuyết minh an toàn | Chỉ vào bảng tiến độ (chờ, đang rà, xong, lỗi; **Chủ tọa** nằm cuối và chỉ chạy sau cùng), nút **Dừng** | Nói trong lúc chờ: "Tối đa 2 tiến trình cùng lúc. Mỗi tác nhân chạy trong thư mục rỗng, bị cấm ghi tệp và chạy lệnh bằng danh sách cấm. Trước khi gửi, hệ thống đã quét dấu độ mật. Một tác nhân lỗi không làm hỏng cả đợt." | Quá 2 phút chưa xong (dự kiến, vì Đầy đủ trung vị 438 giây): mục 4, T4; dùng clip quay trước |
 | 2:40-3:30 | 5. Đọc kết quả | Chỉ vào **khung Biên bản thẩm định** (kết luận, lý do, thứ tự xử lý) rồi danh sách theo mức độ. Mở 3 góp ý chọn trước: đoạn gốc, vấn đề, đề xuất. Nếu có, chỉ vào khung "Xung đột giữa các tác nhân" và dòng cảnh báo vàng khi Chủ tọa kết luận Thông qua mà còn lỗi Phải sửa | "Mỗi góp ý có đoạn gốc trích nguyên văn. Đoạn nào không có trong dự thảo bị bỏ và đếm. Góp ý pháp lý không có nguồn dùng được bị hạ xuống 'chưa kiểm chứng', không cho áp tự động." | Nếu một góp ý chọn trước không xuất hiện, nói thật rồi dùng góp ý khác |
 | 3:30-4:00 | 6. Áp dụng và hoàn tác | Tích góp ý sửa được (ví dụ tổng cộng), bấm **Áp dụng**, chỉ chỗ văn bản đổi; bấm hoàn tác | "AI không tự sửa. Cán bộ chọn, áp dụng, và hoàn tác được." | Nếu áp lỗi: đọc thông báo, nói "đoạn không khớp được báo lại, không bỏ qua im lặng" |
 | 4:00-4:25 | 7. Chặn tài liệu mật | Chèn dòng `TỐI MẬT` vào một tài liệu, bấm **Thẩm định** | "Có dấu mật thì chặn toàn bộ, không tác nhân nào được khởi chạy, và ghi vào nhật ký." (chạy được cả khi mất mạng) | Dùng ảnh/clip |
-| 4:25-5:00 | 8. Số đo và hạn chế | Slide bảng kết quả ([điền từ kế hoạch đánh giá](ke-hoach-danh-gia.md)) | "Trên bộ [điền] dự thảo [điền] lỗi, tổ bắt [điền] so với một tác nhân đơn [điền]. Giới hạn: bộ nhỏ, tự soạn; pháp lý ít khi kèm nguồn; người duyệt vẫn là người quyết." | Nếu chưa có số đo: nói "chưa có số đo cho phần này" và nêu số đã đo ở thiết kế gốc |
+| 4:25-5:00 | 8. Số đo và hạn chế | Slide bảng kết quả ([số đo thật](ket-qua-do.md), [bảng trong kế hoạch đánh giá](ke-hoach-danh-gia.md)) | "Trên 5 dự thảo mô phỏng, 30 lỗi cài sẵn, một lượt mỗi cấu hình: chế độ Sự kiện và chế độ Đầy đủ đều bắt 30/30; tác nhân đơn bắt 24/24 ở 4 ca xong nhưng hết giờ 240 giây ở một ca. Chế độ Đầy đủ không bắt thêm lỗi nào mà tốn thêm khoảng 49% token và 29% thời gian. Trên bản đã sửa sạch, chế độ Sự kiện không nói sai sự thật nhưng có 9 góp ý 'phải sửa' ở một kịch bản. Giới hạn: một lượt, một người chấm, dữ liệu tự soạn, nên chưa kết luận được độ ổn định." | Nếu bị hỏi số khác: chỉ nói số có trong `ket-qua-do.md`; không có thì nói "chưa đo". Số cũ 14/12 (bản 4 tác nhân) chỉ dùng như tham khảo |
 
-[Chưa chạy thật] Nếu chạy thử ổn: thay một nửa bước 5 bằng **tác nhân Ngân sách và Rủi ro** (đưa lên vai nào bắt lỗi nào) và dùng 25 giây cuối bước 8 để chiếu **sự cố mẫu** `sc01-mua-lon` (chế độ **Mô phỏng sự cố…**; không có biên bản của Chủ tọa ở chế độ này). Nếu máy demo chưa có mã nhánh hoặc chạy không ổn, **không** trình bày như đã có; nói đây là hướng phát triển.
+[Chưa chạy thật] Nếu chạy thử ổn: thay một nửa bước 5 bằng **tác nhân Ngân sách và Rủi ro** (đưa lên vai nào bắt lỗi nào) và dùng 25 giây cuối bước 8 để chiếu **sự cố mẫu** `sc01-mua-lon` (chế độ **Mô phỏng sự cố…**; không có biên bản của Chủ tọa ở chế độ này). Nếu máy demo chưa có bản build mới hoặc chạy không ổn, **không** trình bày như đã có; nói đây là hướng phát triển.
 
-Các con số trong bảng 8 chỉ lấy từ [kế hoạch đánh giá](ke-hoach-danh-gia.md) sau khi đã chạy; không lấy số ước đoán. Số đã đo trước (tham khảo, 14/12/2026, **bản 4 tác nhân cũ**): 122 giây cho 4 tác nhân trên dự thảo 3 dòng; 16/16 lỗi trên bộ mẫu 10 dự thảo (bộ nhỏ, tự soạn).
+Các con số trong bước 8 chỉ lấy từ [`ket-qua-do.md`](ket-qua-do.md) (đo 15–16/12/2026, một lượt mỗi cấu hình): single 24/24 ở 4 ca xong (kb04 hết giờ), event 30/30, full 30/30; token mỗi ca trung bình 58.215 / 140.748 / 210.002; thời gian một ca trung vị 220,8 (cận dưới) / 340,2 / 438,2 giây. **Hệ quả cho demo trực tiếp:** chế độ Đầy đủ mất trung vị 438 giây (7 phút 18 giây) một dự thảo, dài hơn cả buổi 5 phút; bước 4 không thể chờ thật, phải dùng clip quay trước hoặc tua nhanh có ghi chú. Không lấy số ước đoán. Số đã đo trước (tham khảo, 14/12/2026, **bản 4 tác nhân cũ**): 122 giây cho 4 tác nhân trên dự thảo 3 dòng; 16/16 lỗi trên bộ mẫu 10 dự thảo (bộ nhỏ, tự soạn).
 
 ## 4. Phương án dự phòng
 
@@ -72,7 +72,7 @@ Nguyên tắc: **quyết định trước, không quyết định lúc đang đ�
 **Bộ không cần mạng** (giữ một mục luôn chạy được cả khi mất mạng):
 
 1. Bước 7: chặn tài liệu mật chạy ở máy, trước khi gọi AI.
-2. Chạy kiểm thử đơn vị liên quan: `npx vitest run review` ở thư mục gốc kho mã (gồm `packages/shared/tests/review.test.ts`, `packages/core/tests/review.test.ts`, `reviewStore.test.ts`; test `reviewEval` tự bỏ qua nếu không đặt `REVIEW_EVAL`). Đã chạy `pnpm test` ở nhánh ngày 15/12/2026: 333 test đạt, 1 bỏ qua (`reviewEval`); riêng ba tệp thẩm định có 31 + 31 + 8 = 70 test. **[Cần làm]** chạy lại trên máy demo và chụp kết quả trước khi nêu số.
+2. Chạy kiểm thử đơn vị liên quan: `npx vitest run review` ở thư mục gốc kho mã (gồm `packages/shared/tests/review.test.ts`, `packages/core/tests/review.test.ts`, `reviewStore.test.ts`; test `reviewEval` tự bỏ qua nếu không đặt `REVIEW_EVAL`). Đã chạy `pnpm test` ngày 15/12/2026 (commit `c9a43e5`, nay trong `main`): 333 test đạt, 1 bỏ qua (`reviewEval`); riêng ba tệp thẩm định có 31 + 31 + 8 = 70 test. **[Cần làm]** chạy lại trên máy demo và chụp kết quả trước khi nêu số.
 
 ## 5. Phân vai (nhóm điền)
 
@@ -117,6 +117,6 @@ Nguyên tắc: **quyết định trước, không quyết định lúc đang đ�
 | Diễn tập và bấm giờ ít nhất 2 lần | Điều chỉnh mốc thời gian ở mục 3 |
 | Quay clip dự phòng, chụp ảnh từng bước | Mục 6 |
 | Xác nhận cách nạp `kb01` vào tab Tài liệu | Mục 2 |
-| Điền số đo vào bước 8 từ [kế hoạch đánh giá](ke-hoach-danh-gia.md) | Không dùng số ước đoán |
-| [Chưa chạy thật] Quyết định có đưa tác nhân Ngân sách, Rủi ro, Chủ tọa, sự cố vào demo không | Chỉ khi máy demo có bản build từ nhánh `c9a43e5` trở lên và chạy ổn |
+| Số đo bước 8 đã điền từ [`ket-qua-do.md`](ket-qua-do.md) | Kiểm lại số trên slide cho khớp; không dùng số ước đoán |
+| [Chưa chạy thật] Quyết định có đưa tác nhân Ngân sách, Rủi ro, Chủ tọa, sự cố vào demo không | Chỉ khi máy demo có bản build từ `main` (đã gồm `c9a43e5`) và chạy ổn; nhớ rằng chế độ Đầy đủ chờ trung vị 438 giây |
 | Phân vai ở mục 5 | |

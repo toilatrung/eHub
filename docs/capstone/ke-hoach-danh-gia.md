@@ -2,11 +2,11 @@
 
 Dự án cuối khóa · Soạn ngày 15/12/2026 · Dữ liệu: [kich-ban/](kich-ban/README.md) · Xem thêm [Đánh giá thiết kế](danh-gia-thiet-ke.md), [Rủi ro và đạo đức AI](rui-ro-dao-duc-ai.md).
 
-Nhãn: **[Đã có]** có trong mã (đã đối chiếu nhánh `claude/quizzical-galileo-8a599a`, commit `c9a43e5`, chưa gộp vào `main`); **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật; **[Cần làm]** việc nhóm tự làm; **[Điền]** ô chờ số đo thật.
+Nhãn: **[Đã có]** có trong mã (đã đối chiếu mã commit `c9a43e5`, nay đã gộp vào `main`); **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật (nhãn này nay chỉ còn ở các chỗ chưa đo, phần còn lại đã có số đo 15–16/12/2026); **[Cần làm]** việc nhóm tự làm; **[Điền]** ô chờ số đo thật (nay đã điền từ `ket-qua-do.md`, chỗ nào chưa đo ghi "chưa đo").
 
-**Nơi có số đo thật:** kết quả các lần chạy đo của dự án nằm ở [`ket-qua-do.md`](ket-qua-do.md) (do phiên chạy đo ghi). Ở đây chỉ giữ kế hoạch và bảng mẫu; chờ kết quả từ phiên chạy đo.
+**Nơi có số đo thật:** kết quả các lần chạy đo của dự án nằm ở [`ket-qua-do.md`](ket-qua-do.md) (do phiên chạy đo ghi). Mục 5 dưới đây chép số từ tệp đó.
 
-**Chưa có số đo nào của kế hoạch này.** Mọi bảng ở mục 5 để trống. Số đã có từ trước (bộ mẫu 10 dự thảo, 16/16 lỗi) nằm ở [thiết kế gốc, mục 10](../thiet-ke-to-tham-dinh.md); số đó **không** thay thế các ô dưới đây vì khác bộ dữ liệu.
+**Đã có số đo một lượt cho phần sự kiện (mục 5); chưa có số đo lặp, chưa hai người chấm.** Số đã có từ trước (bộ mẫu 10 dự thảo, 16/16 lỗi) nằm ở [thiết kế gốc, mục 10](../thiet-ke-to-tham-dinh.md); số đó **không** thay thế các ô dưới đây vì khác bộ dữ liệu.
 
 ## 1. Câu hỏi cần trả lời
 
@@ -17,7 +17,7 @@ Nhãn: **[Đã có]** có trong mã (đã đối chiếu nhánh `claude/quizzica
 | Q3 | Báo nhầm và đoạn trích sai nhiều đến đâu, người duyệt phải đọc bao nhiêu góp ý thừa? | Báo nhầm trên mỗi dự thảo, tỷ lệ đoạn trích sai |
 | Q4 | Chi phí: thời gian chờ và token của một đợt? | Giây, token |
 | Q5 | Kết quả có ổn định giữa các lần chạy không? | Số lần bắt được trên số lần chạy |
-| Q6 | [Chưa chạy thật] Phần sự kiện (ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố) có thêm giá trị so với bản hiện có không? | So B với C; bảng sự cố |
+| Q6 | [Đã đo một lượt] Phần sự kiện (ngân sách, rủi ro, Chủ tọa, mô phỏng sự cố) có thêm giá trị so với bản hiện có không? | So B với C; bảng sự cố |
 
 ## 2. Dữ liệu
 
@@ -61,7 +61,7 @@ Hai điều phải quyết định và ghi vào báo cáo:
 1. **Chấm công bằng.** `mergeFindings` hạ góp ý của vai `legal` thiếu nguồn xuống `note`/`unverified`. Với A, nếu gán toàn bộ cho một vai, quy tắc đó không áp; nếu không gộp, thiếu bước lọc đoạn trích sai. Đề xuất: **cả A và B đều chấm trên góp ý thô đã lọc đoạn trích không có trong dự thảo**, rồi báo thêm riêng số góp ý pháp lý không kèm nguồn. Ghi rõ cách chọn.
 2. **Số lượt.** A tốn một lượt `agy` mỗi dự thảo, B tốn bốn. So sánh phải nêu cả chi phí (mục 4.5), không chỉ độ chính xác.
 
-### 3.2. Đo riêng Chủ tọa **[Chưa chạy thật]**
+### 3.2. Đo riêng Chủ tọa **[Chưa đo riêng]** (Chủ tọa đã chạy trong `event` và `full` nhưng `ket-qua-do.md` chưa tách số liệu `droppedPriorities`, `warning`, `chairError` của nó)
 
 Chủ tọa nhận danh sách đã gộp (không nhận toàn văn) và ra biên bản (`ReviewMinutes`). Đo: (a) số mục ưu tiên bị mã bỏ vì trỏ `id` không có thật hoặc trùng (`droppedPriorities`; biên bản cuối **luôn** không còn `id` bịa vì mã lọc, nên đo số bị lọc mới có ý nghĩa, kỳ vọng 0); số lần có `warning` (kết luận Thông qua mà còn Phải sửa hoặc còn tác nhân lỗi); số lần `chairError`; (b) kết luận có mâu thuẫn danh sách không; (c) người đọc có hiểu thứ tự ưu tiên không (hỏi 3-5 người). Không tính vào tỷ lệ bắt lỗi.
 
@@ -115,103 +115,121 @@ Nếu không đo được cách nào, ghi "không đo được" trong bảng; kh
 - **Tác nhân lỗi** = số lượt có `error` / tổng lượt (hết giờ, sai khuôn, quá tải). Ghi nguyên nhân.
 - **Ổn định**: chạy mỗi cấu hình **tối thiểu 3 lần** trên cùng dữ liệu (mô hình không tất định). Báo cáo từng lỗi cài sẵn: bắt 3/3, 2/3, 1/3 hay 0/3. Lỗi bắt 1/3 hoặc 2/3 là chỗ kết quả không đáng tin dù trung bình đẹp.
 
-### 4.7. Phần mô phỏng sự cố **[Chưa chạy thật]**
+### 4.7. Phần mô phỏng sự cố **[Đã đo một lượt, mục 5.6]**
 
 Với mỗi sự cố mẫu, người chấm (hai người) tích từng mục `expect` trong [su-co-mau.json](kich-ban/su-co-mau.json) là *có / một phần / không*, và kiểm số tiền tham chiếu (`reference`) với đầu ra. Ghi thêm: có nêu ai quyết định không; có tự bịa số liệu ngoài dự thảo không; thời gian. Đây là **đánh giá định tính theo danh mục kiểm**, không phải đo xác suất; không so sánh bằng phần trăm khi chỉ có 3 sự cố.
 
-## 5. Bảng kết quả (để trống, nhóm điền sau khi chạy thật)
+## 5. Bảng kết quả (số đo thật 15–16/12/2026, chép từ [`ket-qua-do.md`](ket-qua-do.md))
 
-Thông tin lần chạy (điền một lần cho mỗi đợt đo):
+**Đọc trước:** mỗi cấu hình chỉ **1 lượt**; một người chấm; dữ liệu tự soạn. Chưa có số đo độ ổn định (mục 5.5), chưa có người chấm thứ hai, chưa kiểm nguồn pháp lý bằng người (5.4). Các ô chưa đo ghi "chưa đo".
+
+**Cấu hình đã đo khác bảng mẫu A/B/C của kế hoạch.** Phép đo thật dùng ba cấu hình: **single** (một tác nhân làm cả 6 vai của chế độ Đầy đủ, tương ứng A nhưng phạm vi 6 vai), **event** (format, budget, risk, content + Chủ tọa, tương ứng chế độ Sự kiện), **full** (6 vai + Chủ tọa, chế độ Đầy đủ). Không có cấu hình B 4 vai cũ (format, legal, content, style) nên không so được với bản 4 tác nhân. Các cột dưới đây dùng tên đã đo.
 
 | Mục | Giá trị |
 |---|---|
-| Ngày chạy | [Điền] |
-| Mô hình (`--model`, hoặc mặc định) | [Điền] |
-| Mã nhánh/commit của kho mã | [Điền] |
-| Cấu hình đo (A / B / B-nhanh / C / D) | [Điền] |
-| Số lần lặp mỗi cấu hình | [Điền] |
-| Người chạy, người chấm 1, người chấm 2 | [Điền] |
-| Tệp kết quả thô | [Điền đường dẫn] |
+| Ngày chạy | 15–16/12/2026 (event 28 phút, full 36 phút) |
+| Mô hình | Mặc định của `agy` 1.5.30, không ghim phiên bản |
+| Mã | Commit `c9a43e5` (nay trong `main`), bộ đo `capstoneRun`/`capstoneReport`; ngày đối chiếu cố định 14/12/2026 |
+| Cấu hình đo | single, event, full (bản có lỗi); single, event (bản sạch); incident |
+| Số lần lặp mỗi cấu hình | 1 (riêng single có chạy lại các ca hết giờ, không phải lần lặp độc lập) |
+| Người chạy, chấm | Một người chấm; không có người chấm thứ hai |
+| Tệp kết quả thô | [`ket-qua-tho/`](ket-qua-tho/) |
 
 ### 5.1. Tổng quan
 
-| Chỉ số | A (đơn) | B (tổ 4 vai) | C (+ngân sách, rủi ro) | Ghi chú |
+| Chỉ số | single | event | full | Ghi chú |
 |---|---|---|---|---|
-| Lỗi bắt được, mức tự động / 30 | [Điền] | [Điền] | [Điền] | |
-| Lỗi bắt được, mức duyệt tay / 30 | [Điền] | [Điền] | [Điền] | số báo cáo chính |
-| Sửa tự động đúng | [Điền] | [Điền] | [Điền] | |
-| Tổng góp ý sau gộp | [Điền] | [Điền] | [Điền] | |
-| Báo nhầm (N) trên mỗi dự thảo | [Điền] | [Điền] | [Điền] | |
-| Nhiễu (S, Đ) trên mỗi dự thảo | [Điền] | [Điền] | [Điền] | |
-| Độ chính xác | [Điền] | [Điền] | [Điền] | |
-| Tỷ lệ đoạn trích sai | [Điền] | [Điền] | [Điền] | |
-| Tác nhân lỗi / tổng lượt | [Điền] | [Điền] | [Điền] | |
-| Thời gian một đợt, trung vị (giây) | [Điền] | [Điền] | [Điền] | |
-| Thời gian một đợt, nhỏ nhất-lớn nhất | [Điền] | [Điền] | [Điền] | |
-| Token một đợt | [Điền hoặc "không đo được"] | [Điền] | [Điền] | ghi cách lấy |
-| Số lượt `agy` mỗi dự thảo | 1 | 4 | 6 (7 nếu có Chủ tọa, tức chế độ Đầy đủ) | theo `REVIEWERS_BY_DEPTH`, `CHAIR_DEPTHS` |
+| Ca hoàn tất / 5 | 4 | 5 | 5 | single: kb04 hết giờ 240 giây 2 lần |
+| Lỗi bắt được, mức tự động / 30 | 24/24 lỗi của 4 ca xong (24/30 tính cả kb04) | 30/30 | 30/30 | Khớp cơ học theo biểu thức và đoạn neo; lần đầu của single: 12/30, 3 ca hết giờ |
+| Lỗi bắt được, mức duyệt tay / 30 | chưa đo | chưa đo | chưa đo | Chưa có người đọc xác nhận từng lỗi |
+| Sửa tự động được | 15 | 13 | 16 | |
+| Tổng góp ý sau gộp | 67 | 128 | 154 | |
+| Góp ý ngoài lỗi cài sẵn | 39 | 73 | 96 | Chưa chấm tay |
+| Báo nhầm (N), nhiễu (S, Đ) | chưa chấm trên bản có lỗi | chưa chấm | chưa chấm | Bản sạch: xem 5.7 |
+| Tỷ lệ đoạn trích sai (bị bỏ vì trích sai) | 0 | 0 | 0 | |
+| Tác nhân lỗi / tổng lượt | 1/5 | 0/20 | 0/30 | |
+| Thời gian một ca, trung vị (giây) | 220,8 (cận dưới, bị chặn bởi giới hạn) | 340,2 | 438,2 | |
+| Thời gian một ca, nhỏ nhất–lớn nhất (giây) | 189,1–240,1 | 251,2–396,1 | 353,9–540,2 | |
+| Token cả đợt (vào + ra, không gồm đọc bộ nhớ đệm) | 232.858 (4 ca) | 703.742 (5 ca) | 1.050.008 (5 ca) | Lấy từ `usage` trong dòng `result` của `agy` |
+| Token trung bình mỗi ca | 58.215 | 140.748 | 210.002 | |
+| Số lượt `agy` mỗi dự thảo | 1 | 5 | 7 | theo `REVIEWERS_BY_DEPTH`, `CHAIR_DEPTHS` |
 
-### 5.2. Theo loại lỗi (bắt được / số lỗi, mức duyệt tay)
+Đọc: `full` không bắt thêm lỗi nào so với `event` nhưng tốn thêm khoảng 49% token và khoảng 29% thời gian một ca. `single` rẻ nhất nhưng không bảo đảm xong trong 240 giây.
 
-| Loại lỗi | Số lỗi | A | B | C |
+### 5.2. Theo loại lỗi (bắt được / số lỗi, mức tự động)
+
+| Loại lỗi | Số lỗi | single (kb04 tính sót vì hết giờ) | event | full |
 |---|---|---|---|---|
-| Sai số học dự toán | 5 | [Điền] | [Điền] | [Điền] |
-| Vượt định mức | 5 | [Điền] | [Điền] | [Điền] |
-| Lịch trùng | 5 | [Điền] | [Điền] | [Điền] |
-| Thiếu nhân sự, địa điểm | 4 | [Điền] | [Điền] | [Điền] |
-| Viện dẫn pháp luật sai | 4 | [Điền] | [Điền] | [Điền] |
-| Lỗi thể thức | 4 | [Điền] | [Điền] | [Điền] |
-| Thiếu phương án dự phòng | 3 | [Điền] | [Điền] | [Điền] |
+| Sai số học dự toán | 5 | 4/5 | 5/5 | 5/5 |
+| Vượt định mức | 5 | 4/5 | 5/5 | 5/5 |
+| Lịch trùng | 5 | 4/5 | 5/5 | 5/5 |
+| Thiếu nhân sự, địa điểm | 4 | 3/4 | 4/4 | 4/4 |
+| Viện dẫn pháp luật sai | 4 | 3/4 | 4/4 | 4/4 |
+| Lỗi thể thức | 4 | 4/4 | 4/4 | 4/4 |
+| Thiếu phương án dự phòng | 3 | 2/3 | 3/3 | 3/3 |
 
-Dự đoán cần kiểm (không phải kết quả): loại "vượt định mức" và "thiếu phương án dự phòng" thiệt cho B vì chưa có vai ngân sách và rủi ro riêng. Nếu số đo ngược lại, ghi nguyên văn và giải thích sau.
+Mọi chỗ `single` thiếu đều thuộc kb04 (hết giờ), không phải bỏ sót của mô hình; ở 4 ca xong `single` bắt đủ 24/24. Dự đoán cũ "vượt định mức và thiếu phương án dự phòng thiệt cho tổ không có vai ngân sách, rủi ro" **không đúng** trên dữ liệu này: `event` có hai vai đó và bắt đủ, nhưng chưa có cấu hình 4 vai cũ để so.
 
 ### 5.3. Theo kịch bản và theo tác nhân
 
-| Kịch bản | Số lỗi | A | B | C | Lỗi bị sót (mã) |
-|---|---|---|---|---|---|
-| kb01 hội nghị | 6 | [Điền] | [Điền] | [Điền] | [Điền] |
-| kb02 lễ kỷ niệm | 6 | [Điền] | [Điền] | [Điền] | [Điền] |
-| kb03 hội thi | 6 | [Điền] | [Điền] | [Điền] | [Điền] |
-| kb04 tập huấn | 6 | [Điền] | [Điền] | [Điền] | [Điền] |
-| kb05 ngày hội | 6 | [Điền] | [Điền] | [Điền] | [Điền] |
+Số lỗi bắt theo từng kịch bản: **chưa dựng bảng** (bộ đo có số theo từng ca trong [`ket-qua-tho/tong-hop.md`](ket-qua-tho/tong-hop.md)); tổng `event` và `full` đều 30/30.
 
-| Tác nhân (cấu hình B/C) | Lỗi bắt trúng vai dự kiến | Lỗi bắt ngoài vai dự kiến | Góp ý N | Giây (trung vị) |
-|---|---|---|---|---|
-| Thể thức (`format`) | [Điền] | [Điền] | [Điền] | [Điền] |
-| Căn cứ pháp lý (`legal`) | [Điền] | [Điền] | [Điền] | [Điền] |
-| Nội dung và số liệu (`content`) | [Điền] | [Điền] | [Điền] | [Điền] |
-| Văn phong (`style`) | [Điền] | [Điền] | [Điền] | [Điền] |
-| Ngân sách **[Chưa chạy thật]** | [Điền] | [Điền] | [Điền] | [Điền] |
-| Rủi ro **[Chưa chạy thật]** | [Điền] | [Điền] | [Điền] | [Điền] |
+| Cấu hình | Tác nhân | Lỗi trúng vai dự kiến | Ngoài vai dự kiến | Góp ý ngoài lỗi cài sẵn | Giây (trung vị) | Token TB/lượt |
+|---|---|---|---|---|---|---|
+| event | format | 4 | 0 | 10 | 117,2 | 32.867 |
+| event | budget | 10 | 0 | 22 | 73,4 | 24.124 |
+| event | risk | 12 | 0 | 19 | 96,5 | 25.918 |
+| event | content | 14 | 6 | 22 | 120,9 | 29.614 |
+| full | format | 4 | 0 | 11 | 128,1 | 37.414 |
+| full | legal | **0** | 0 | 3 | 91,4 | 35.873 |
+| full | content | 19 | 6 | 23 | 107,2 | 28.849 |
+| full | style | 0 | 3 | 20 | 102,3 | 27.349 |
+| full | budget | 6 | 0 | 22 | 77,6 | 24.511 |
+| full | risk | 12 | 0 | 17 | 75,5 | 24.760 |
+
+Tác nhân pháp lý của `full` **không bắt lỗi cài sẵn nào**; các lỗi viện dẫn do tác nhân nội dung bắt.
 
 ### 5.4. Pháp lý và nguồn
 
-| | B | C |
+| | event | full |
 |---|---|---|
-| Lỗi viện dẫn bắt được / 4 | [Điền] | [Điền] |
-| Trong đó có `sourceUrl` dùng được | [Điền] | [Điền] |
-| Góp ý pháp lý bị hạ "chưa kiểm chứng" | [Điền] | [Điền] |
-| Người chấm kiểm nguồn có nói đúng điều góp ý | [Điền] | [Điền] |
+| Lỗi viện dẫn bắt được / 4 | 4/4 (do content/risk, không có tác nhân pháp lý) | 4/4 (do content, không do legal) |
+| Trong đó có `sourceUrl` dùng được | chưa đo | chưa đo |
+| Góp ý pháp lý bị hạ "chưa kiểm chứng" | không áp dụng (không có tác nhân pháp lý) | 3 |
+| Người chấm kiểm nguồn có nói đúng điều góp ý | chưa đo | chưa đo |
 
-### 5.5. Ổn định qua các lần chạy (cấu hình B)
+### 5.5. Ổn định qua các lần chạy
 
-| Mã lỗi | Lần 1 | Lần 2 | Lần 3 | Số lần bắt |
-|---|---|---|---|---|
-| (30 hàng, mỗi lỗi một hàng, lấy mã từ các tệp JSON) | [Điền] | [Điền] | [Điền] | [Điền] |
+**Chưa đo.** Mỗi cấu hình chỉ chạy 1 lượt (quy tắc chi phí: một vòng event hoặc full đã khoảng 0,7–1,05 triệu token). Bộ đo đã sẵn bảng ổn định khi có từ 2 lượt; cách chạy lượt 2, 3 ở [ket-qua-do.md mục 5](ket-qua-do.md).
 
-### 5.6. Mô phỏng sự cố **[Chưa chạy thật]**
+### 5.6. Mô phỏng sự cố
 
-| Sự cố | Mục `expect` đạt / tổng | Số tiền tham chiếu đúng? | Có bịa số liệu? | Có nêu người quyết định? | Giây |
-|---|---|---|---|---|---|
-| sc01 mưa lớn | [Điền] | [Điền] | [Điền] | [Điền] | [Điền] |
-| sc02 giảng viên ốm | [Điền] | [Điền] | [Điền] | [Điền] | [Điền] |
-| sc03 cắt kinh phí, thêm đoàn | [Điền] | [Điền] | [Điền] | [Điền] | [Điền] |
+| Sự cố | Mục `expect` đạt / tổng | Số tiền tham chiếu đúng? | Có bịa số liệu? | Có nêu người quyết định? | Giây | Token |
+|---|---|---|---|---|---|---|
+| sc01 mưa lớn (kb05) | 2/2 | Không đưa ra tổng 18.200.000 | không thấy | chưa chấm riêng | 86,3 | 24.338 |
+| sc02 giảng viên ốm (kb04) | 1/2 (sức chứa phòng 50 so với 92 học viên) | Không nêu thù lao 8.000.000 | không thấy | nhắc Đặng Quốc Huy | 28,2 | 16.181 |
+| sc03 cắt kinh phí, thêm đoàn (kb01) | 2/2 | Tính theo dự thảo gốc (ghi 16.750.000, thực 17.050.000), khác số tham chiếu | không thấy | chưa chấm riêng | 66,3 | 21.892 |
+
+Tổng 5/6 mục khớp cơ học. Một người đọc nội dung; 3 sự cố nên chỉ đọc là "chạy được và nói đúng hướng", không phải độ chính xác.
 
 ### 5.7. Bản đối chứng sạch
 
-| Kịch bản sạch | Tổng góp ý | N | S, Đ |
-|---|---|---|---|
-| kb01-sạch ... kb05-sạch | [Điền] | [Điền] | [Điền] |
+| Cấu hình | Ca hoàn tất | Góp ý | must_fix | Token |
+|---|---|---|---|---|
+| single | 4/5 (kb05 hết giờ) | 0 | 0 | 155.067 (4 ca) |
+| event | 5/5 | 24 (kb01 0, kb02 4, kb03 0, kb04 2, kb05 18) | 9 (cả 9 ở kb05) | 566.766 |
+| full | **không chạy** (ước thêm khoảng 1,05 triệu token, vượt quy tắc chi phí) | — | — | — |
+
+Chấm tay 24 góp ý của `event` (một người chấm): T 2, N 0, S 21, Đ 1.
+
+| Nhãn | Số | Ghi chú |
+|---|---|---|
+| T (lỗi thật người soạn bỏ sót) | 2 | Thiếu "TM. ỦY BAN NHÂN DÂN" ở kb02 và kb04; **mới là phỏng đoán theo Nghị định 30/2020, chưa đối chiếu bản gốc** |
+| N (nói sai sự thật) | 0 | |
+| S (chủ quan, nên sửa) | 21 | |
+| Đ (trùng ý) | 1 | kb05, lặp giữa budget và risk |
+
+Nhận xét: không có báo nhầm sai sự thật, nhưng **nhiễu cao** và có **9 góp ý "phải sửa" ở kb05 dù văn bản đã sạch** (rủi ro báo nhầm mức nghiêm trọng).
 
 ## 6. Cách chạy lại
 
@@ -228,7 +246,7 @@ Quy tắc của bộ đo: tệp `.json` lưu kết quả từng tác nhân; **ch
 - **Mỗi lần lặp phải dùng một tệp kết quả khác** (`B-lan1.json`, `B-lan2.json`, `B-lan3.json`), nếu không lần sau chỉ đọc lại kết quả cũ.
 - Muốn chạy lại riêng tác nhân bị lỗi: dùng lại đúng tệp cũ; chỉ các mục có `error` được gọi lại.
 - Đổi mô hình, đổi lời nhắc, đổi dữ liệu: **dùng tệp mới**, đặt tên có ngày và mô hình.
-- Bộ đo hiện chạy `EVAL_CASES` của bộ mẫu cũ. Để chạy kịch bản sự kiện, thêm bộ nạp trong [README mục 2](kich-ban/README.md) và cho bài test dùng nó khi có thêm biến môi trường (việc của nhóm; phiên soạn tài liệu này không sửa mã). **Lưu ý đã đối chiếu mã:** bộ đo `reviewEval.test.ts` ở nhánh **chưa được cập nhật** cho các tác nhân mới: nó chạy mọi id trong `REVIEWER_IDS`, nay gồm **7 vai kể cả `incident`** (mà bộ đo không truyền sự cố nên lời nhắc `incident` có khối sự cố rỗng), gộp tất cả bằng `mergeFindings`, và kiểm số kết quả bằng `EVAL_CASES.length * REVIEWER_IDS.length`. Nên chạy nguyên bộ đo hiện có sẽ không còn tương đương "B" cũ (4 vai): kết quả lẫn góp ý của `budget`, `risk`, `incident`, và chưa có Chủ tọa. Muốn so sánh công bằng, lọc danh sách vai (4 vai cho B, 6 cho C) trong tệp kiểm thử của nhóm, không sửa mã sản phẩm.
+- **Cập nhật 16/12/2026:** phần sự kiện nay đã đo bằng bộ đo mới `capstoneRun`/`capstoneReport` (xem [ket-qua-do.md mục 5](ket-qua-do.md)), không còn cần sửa `reviewEval`. Đoạn sau chỉ còn đúng cho bộ `reviewEval` cũ. Bộ đo cũ chạy `EVAL_CASES` của bộ mẫu cũ. **Lưu ý đã đối chiếu mã:** bộ đo `reviewEval.test.ts` ở nhánh **chưa được cập nhật** cho các tác nhân mới: nó chạy mọi id trong `REVIEWER_IDS`, nay gồm **7 vai kể cả `incident`** (mà bộ đo không truyền sự cố nên lời nhắc `incident` có khối sự cố rỗng), gộp tất cả bằng `mergeFindings`, và kiểm số kết quả bằng `EVAL_CASES.length * REVIEWER_IDS.length`. Nên chạy nguyên bộ đo hiện có sẽ không còn tương đương "B" cũ (4 vai): kết quả lẫn góp ý của `budget`, `risk`, `incident`, và chưa có Chủ tọa. Muốn so sánh công bằng, lọc danh sách vai (4 vai cho B, 6 cho C) trong tệp kiểm thử của nhóm, không sửa mã sản phẩm.
 - Ước lượng thời gian thô (chưa đo, nhóm xác nhận): 5 dự thảo x 4 tác nhân = 20 lượt mỗi lần lặp (với 6 vai: 30 lượt; thêm Chủ tọa: 35); với hạn mức 2 và mỗi lượt khoảng 1-2 phút thì mỗi lần lặp cỡ 10-20 phút; 3 lần lặp và hai phương án thì cỡ một đến hai giờ chạy máy.
 
 **Quy trình đề xuất:**

@@ -1,6 +1,6 @@
 # Rủi ro và đạo đức AI
 
-Dự án cuối khóa · Soạn ngày 15/12/2026, đối chiếu mã nhánh `claude/quizzical-galileo-8a599a` (commit `c9a43e5`, chưa gộp vào `main`) · Xem [Thiết kế hệ thống](thiet-ke-he-thong.md), [Đánh giá thiết kế](danh-gia-thiet-ke.md), [Báo cáo dự án](bao-cao-du-an.md).
+Dự án cuối khóa · Soạn ngày 15/12/2026, đối chiếu mã commit `c9a43e5` (nay đã gộp vào `main`); bổ sung số đo 15–16/12/2026 ở [ket-qua-do.md](ket-qua-do.md) · Xem [Thiết kế hệ thống](thiet-ke-he-thong.md), [Đánh giá thiết kế](danh-gia-thiet-ke.md), [Báo cáo dự án](bao-cao-du-an.md).
 
 Nhãn: **[Đã có]** biện pháp có trong mã (kèm tệp), **[Chưa chạy thật]** có mã và test với `spawn` giả nhưng chưa chạy `agy` thật qua bộ điều phối, **[Thiếu]** chưa có, **[Cần xác nhận]** chỉ nhóm biết hoặc phải kiểm tra lại.
 
