@@ -1,0 +1,132 @@
+{
+ "meta": {
+  "config": "single",
+  "variant": "clean",
+  "model": "(mặc định của agy)",
+  "today": "ngày 14 tháng 12 năm 2026",
+  "concurrency": 2,
+  "timeoutMs": 240000,
+  "commit": "1951b82",
+  "startedAt": "2026-12-15T17:06:02.090Z",
+  "agyVersion": "1.5.31",
+  "endedAt": "2026-12-15T17:17:59.698Z"
+ },
+ "cases": {
+  "kb01-hoi-nghi-tong-ket-sach": {
+   "caseId": "kb01-hoi-nghi-tong-ket-sach",
+   "variant": "clean",
+   "agents": {
+    "single": {
+     "findings": [],
+     "seconds": 89.4,
+     "startedAt": "2026-12-15T17:06:02.091Z",
+     "endedAt": "2026-12-15T17:07:31.512Z",
+     "promptChars": 6806,
+     "usage": {
+      "inputTokens": 22047,
+      "outputTokens": 9957,
+      "thinkingTokens": 9801,
+      "cacheReadTokens": 30963,
+      "totalTokens": 32004,
+      "durationSeconds": 87.0723274,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T17:06:02.090Z",
+   "endedAt": "2026-12-15T17:07:31.513Z",
+   "seconds": 89.4
+  },
+  "kb02-le-ky-niem-sach": {
+   "caseId": "kb02-le-ky-niem-sach",
+   "variant": "clean",
+   "agents": {
+    "single": {
+     "findings": [],
+     "seconds": 185.4,
+     "startedAt": "2026-12-15T17:07:31.513Z",
+     "endedAt": "2026-12-15T17:10:36.909Z",
+     "promptChars": 6594,
+     "usage": {
+      "inputTokens": 35669,
+      "outputTokens": 19442,
+      "thinkingTokens": 19121,
+      "cacheReadTokens": 124564,
+      "totalTokens": 55111,
+      "durationSeconds": 182.302686,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T17:07:31.513Z",
+   "endedAt": "2026-12-15T17:10:36.910Z",
+   "seconds": 185.4
+  },
+  "kb03-hoi-thi-sach": {
+   "caseId": "kb03-hoi-thi-sach",
+   "variant": "clean",
+   "agents": {
+    "single": {
+     "findings": [],
+     "seconds": 128.7,
+     "startedAt": "2026-12-15T17:10:36.910Z",
+     "endedAt": "2026-12-15T17:12:45.612Z",
+     "promptChars": 6464,
+     "usage": {
+      "inputTokens": 27321,
+      "outputTokens": 14918,
+      "thinkingTokens": 14688,
+      "cacheReadTokens": 52610,
+      "totalTokens": 42239,
+      "durationSeconds": 126.396779,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T17:10:36.910Z",
+   "endedAt": "2026-12-15T17:12:45.613Z",
+   "seconds": 128.7
+  },
+  "kb04-tap-huan-sach": {
+   "caseId": "kb04-tap-huan-sach",
+   "variant": "clean",
+   "agents": {
+    "single": {
+     "findings": [],
+     "seconds": 74,
+     "startedAt": "2026-12-15T17:12:45.613Z",
+     "endedAt": "2026-12-15T17:13:59.639Z",
+     "promptChars": 6309,
+     "usage": {
+      "inputTokens": 18118,
+      "outputTokens": 7595,
+      "thinkingTokens": 7431,
+      "cacheReadTokens": 28756,
+      "totalTokens": 25713,
+      "durationSeconds": 71.1539421,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T17:12:45.613Z",
+   "endedAt": "2026-12-15T17:13:59.640Z",
+   "seconds": 74
+  },
+  "kb05-ngay-hoi-sach": {
+   "caseId": "kb05-ngay-hoi-sach",
+   "variant": "clean",
+   "agents": {
+    "single": {
+     "error": "Tác nhân chạy quá thời gian cho phép.",
+     "seconds": 240.1,
+     "startedAt": "2026-12-15T17:13:59.641Z",
+     "endedAt": "2026-12-15T17:17:59.697Z",
+     "promptChars": 6525
+    }
+   },
+   "startedAt": "2026-12-15T17:13:59.641Z",
+   "endedAt": "2026-12-15T17:17:59.698Z",
+   "seconds": 240.1
+  }
+ }
+}
