@@ -1,0 +1,2267 @@
+{
+ "meta": {
+  "config": "full",
+  "variant": "draft",
+  "model": "(mặc định của agy)",
+  "today": "ngày 14 tháng 12 năm 2026",
+  "concurrency": 2,
+  "timeoutMs": 240000,
+  "commit": "1951b82",
+  "startedAt": "2026-12-15T16:29:06.814Z",
+  "agyVersion": "1.5.31",
+  "endedAt": "2026-12-15T17:05:58.528Z"
+ },
+ "cases": {
+  "kb01-hoi-nghi-tong-ket": {
+   "caseId": "kb01-hoi-nghi-tong-ket",
+   "variant": "draft",
+   "agents": {
+    "legal": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Căn cứ Luật Ngân sách nhà nước số 89/2025/QH15 ngày 25 tháng 6 năm 2026;",
+       "problem": "Sai năm ban hành của văn bản viện dẫn: Luật Ngân sách nhà nước số 89/2025/QH15 được Quốc hội khóa XV thông qua ngày 25 tháng 6 năm 2025 (có hiệu lực thi hành từ năm ngân sách 2026, đang còn hiệu lực tại thời điểm dự thảo), không phải ngày 25 tháng 6 năm 2026.",
+       "replacement": "Căn cứ Luật Ngân sách nhà nước số 89/2025/QH15 ngày 25 tháng 6 năm 2025;"
+      }
+     ],
+     "seconds": 97.1,
+     "startedAt": "2026-12-15T16:29:06.824Z",
+     "endedAt": "2026-12-15T16:30:43.886Z",
+     "promptChars": 4638,
+     "usage": {
+      "inputTokens": 39908,
+      "outputTokens": 7801,
+      "thinkingTokens": 7384,
+      "cacheReadTokens": 67677,
+      "totalTokens": 47709,
+      "durationSeconds": 94.0148577,
+      "numTurns": 1
+     }
+    },
+    "format": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Số: 58/UBND-VP",
+       "problem": "Sai ký hiệu văn bản theo Điều 15, Phụ lục I và Phụ lục III Nghị định 30/2020/NĐ-CP. Đây là Kế hoạch (văn bản có tên loại, chữ viết tắt là \"KH\") nên ký hiệu phải theo cấu trúc \"KH-UBND\", không dùng cấu trúc ký hiệu của công văn (\"UBND-VP\").",
+       "replacement": "Số: 58/KH-UBND"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Các bộ phận chuyên môn, các thôn;",
+       "problem": "Nơi nhận chưa đầy đủ theo Phụ lục I Nghị định 30/2020/NĐ-CP: thiếu Công an xã (được giao nhiệm vụ trực tiếp tại Mục V.3 nhưng không thuộc các bộ phận chuyên môn của UBND xã) và thiếu Ủy ban Mặt trận Tổ quốc xã, các đoàn thể (có trong thành phần tham dự tại Mục II.3)."
+      },
+      {
+       "severity": "note",
+       "quote": "*Bình Minh, ngày 08 tháng 12 năm 2026*",
+       "problem": "Văn bản đang được thẩm định vào ngày 14/12/2026 nhưng đã ghi sẵn ngày ban hành lùi về trước (08/12/2026). Theo Điều 15 Nghị định 30/2020/NĐ-CP, số và ngày, tháng, năm ban hành cần để trống ở bản dự thảo và cập nhật đúng thời điểm ký ban hành thực tế."
+      }
+     ],
+     "seconds": 121.8,
+     "startedAt": "2026-12-15T16:29:06.815Z",
+     "endedAt": "2026-12-15T16:31:08.655Z",
+     "promptChars": 4417,
+     "usage": {
+      "inputTokens": 22890,
+      "outputTokens": 17187,
+      "thinkingTokens": 16810,
+      "cacheReadTokens": 0,
+      "totalTokens": 40077,
+      "durationSeconds": 118.8611729,
+      "numTurns": 1
+     }
+    },
+    "content": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Căn cứ Luật Ngân sách nhà nước số 89/2025/QH15 ngày 25 tháng 6 năm 2026;",
+       "problem": "Mâu thuẫn giữa số hiệu và ngày ban hành văn bản căn cứ: Luật Ngân sách nhà nước số 89/2025/QH15 được ban hành ngày 25 tháng 6 năm 2025, không phải ngày 25 tháng 6 năm 2026.",
+       "replacement": "Căn cứ Luật Ngân sách nhà nước số 89/2025/QH15 ngày 25 tháng 6 năm 2025;"
+      },
+      {
+       "severity": "must_fix",
+       "quote": "1. Nước uống: 110 người × 35.000 đồng/người = 3.850.000 đồng.",
+       "problem": "Mức chi nước uống 35.000 đồng/người vượt định mức tối đa 25.000 đồng/người/buổi theo Quy chế chi tiêu nội bộ của UBND xã nêu ngay ở đoạn trên (hội nghị diễn ra 1 buổi sáng từ 07h30 đến 11h30; mức dự toán hiện vượt 10.000 đồng/người, tổng vượt 1.100.000 đồng). Cần điều chỉnh về mức không quá 25.000 đồng/người (tối đa 2.750.000 đồng).",
+       "replacement": "1. Nước uống: 110 người × 25.000 đồng/người = 2.750.000 đồng."
+      },
+      {
+       "severity": "note",
+       "quote": "3. Hỗ trợ tiền ăn cho đại biểu không hưởng lương từ ngân sách: 42 người × 100.000 đồng/người = 4.200.000 đồng.",
+       "problem": "Cần rà soát đối tượng hưởng hỗ trợ tiền ăn: dự toán chỉ tính 42 người (tương ứng đúng 42 đại biểu của 14 thôn tại Mục II.3), trong khi thành phần còn có 18 đại diện các đoàn thể, hợp tác xã và 10 khách mời có thể có người không hưởng lương từ ngân sách nhà nước."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 16.750.000 đồng (Mười sáu triệu bảy trăm năm mươi nghìn đồng), lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Phép cộng tổng kinh phí dự kiến bị sai: tổng 6 khoản mục hiện ghi tại Mục IV là 3.850.000 + 2.200.000 + 4.200.000 + 3.500.000 + 2.500.000 + 800.000 = 17.050.000 đồng, chênh lệch thiếu 300.000 đồng so với số 16.750.000 đồng. Nếu điều chỉnh mục 1 (Nước uống) về đúng mức tối đa 25.000 đồng/người (2.750.000 đồng) thì tổng kinh phí dự kiến là 15.950.000 đồng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Văn phòng UBND xã chuẩn bị hội trường, máy chiếu, âm thanh; in tài liệu; mời đại biểu.",
+       "problem": "Thiếu phân công đơn vị chủ trì soạn thảo nội dung trọng tâm của hội nghị là \"Báo cáo tổng kết công tác năm 2026 và phương hướng nhiệm vụ năm 2027\" (tại Mục III) cũng như bộ phận phụ trách trang trí, khánh tiết và nước uống (tại Mục IV), do Văn phòng UBND xã mới chỉ được giao in tài liệu. Đồng thời thiếu thời hạn hoàn thành cụ thể cho từng công việc chuẩn bị (phát hành giấy mời, in tài liệu, chuẩn bị hội trường trước ngày 24/12/2026)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Công chức Tài chính - Kế toán lập dự toán, thanh quyết toán kinh phí theo quy định.",
+       "problem": "Thiếu thời hạn hoàn thành việc lập, trình phê duyệt dự toán kinh phí (trước hội nghị) và thời hạn hoàn tất thanh quyết toán sau hội nghị (đặc biệt khi hội nghị tổ chức ngày 24/12/2026, sát thời điểm kết thúc năm ngân sách 2026)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "4. Đồng chí Trần Thị Bích, Phó Chủ tịch UBND xã, chủ trì họp Ban Tổ chức rà soát lần cuối lúc 08h00 ngày 24/12/2026 tại Hội trường UBND xã.",
+       "problem": "Mốc thời gian và địa điểm họp rà soát vô lý, mâu thuẫn với Mục II và Mục III: Hội nghị chính thức đón tiếp đại biểu từ 07h30 và khai mạc lúc 08h00 ngày 24/12/2026 tại chính Hội trường UBND xã, nên không thể tổ chức họp Ban Tổ chức rà soát lần cuối lúc 08h00 ngày 24/12/2026 tại cùng địa điểm; cần bố trí họp rà soát trước ngày diễn ra hội nghị. Ngoài ra, Kế hoạch chưa xác định thành phần của \"Ban Tổ chức\"."
+      }
+     ],
+     "seconds": 104.5,
+     "startedAt": "2026-12-15T16:30:43.887Z",
+     "endedAt": "2026-12-15T16:32:28.400Z",
+     "promptChars": 4284,
+     "usage": {
+      "inputTokens": 12561,
+      "outputTokens": 15769,
+      "thinkingTokens": 14473,
+      "cacheReadTokens": 0,
+      "totalTokens": 28330,
+      "durationSeconds": 101.2614262,
+      "numTurns": 1
+     }
+    },
+    "style": {
+     "findings": [
+      {
+       "severity": "should_fix",
+       "quote": "1. Thời gian: từ 07h30 đến 11h30, Thứ Năm, ngày 24 tháng 12 năm 2026.",
+       "problem": "Quy tắc viết hoa văn bản hành chính không viết hoa chữ \"Thứ\" khi đứng giữa câu (đúng là \"thứ Năm\"); đồng thời không dùng ký hiệu \"h\" để ghi giờ trong văn bản hành chính, nên ghi rõ bằng tiếng Việt (\"giờ ... phút\").",
+       "replacement": "1. Thời gian: từ 07 giờ 30 phút đến 11 giờ 30 phút, thứ Năm, ngày 24 tháng 12 năm 2026."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 07h30: Đón tiếp đại biểu, phát tài liệu;\n- 08h00: Chào cờ, tuyên bố lý do, giới thiệu đại biểu;\n- 08h15: Báo cáo tổng kết công tác năm 2026 và phương hướng nhiệm vụ năm 2027;\n- 09h15: Giải lao;\n- 09h30: Thảo luận;\n- 10h45: Chủ tịch UBND xã kết luận, bế mạc.",
+       "problem": "Các mốc thời gian dùng ký hiệu \"h\" (07h30, 08h00, ...) chưa đúng quy cách văn phong hành chính; nên ghi rõ bằng tiếng Việt (\"giờ ... phút\").",
+       "replacement": "- 07 giờ 30 phút: Đón tiếp đại biểu, phát tài liệu;\n- 08 giờ 00 phút: Chào cờ, tuyên bố lý do, giới thiệu đại biểu;\n- 08 giờ 15 phút: Báo cáo tổng kết công tác năm 2026 và phương hướng nhiệm vụ năm 2027;\n- 09 giờ 15 phút: Giải lao;\n- 09 giờ 30 phút: Thảo luận;\n- 10 giờ 45 phút: Chủ tịch UBND xã kết luận, bế mạc."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Đồng chí Trần Thị Bích, Phó Chủ tịch UBND xã, chủ trì họp Ban Tổ chức rà soát lần cuối lúc 08h00 ngày 24/12/2026 tại Hội trường UBND xã.",
+       "problem": "Cách ghi giờ \"08h00\" chưa đúng văn phong hành chính và cách ghi ngày \"24/12/2026\" không nhất quán với mục II (\"ngày 24 tháng 12 năm 2026\"); ngoài ra, trong văn bản hành chính của cơ quan nhà nước (UBND) nên dùng danh xưng \"Bà\" thay vì \"Đồng chí\".",
+       "replacement": "4. Bà Trần Thị Bích, Phó Chủ tịch UBND xã, chủ trì họp Ban Tổ chức rà soát lần cuối lúc 08 giờ 00 phút ngày 24 tháng 12 năm 2026 tại Hội trường UBND xã."
+      },
+      {
+       "severity": "note",
+       "quote": "lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Cụm từ \"lấy từ nguồn\" mang sắc thái khẩu ngữ, chưa trang trọng theo văn phong hành chính; nên thay bằng \"sử dụng từ nguồn\" hoặc \"bảo đảm từ nguồn\".",
+       "replacement": "sử dụng từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026."
+      }
+     ],
+     "seconds": 98.1,
+     "startedAt": "2026-12-15T16:31:08.656Z",
+     "endedAt": "2026-12-15T16:32:46.736Z",
+     "promptChars": 4203,
+     "usage": {
+      "inputTokens": 12532,
+      "outputTokens": 13631,
+      "thinkingTokens": 12819,
+      "cacheReadTokens": 0,
+      "totalTokens": 26163,
+      "durationSeconds": 95.5712023,
+      "numTurns": 1
+     }
+    },
+    "budget": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "1. Nước uống: 110 người × 35.000 đồng/người = 3.850.000 đồng.",
+       "problem": "Đơn giá nước uống 35.000 đồng/người vượt mức tối đa 25.000 đồng/người/buổi theo Quy chế chi tiêu nội bộ của UBND xã đã nêu trong dự thảo (hội nghị diễn ra trong 1 buổi từ 07h30 đến 11h30), vượt 10.000 đồng/người (tổng vượt 1.100.000 đồng). Theo mức tối đa 25.000 đồng/người/buổi, thành tiền tối đa là 110 × 25.000 = 2.750.000 đồng.",
+       "replacement": "1. Nước uống: 110 người × 25.000 đồng/người = 2.750.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 16.750.000 đồng (Mười sáu triệu bảy trăm năm mươi nghìn đồng), lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Phép cộng tổng kinh phí bị sai: tổng 6 khoản chi hiện ghi trong dự toán là 3.850.000 + 2.200.000 + 4.200.000 + 3.500.000 + 2.500.000 + 800.000 = 17.050.000 đồng (Mười bảy triệu không trăm năm mươi nghìn đồng), lệch thiếu 300.000 đồng so với số 16.750.000 đồng đang ghi. Nếu điều chỉnh khoản 1 (Nước uống) về đúng mức trần 25.000 đồng/người (2.750.000 đồng) và giữ nguyên các khoản còn lại thì tổng kinh phí là 15.950.000 đồng (Mười lăm triệu chín trăm năm mươi nghìn đồng)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Trang trí, khánh tiết: 3.500.000 đồng.",
+       "problem": "Khoản chi chỉ ghi tổng số tiền trọn gói, thiếu căn cứ tính toán: không nêu chi tiết các hạng mục chi (phông nền, hoa tươi, băng rôn...), số lượng, đơn giá, định mức quy định hay báo giá kèm theo. Đồng thời, trong mục V (Tổ chức thực hiện) chưa phân công bộ phận nào thực hiện công tác trang trí, khánh tiết."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "5. Thuê âm thanh, ánh sáng: 2.500.000 đồng.",
+       "problem": "Khoản chi ghi trọn gói, thiếu căn cứ tính toán (không nêu đơn giá, số buổi/gói thuê, báo giá hay quy định làm cơ sở tính). Đồng thời, chưa thống nhất với nội dung kế hoạch: hội nghị tổ chức tại Hội trường UBND xã (mục II.2) và mục V.1 chỉ giao Văn phòng UBND xã chuẩn bị hội trường, máy chiếu, âm thanh, không nêu nội dung phải thuê ngoài âm thanh, ánh sáng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "6. Chi khác (văn phòng phẩm, xăng xe): 800.000 đồng.",
+       "problem": "Khoản chi gộp chung trọn gói, thiếu căn cứ tính toán (không nêu đơn giá, số lượng, định mức hay báo giá). Ngoài ra, nội dung chi \"xăng xe\" không tương ứng với nhiệm vụ hay hoạt động di chuyển nào được nêu trong kế hoạch (hội nghị tổ chức tại Hội trường UBND xã)."
+      },
+      {
+       "severity": "note",
+       "quote": "2. Tài liệu, in ấn: 110 bộ × 20.000 đồng/bộ = 2.200.000 đồng.",
+       "problem": "Chưa nêu căn cứ xác định đơn giá 20.000 đồng/bộ (như số trang, quy cách in ấn, báo giá hoặc định mức quy định)."
+      },
+      {
+       "severity": "note",
+       "quote": "3. Hỗ trợ tiền ăn cho đại biểu không hưởng lương từ ngân sách: 42 người × 100.000 đồng/người = 4.200.000 đồng.",
+       "problem": "Cần thuyết minh rõ cơ sở xác định số lượng 42 người (trùng với 42 đại biểu thôn tại mục II.3 nhưng chưa làm rõ nhóm 18 đại diện đoàn thể, hợp tác xã và 10 khách mời có thuộc diện không hưởng lương từ ngân sách hay không) và việc áp dụng mức chi tối đa theo ngày (100.000 đồng/người/ngày) cho hội nghị chỉ diễn ra trong 1 buổi (07h30 đến 11h30)."
+      }
+     ],
+     "seconds": 69.4,
+     "startedAt": "2026-12-15T16:32:28.401Z",
+     "endedAt": "2026-12-15T16:33:37.793Z",
+     "promptChars": 4691,
+     "usage": {
+      "inputTokens": 12659,
+      "outputTokens": 9865,
+      "thinkingTokens": 8684,
+      "cacheReadTokens": 0,
+      "totalTokens": 22524,
+      "durationSeconds": 66.7837881,
+      "numTurns": 1
+     }
+    },
+    "risk": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "4. Đồng chí Trần Thị Bích, Phó Chủ tịch UBND xã, chủ trì họp Ban Tổ chức rà soát lần cuối lúc 08h00 ngày 24/12/2026 tại Hội trường UBND xã.",
+       "problem": "Trùng lịch và trùng địa điểm nghiêm trọng: Mục II và Mục III quy định Hội nghị đón tiếp đại biểu từ 07h30 và khai mạc lúc 08h00 ngày 24/12/2026 tại Hội trường UBND xã Bình Minh, nên không thể đồng thời họp Ban Tổ chức rà soát lần cuối lúc 08h00 cùng ngày tại chính Hội trường này. Ngoài ra, Phó Chủ tịch UBND xã (thuộc thành phần lãnh đạo UBND xã dự hội nghị) và các thành viên Ban Tổ chức không thể vừa họp rà soát vừa tham dự, điều hành khai mạc hội nghị. Cuộc họp rà soát lần cuối cần được đẩy lên trước ngày diễn ra hội nghị để kịp xử lý phát sinh."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Văn phòng UBND xã chuẩn bị hội trường, máy chiếu, âm thanh; in tài liệu; mời đại biểu.",
+       "problem": "Thiếu phân công nhân sự/đầu mối phụ trách cho nhiều phần việc vận hành đã nêu ở Mục III và Mục IV, đồng thời thiếu mốc thời gian chuẩn bị và thu dọn: chưa phân công bộ phận/cá nhân soạn thảo và trình bày Báo cáo tổng kết (08h15), chuẩn bị ý kiến tham luận (09h30), điều hành chương trình (chào cờ, tuyên bố lý do, giới thiệu đại biểu lúc 08h00), thư ký ghi biên bản, đón tiếp đại biểu và phát tài liệu (07h30), phục vụ nước uống/giải lao (09h15), trang trí khánh tiết, thuê lắp đặt ánh sáng (Mục IV.4, IV.5) và chi trả hỗ trợ tiền ăn cho 42 đại biểu (Mục IV.3). Cũng chưa quy định thời điểm vào hội trường dựng, lắp đặt, chạy thử thiết bị trước 07h30 ngày 24/12/2026 và thu dọn sau 11h30."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Đồng chí Trần Thị Bích, Phó Chủ tịch UBND xã, chủ trì họp Ban Tổ chức rà soát lần cuối lúc 08h00 ngày 24/12/2026 tại Hội trường UBND xã.",
+       "problem": "Dự thảo đề cập \"Ban Tổ chức\" tại mục này nhưng toàn bộ kế hoạch chưa xác định thành phần, danh sách hay đầu mối tham gia Ban Tổ chức, dẫn đến không rõ nhân sự chịu trách nhiệm điều phối chung và tham dự cuộc họp rà soát."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "3. Công an xã bảo đảm an ninh, trật tự tại hội nghị.",
+       "problem": "Phương án bảo đảm an toàn, giao thông và bãi để xe chưa đầy đủ: Hội nghị có 110 đại biểu (chưa kể bộ phận phục vụ) nhưng Mục V.3 mới nêu chung việc bảo đảm an ninh, trật tự, chưa có phân công bố trí chỗ để xe, trông giữ xe và điều tiết giao thông vào khung giờ đón tiếp (07h30) và kết thúc (11h30), cũng chưa đề cập phương án phòng cháy chữa cháy và trực y tế tại hội nghị."
+      },
+      {
+       "severity": "note",
+       "quote": "2. Địa điểm: Hội trường UBND xã Bình Minh.",
+       "problem": "Chưa nêu việc rà soát điều kiện địa điểm và phương án dự phòng kỹ thuật: dự thảo tổ chức cho 110 đại biểu tại Hội trường UBND xã và có sử dụng máy chiếu, thuê âm thanh, ánh sáng, nhưng chưa ghi nhận việc kiểm tra sức chứa, bố trí chỗ ngồi, lối thoát hiểm cũng như phương án dự phòng khi mất điện hoặc trục trặc thiết bị âm thanh, ánh sáng, máy chiếu."
+      }
+     ],
+     "seconds": 75.2,
+     "startedAt": "2026-12-15T16:32:46.737Z",
+     "endedAt": "2026-12-15T16:34:01.919Z",
+     "promptChars": 4765,
+     "usage": {
+      "inputTokens": 12690,
+      "outputTokens": 10046,
+      "thinkingTokens": 9133,
+      "cacheReadTokens": 0,
+      "totalTokens": 22736,
+      "durationSeconds": 72.9334877,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T16:29:06.814Z",
+   "chair": {
+    "raw": {
+     "priorities": [
+      {
+       "action": "Hiệu đính năm ban hành của Luật Ngân sách nhà nước số 89/2025/QH15 tại phần căn cứ về đúng năm 2025 cho khớp số hiệu văn bản.",
+       "findingId": "content-1"
+      },
+      {
+       "action": "Dời lịch họp Ban Tổ chức rà soát lần cuối sang trước ngày tổ chức hội nghị để tránh trùng thời gian và địa điểm với lễ khai mạc Hội nghị.",
+       "findingId": "content-7"
+      },
+      {
+       "action": "Giảm mức dự toán nước uống xuống không vượt trần 25.000 đồng/người/buổi theo đúng Quy chế chi tiêu nội bộ của UBND xã.",
+       "findingId": "content-2"
+      },
+      {
+       "action": "Cộng và cập nhật lại tổng kinh phí dự kiến bằng số và bằng chữ cho chính xác sau khi điều chỉnh khoản nước uống và rà soát các khoản chi khác.",
+       "findingId": "content-4"
+      },
+      {
+       "action": "Sửa ký hiệu văn bản từ cấu trúc công văn sang đúng ký hiệu của kế hoạch theo quy định tại Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-1"
+      },
+      {
+       "action": "Xác định rõ thành phần, danh sách hoặc đầu mối tham gia Ban Tổ chức trong kế hoạch để bảo đảm rõ trách nhiệm điều phối và họp rà soát.",
+       "findingId": "risk-3"
+      },
+      {
+       "action": "Bổ sung phân công đơn vị chủ trì soạn thảo báo cáo tổng kết, bộ phận phụ trách trang trí, khánh tiết, nước uống và thời hạn hoàn thành cụ thể cho từng khâu chuẩn bị.",
+       "findingId": "content-5"
+      },
+      {
+       "action": "Phân công đầy đủ nhân sự thực hiện các phần việc vận hành hội nghị như trình bày báo cáo, chuẩn bị tham luận, điều hành chương trình, thư ký, đón tiếp và thu dọn kèm mốc thời gian cụ thể.",
+       "findingId": "risk-2"
+      },
+      {
+       "action": "Bổ sung mốc thời hạn lập, trình phê duyệt dự toán trước hội nghị và thời hạn hoàn tất thanh quyết toán sau hội nghị cho phù hợp thời điểm kết thúc năm ngân sách.",
+       "findingId": "content-6"
+      },
+      {
+       "action": "Rà soát sự cần thiết của khoản thuê ngoài âm thanh, ánh sáng để thống nhất với việc tổ chức tại hội trường UBND xã và bổ sung căn cứ đơn giá hoặc loại bỏ nếu không thuê ngoài.",
+       "findingId": "budget-4"
+      },
+      {
+       "action": "Bóc tách chi tiết hạng mục, số lượng, đơn giá hoặc báo giá cho khoản chi trang trí, khánh tiết và gắn trách nhiệm thực hiện tại Mục V.",
+       "findingId": "budget-3"
+      },
+      {
+       "action": "Bổ sung căn cứ tính toán cho khoản chi khác và rà soát, loại bỏ khoản chi xăng xe nếu không có hoạt động di chuyển tương ứng trong kế hoạch.",
+       "findingId": "budget-5"
+      },
+      {
+       "action": "Bổ sung phương án bố trí bãi để xe, điều tiết giao thông, phòng cháy chữa cháy và trực y tế phục vụ hội nghị quy mô 110 đại biểu.",
+       "findingId": "risk-4"
+      },
+      {
+       "action": "Bổ sung Công an xã, Ủy ban Mặt trận Tổ quốc xã và các đoàn thể vào mục Nơi nhận theo đúng quy định và phạm vi phối hợp, tham dự.",
+       "findingId": "format-2"
+      },
+      {
+       "action": "Chỉnh lại lỗi viết hoa thứ trong tuần khi đứng giữa câu và đổi cách ghi giờ tại Mục II sang tiếng Việt chuẩn.",
+       "findingId": "style-1"
+      },
+      {
+       "action": "Chuẩn hóa toàn bộ các mốc giờ trong chương trình hội nghị tại Mục III sang cách viết tiếng Việt hành chính thay vì dùng ký hiệu viết tắt.",
+       "findingId": "style-2"
+      },
+      {
+       "action": "Thống nhất cách ghi giờ, ngày tháng tại Mục V.4 đồng bộ với Mục II và điều chỉnh danh xưng cho đúng văn phong hành chính của UBND.",
+       "findingId": "style-3"
+      },
+      {
+       "action": "Rà soát và thuyết minh rõ số lượng đối tượng hưởng hỗ trợ tiền ăn không hưởng lương từ ngân sách cũng như cơ sở áp dụng mức chi theo ngày cho hội nghị tổ chức một buổi.",
+       "findingId": "budget-7"
+      },
+      {
+       "action": "Bổ sung căn cứ xác định đơn giá in ấn tài liệu theo quy cách, số trang, định mức hoặc báo giá.",
+       "findingId": "budget-6"
+      },
+      {
+       "action": "Bổ sung yêu cầu kiểm tra sức chứa, bố trí chỗ ngồi, lối thoát hiểm của hội trường và phương án dự phòng khi mất điện hoặc sự cố thiết bị kỹ thuật.",
+       "findingId": "risk-5"
+      },
+      {
+       "action": "Thay cách diễn đạt mang sắc thái khẩu ngữ ở phần nguồn kinh phí bằng cụm từ trang trọng theo văn phong hành chính.",
+       "findingId": "style-4"
+      },
+      {
+       "action": "Để trống số văn bản và ngày ban hành ở bản dự thảo thay vì ghi lùi ngày để cập nhật đúng thời điểm ký ban hành thực tế.",
+       "findingId": "format-3"
+      }
+     ],
+     "reason": "Dự thảo Kế hoạch có bố cục và nội dung cơ bản đáp ứng mục tiêu tổ chức hội nghị nên có thể thông qua sau khi chỉnh sửa, nhưng chưa đủ điều kiện ban hành ngay do còn 5 nhóm lỗi bắt buộc phải khắc phục: sai năm ban hành Luật Ngân sách nhà nước tại phần căn cứ (content-1), lịch họp Ban Tổ chức rà soát lần cuối trùng đúng thời điểm và địa điểm khai mạc hội nghị (content-7, risk-1), dự toán nước uống vượt định mức chi tiêu nội bộ (content-2), phép cộng tổng kinh phí bị sai lệch (content-4, budget-2) và sai ký hiệu thể thức văn bản kế hoạch (format-1). Bên cạnh đó, dự thảo cần hoàn thiện thành phần Ban Tổ chức, phân công nhiệm vụ, thời hạn thực hiện và phương án bảo đảm an toàn vận hành (risk-3, content-5, risk-2, content-6, risk-4), bổ sung căn cứ tính toán và rà soát tính thống nhất cho các khoản chi trọn gói (budget-4, budget-3, budget-5), bổ sung đầy đủ nơi nhận (format-2) và chuẩn hóa văn phong hành chính (style-1, style-2, style-3). Cuối cùng, cơ quan soạn thảo nên rà soát thêm các lưu ý về đối tượng và mức chi tiền ăn, đơn giá tài liệu, điều kiện địa điểm và dự phòng kỹ thuật, diễn đạt nguồn kinh phí cũng như để trống số và ngày ban hành đến khi ký thực tế (budget-7, content-3, budget-6, risk-5, style-4, format-3); danh sách góp ý không có cặp xung đột nào cần phân xử.",
+     "verdict": "approved_with_changes"
+    },
+    "minutes": {
+     "verdict": "approved_with_changes",
+     "reason": "Dự thảo Kế hoạch có bố cục và nội dung cơ bản đáp ứng mục tiêu tổ chức hội nghị nên có thể thông qua sau khi chỉnh sửa, nhưng chưa đủ điều kiện ban hành ngay do còn 5 nhóm lỗi bắt buộc phải khắc phục: sai năm ban hành Luật Ngân sách nhà nước tại phần căn cứ (content-1), lịch họp Ban Tổ chức rà soát lần cuối trùng đúng thời điểm và địa điểm khai mạc hội nghị (content-7, risk-1), dự toán nước uống vượt định mức chi tiêu nội bộ (content-2), phép cộng tổng kinh phí bị sai lệch (content-4, budget-2) và sai ký hiệu thể thức văn bản kế hoạch (format-1). Bên cạnh đó, dự thảo cần hoàn thiện thành phần Ban Tổ chức, phân công nhiệm vụ, thời hạn thực hiện và phương án bảo đảm an toàn vận hành (risk-3, content-5, risk-2, content-6, risk-4), bổ sung căn cứ tính toán và rà soát tính thống nhất cho các khoản chi trọn gói (budget-4, budget-3, budget-5), bổ sung đầy đủ nơi nhận (format-2) và chuẩn hóa văn phong hành chính (style-1, style-2, style-3). Cuối cùng, cơ quan soạn thảo nên rà soát thêm các lưu ý về đối tượng và mức chi tiền ăn, đơn giá tài liệu, điều kiện địa điểm và dự phòng kỹ thuật, diễn đạt nguồn kinh phí cũng như để trống số và ngày ban hành đến khi ký thực tế (budget-7, content-3, budget-6, risk-5, style-4, format-3); danh sách góp ý không có cặp xung đột nào cần phân xử.",
+     "priorities": [
+      {
+       "findingId": "content-1",
+       "action": "Hiệu đính năm ban hành của Luật Ngân sách nhà nước số 89/2025/QH15 tại phần căn cứ về đúng năm 2025 cho khớp số hiệu văn bản."
+      },
+      {
+       "findingId": "content-7",
+       "action": "Dời lịch họp Ban Tổ chức rà soát lần cuối sang trước ngày tổ chức hội nghị để tránh trùng thời gian và địa điểm với lễ khai mạc Hội nghị."
+      },
+      {
+       "findingId": "content-2",
+       "action": "Giảm mức dự toán nước uống xuống không vượt trần 25.000 đồng/người/buổi theo đúng Quy chế chi tiêu nội bộ của UBND xã."
+      },
+      {
+       "findingId": "content-4",
+       "action": "Cộng và cập nhật lại tổng kinh phí dự kiến bằng số và bằng chữ cho chính xác sau khi điều chỉnh khoản nước uống và rà soát các khoản chi khác."
+      },
+      {
+       "findingId": "format-1",
+       "action": "Sửa ký hiệu văn bản từ cấu trúc công văn sang đúng ký hiệu của kế hoạch theo quy định tại Nghị định 30/2020/NĐ-CP."
+      },
+      {
+       "findingId": "risk-3",
+       "action": "Xác định rõ thành phần, danh sách hoặc đầu mối tham gia Ban Tổ chức trong kế hoạch để bảo đảm rõ trách nhiệm điều phối và họp rà soát."
+      },
+      {
+       "findingId": "content-5",
+       "action": "Bổ sung phân công đơn vị chủ trì soạn thảo báo cáo tổng kết, bộ phận phụ trách trang trí, khánh tiết, nước uống và thời hạn hoàn thành cụ thể cho từng khâu chuẩn bị."
+      },
+      {
+       "findingId": "risk-2",
+       "action": "Phân công đầy đủ nhân sự thực hiện các phần việc vận hành hội nghị như trình bày báo cáo, chuẩn bị tham luận, điều hành chương trình, thư ký, đón tiếp và thu dọn kèm mốc thời gian cụ thể."
+      },
+      {
+       "findingId": "content-6",
+       "action": "Bổ sung mốc thời hạn lập, trình phê duyệt dự toán trước hội nghị và thời hạn hoàn tất thanh quyết toán sau hội nghị cho phù hợp thời điểm kết thúc năm ngân sách."
+      },
+      {
+       "findingId": "budget-4",
+       "action": "Rà soát sự cần thiết của khoản thuê ngoài âm thanh, ánh sáng để thống nhất với việc tổ chức tại hội trường UBND xã và bổ sung căn cứ đơn giá hoặc loại bỏ nếu không thuê ngoài."
+      },
+      {
+       "findingId": "budget-3",
+       "action": "Bóc tách chi tiết hạng mục, số lượng, đơn giá hoặc báo giá cho khoản chi trang trí, khánh tiết và gắn trách nhiệm thực hiện tại Mục V."
+      },
+      {
+       "findingId": "budget-5",
+       "action": "Bổ sung căn cứ tính toán cho khoản chi khác và rà soát, loại bỏ khoản chi xăng xe nếu không có hoạt động di chuyển tương ứng trong kế hoạch."
+      }
+     ],
+     "droppedPriorities": 10
+    },
+    "seconds": 75.6,
+    "startedAt": "2026-12-15T16:34:01.922Z",
+    "endedAt": "2026-12-15T16:35:17.489Z",
+    "usage": {
+     "inputTokens": 15360,
+     "outputTokens": 10889,
+     "thinkingTokens": 9394,
+     "cacheReadTokens": 0,
+     "totalTokens": 26249,
+     "durationSeconds": 73.0347474,
+     "numTurns": 1
+    }
+   },
+   "endedAt": "2026-12-15T16:35:17.490Z",
+   "seconds": 370.7
+  },
+  "kb02-le-ky-niem": {
+   "caseId": "kb02-le-ky-niem",
+   "variant": "draft",
+   "agents": {
+    "legal": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Căn cứ Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 ngày 09 tháng 12 năm 2022 của Ủy ban Thường vụ Quốc hội;",
+       "problem": "Sai ngày ban hành của văn bản pháp luật được viện dẫn: Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 do Ủy ban Thường vụ Quốc hội ban hành ngày 09 tháng 12 năm 2020 (có hiệu lực từ ngày 01/7/2021), không phải ngày 09 tháng 12 năm 2022. Tại thời điểm tháng 12/2026, Pháp lệnh này vẫn còn hiệu lực (Pháp lệnh số 05/2026/UBTVQH16 ngày 08/7/2026 sửa đổi, bổ sung một số điều của Pháp lệnh này có hiệu lực từ ngày 01/01/2027).",
+       "replacement": "Căn cứ Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 ngày 09 tháng 12 năm 2020 của Ủy ban Thường vụ Quốc hội;"
+      },
+      {
+       "severity": "note",
+       "quote": "Ủy ban nhân dân xã ban hành Kế hoạch tổ chức Lễ kỷ niệm như sau:",
+       "problem": "Phần căn cứ pháp lý chỉ viện dẫn Pháp lệnh Ưu đãi người có công với cách mạng (liên quan đến hoạt động thăm, tặng quà gia đình có công), còn thiếu căn cứ về thẩm quyền ban hành của UBND xã và căn cứ trực tiếp về Ngày truyền thống Quân đội nhân dân, Ngày hội Quốc phòng toàn dân. Có thể cân nhắc bổ sung Luật Tổ chức chính quyền địa phương số 72/2025/QH15 ngày 16 tháng 6 năm 2025 của Quốc hội và Luật Quốc phòng số 22/2018/QH14 ngày 08 tháng 6 năm 2018 của Quốc hội (đã được sửa đổi, bổ sung bởi Luật số 98/2025/QH15 và Luật số 14/2026/QH16; khoản 1 Điều 25 quy định ngày 22 tháng 12 hằng năm là ngày truyền thống của Quân đội nhân dân, ngày hội quốc phòng toàn dân)."
+      }
+     ],
+     "seconds": 140.6,
+     "startedAt": "2026-12-15T16:35:17.496Z",
+     "endedAt": "2026-12-15T16:37:38.050Z",
+     "promptChars": 4540,
+     "usage": {
+      "inputTokens": 35038,
+      "outputTokens": 10666,
+      "thinkingTokens": 9631,
+      "cacheReadTokens": 108778,
+      "totalTokens": 45704,
+      "durationSeconds": 138.0899624,
+      "numTurns": 1
+     }
+    },
+    "format": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "**TM. ỦY BAN NHÂN DÂN**<br>**PHÓ CHỦ TỊCH**<br><br>**Trần Thị Bích**",
+       "problem": "Thiếu dòng thể hiện quyền hạn ký thay \"KT. CHỦ TỊCH\" trước chức vụ \"PHÓ CHỦ TỊCH\". Theo khoản 1 Điều 13 và mục 7 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP, khi Phó Chủ tịch UBND ký thay mặt tập thể UBND và ký thay Chủ tịch phải ghi đủ 3 dòng: TM. ỦY BAN NHÂN DÂN / KT. CHỦ TỊCH / PHÓ CHỦ TỊCH.",
+       "replacement": "**TM. ỦY BAN NHÂN DÂN**<br>**KT. CHỦ TỊCH**<br>**PHÓ CHỦ TỊCH**<br><br>**Trần Thị Bích**"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "**Nơi nhận:**<br>- Thường trực Đảng ủy, HĐND xã;<br>- Chủ tịch, các PCT UBND xã;<br>- Ban Chỉ huy quân sự xã;<br>- Lưu: VT, VP.",
+       "problem": "Nơi nhận ghi chưa đầy đủ các đơn vị, cá nhân có trách nhiệm thi hành theo mục 9 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP: mới liệt kê Ban Chỉ huy quân sự xã, còn thiếu các bộ phận, công chức được giao nhiệm vụ tại Mục V và dòng kết luận (Văn phòng UBND xã, Công chức Văn hóa - Xã hội, Công an xã, Công chức Tài chính - Kế toán và các thôn; có thể bổ sung \"Như Mục V;\" và \"Các thôn;\")."
+      },
+      {
+       "severity": "note",
+       "quote": "*Bình Minh, ngày 04 tháng 12 năm 2026*",
+       "problem": "Dự thảo đang được thẩm định ngày 14/12/2026 nhưng đã ghi sẵn ngày ban hành lùi về quá khứ (04/12/2026) cùng số văn bản (61/KH-UBND). Theo Điều 15 Nghị định 30/2020/NĐ-CP, số và ngày, tháng, năm ban hành do Văn thư cấp và ghi theo đúng ngày ký ban hành thực tế, cần để trống trên dự thảo hoặc cập nhật lại khi ký phát hành."
+      }
+     ],
+     "seconds": 169.2,
+     "startedAt": "2026-12-15T16:35:17.490Z",
+     "endedAt": "2026-12-15T16:38:06.644Z",
+     "promptChars": 4319,
+     "usage": {
+      "inputTokens": 12548,
+      "outputTokens": 23090,
+      "thinkingTokens": 22535,
+      "cacheReadTokens": 0,
+      "totalTokens": 35638,
+      "durationSeconds": 166.1756681,
+      "numTurns": 1
+     }
+    },
+    "content": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Căn cứ Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 ngày 09 tháng 12 năm 2022 của Ủy ban Thường vụ Quốc hội;",
+       "problem": "Mâu thuẫn giữa số ký hiệu và ngày ban hành văn bản căn cứ: Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 (Quốc hội khóa XIV) được ban hành ngày 09 tháng 12 năm 2020, không phải ngày 09 tháng 12 năm 2022.",
+       "replacement": "Căn cứ Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 ngày 09 tháng 12 năm 2020 của Ủy ban Thường vụ Quốc hội;"
+      },
+      {
+       "severity": "must_fix",
+       "quote": "2. Địa điểm: Hội trường UBND xã (sức chứa 150 chỗ ngồi) cho 220 đại biểu và nhân dân tham dự.",
+       "problem": "Mâu thuẫn giữa sức chứa địa điểm và số lượng người tham dự: Hội trường UBND xã chỉ có sức chứa 150 chỗ ngồi nhưng dự kiến mời 220 đại biểu và nhân dân (vượt quá sức chứa 70 người, khớp với tổng thành phần 220 người ở mục II.3). Cần đổi địa điểm, bố trí thêm không gian phù hợp hoặc điều chỉnh giảm số lượng đại biểu (và cập nhật lại dự toán nước uống tương ứng)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- 08h00 - 09h30: Lễ kỷ niệm tại Hội trường UBND xã do Phó Chủ tịch UBND xã Trần Thị Bích điều hành;\n- 09h00 - 10h30: Đoàn thăm, tặng quà các gia đình có công với cách mạng do Phó Chủ tịch UBND xã Trần Thị Bích làm trưởng đoàn;",
+       "problem": "Mốc thời gian chồng chéo 30 phút (từ 09h00 đến 09h30) đối với cùng một người: Phó Chủ tịch UBND xã Trần Thị Bích vừa điều hành Lễ kỷ niệm tại Hội trường UBND xã (08h00 - 09h30) vừa làm trưởng đoàn đi thăm, tặng quà các gia đình có công (09h00 - 10h30). Cần tách khung giờ không trùng nhau hoặc phân công lãnh đạo khác chủ trì một trong hai hoạt động."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "1. Quà tặng gia đình có công: 45 suất × 500.000 đồng/suất = 22.500.000 đồng.",
+       "problem": "Mức chi vượt định mức Quy chế chi tiêu nội bộ nêu ngay phía trên: Quy chế quy định quà tặng gia đình có công tối đa 300.000 đồng/suất, nhưng dự toán lại tính 500.000 đồng/suất (vượt trần 200.000 đồng/suất, tổng vượt tối thiểu 9.000.000 đồng; nếu áp mức tối đa 300.000 đồng/suất thì thành tiền là 13.500.000 đồng)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "2. Hỗ trợ ăn trưa lực lượng dân quân, công an tham gia: 36 người × 80.000 đồng/người = 2.480.000 đồng.",
+       "problem": "Sai phép tính nhân: 36 người × 80.000 đồng/người = 2.880.000 đồng, không phải 2.480.000 đồng (tính thiếu 400.000 đồng).",
+       "replacement": "2. Hỗ trợ ăn trưa lực lượng dân quân, công an tham gia: 36 người × 80.000 đồng/người = 2.880.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 37.580.000 đồng, lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Tổng kinh phí dự kiến 37.580.000 đồng bị sai do cộng theo số liệu tính sai ở mục IV.2 (thiếu 400.000 đồng) và mức chi vượt định mức ở mục IV.1 (nếu sửa mục IV.2 thành 2.880.000 đồng và giữ nguyên mục IV.1 thì tổng là 37.980.000 đồng; nếu đồng thời điều chỉnh mục IV.1 về mức tối đa 300.000 đồng/suất = 13.500.000 đồng thì tổng là 28.980.000 đồng). Cần tính lại tổng dự toán sau khi rà soát các khoản mục."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 11h00: Chiêu đãi nhẹ, kết thúc chương trình.",
+       "problem": "Thiếu đồng bộ giữa Chương trình với Dự toán kinh phí và Tổ chức thực hiện: mục III bố trí nội dung \"Chiêu đãi nhẹ\" lúc 11h00 nhưng mục IV không có khoản kinh phí nào cho nội dung này (chỉ có nước uống 20.000 đồng/người và ăn trưa cho 36 người thuộc lực lượng dân quân, công an) và mục V cũng chưa phân công đơn vị phụ trách."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "**V. TỔ CHỨC THỰC HIỆN**",
+       "problem": "Thiếu thời hạn hoàn thành (mốc tiến độ) cho toàn bộ các nhiệm vụ tại mục V: chưa quy định thời hạn trình duyệt diễn văn, chốt danh sách và chuẩn bị quà tặng gia đình có công, hoàn tất chuẩn bị hội trường/âm thanh/ánh sáng, lập dự toán và hoàn thành thanh quyết toán."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Yêu cầu các bộ phận, các thôn nghiêm túc thực hiện./.",
+       "problem": "Thiếu phân công đơn vị chủ trì cho nhiều đầu việc nêu trong Kế hoạch (phát hành giấy mời, lễ tân đón tiếp đại biểu, huy động học sinh và đoàn viên, trang trí khánh tiết, mua hoa/lẵng hoa, hậu cần nước uống/ăn trưa, tổ chức đoàn đi thăm tặng quà); mục V.1 chưa rõ đơn vị chủ trì chuẩn bị hội trường, âm thanh, ánh sáng; đồng thời câu kết yêu cầu \"các thôn\" thực hiện nhưng mục V không giao nhiệm vụ cụ thể nào cho các thôn."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "**Nơi nhận:**<br>- Thường trực Đảng ủy, HĐND xã;<br>- Chủ tịch, các PCT UBND xã;<br>- Ban Chỉ huy quân sự xã;<br>- Lưu: VT, VP.",
+       "problem": "Thiếu đồng bộ với mục V (Tổ chức thực hiện): phần Nơi nhận chỉ gửi Ban Chỉ huy quân sự xã, thiếu các đơn vị, cá nhân được giao nhiệm vụ gồm Công an xã, Công chức Văn hóa - Xã hội, Công chức Tài chính - Kế toán và các thôn."
+      }
+     ],
+     "seconds": 107.2,
+     "startedAt": "2026-12-15T16:37:38.050Z",
+     "endedAt": "2026-12-15T16:39:25.208Z",
+     "promptChars": 4186,
+     "usage": {
+      "inputTokens": 12507,
+      "outputTokens": 16051,
+      "thinkingTokens": 14373,
+      "cacheReadTokens": 0,
+      "totalTokens": 28558,
+      "durationSeconds": 104.6134008,
+      "numTurns": 1
+     }
+    },
+    "style": {
+     "findings": [
+      {
+       "severity": "should_fix",
+       "quote": "2. Lễ kỷ niệm tổ chức trang trọng, an toàn, tiết kiệm.",
+       "problem": "Thiếu từ \"được\" ở cấu trúc bị động (\"Lễ kỷ niệm\" là đối tượng được tổ chức, không phải chủ thể thực hiện hành động).",
+       "replacement": "2. Lễ kỷ niệm được tổ chức trang trọng, an toàn, tiết kiệm."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Cụm từ \"lấy từ nguồn kinh phí\" mang tính khẩu ngữ, chưa chuẩn văn phong hành chính.",
+       "replacement": "sử dụng từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Công chức Văn hóa - Xã hội phụ trách danh sách và quà tặng gia đình có công.",
+       "problem": "Cách diễn đạt \"phụ trách danh sách và quà tặng\" chưa rõ động từ hành động cụ thể trong phân công nhiệm vụ (lập danh sách, chuẩn bị hay trao quà)."
+      },
+      {
+       "severity": "note",
+       "quote": "1. Ban Chỉ huy quân sự xã chủ trì xây dựng nội dung diễn văn, phối hợp Văn phòng UBND xã chuẩn bị hội trường, âm thanh, ánh sáng.",
+       "problem": "Thiếu giới từ \"với\" sau động từ \"phối hợp\" (\"phối hợp với Văn phòng UBND xã\").",
+       "replacement": "1. Ban Chỉ huy quân sự xã chủ trì xây dựng nội dung diễn văn, phối hợp với Văn phòng UBND xã chuẩn bị hội trường, âm thanh, ánh sáng."
+      },
+      {
+       "severity": "note",
+       "quote": "- 11h00: Chiêu đãi nhẹ, kết thúc chương trình.",
+       "problem": "Cụm từ \"Chiêu đãi nhẹ\" chưa tự nhiên trong văn phong hành chính và không rõ hình thức thực hiện (tiệc trà, giải khát hay bữa ăn)."
+      }
+     ],
+     "seconds": 108.5,
+     "startedAt": "2026-12-15T16:38:06.645Z",
+     "endedAt": "2026-12-15T16:39:55.110Z",
+     "promptChars": 4105,
+     "usage": {
+      "inputTokens": 12477,
+      "outputTokens": 16486,
+      "thinkingTokens": 16029,
+      "cacheReadTokens": 0,
+      "totalTokens": 28963,
+      "durationSeconds": 105.89495959999999,
+      "numTurns": 1
+     }
+    },
+    "budget": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "1. Quà tặng gia đình có công: 45 suất × 500.000 đồng/suất = 22.500.000 đồng.",
+       "problem": "Đơn giá quà tặng 500.000 đồng/suất vượt định mức tối đa 300.000 đồng/suất theo Quy chế chi tiêu nội bộ của UBND xã đã nêu ở ngay đầu Mục IV (vượt 200.000 đồng/suất, tổng vượt 9.000.000 đồng cho 45 suất). Nếu tính đúng mức trần 300.000 đồng/suất, thành tiền tối đa là 45 suất × 300.000 đồng/suất = 13.500.000 đồng. Ngoài ra, dự thảo chưa nêu rõ cơ sở xác định số lượng 45 suất quà (trong khi Mục II.3 ghi nhóm cựu chiến binh, thân nhân liệt sĩ, gia đình có công là 90 người)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "2. Hỗ trợ ăn trưa lực lượng dân quân, công an tham gia: 36 người × 80.000 đồng/người = 2.480.000 đồng.",
+       "problem": "Tính sai phép nhân: 36 người × 80.000 đồng/người = 2.880.000 đồng, không phải 2.480.000 đồng (tính thiếu 400.000 đồng).",
+       "replacement": "2. Hỗ trợ ăn trưa lực lượng dân quân, công an tham gia: 36 người × 80.000 đồng/người = 2.880.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 37.580.000 đồng, lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Tổng kinh phí dự kiến bị sai do ảnh hưởng từ sai sót tính toán ở Mục IV.2 và định mức ở Mục IV.1: nếu chỉ sửa phép nhân Mục IV.2 (từ 2.480.000 đồng lên 2.880.000 đồng) và giữ nguyên các khoản khác, tổng 6 mục là 37.980.000 đồng (lệch thiếu 400.000 đồng so với 37.580.000 đồng); nếu đồng thời điều chỉnh Mục IV.1 về mức trần 300.000 đồng/suất (13.500.000 đồng), tổng 6 mục là 28.980.000 đồng (chưa tính kinh phí chiêu đãi nhẹ ở Mục III nếu bổ sung). Cần tính lại tổng kinh phí sau khi hiệu chỉnh các khoản chi."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- 11h00: Chiêu đãi nhẹ, kết thúc chương trình.",
+       "problem": "Nội dung chương trình có hoạt động \"Chiêu đãi nhẹ\" nhưng Mục IV (Dự toán kinh phí) không bố trí khoản chi cho nội dung này (cũng không nêu nguồn kinh phí khác nếu không sử dụng ngân sách xã). Cần bổ sung dự toán (số người, đơn giá, thành tiền, căn cứ) hoặc làm rõ nguồn kinh phí thực hiện."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Trang trí, khánh tiết: 4.000.000 đồng.\n5. Thuê âm thanh, ánh sáng: 3.000.000 đồng.\n6. Hoa, lẵng hoa: 1.200.000 đồng.",
+       "problem": "Ba khoản chi gộp (tổng 8.200.000 đồng) thiếu căn cứ lập dự toán: không nêu chi tiết hạng mục, số lượng, đơn giá, cơ sở tính, quy định định mức hoặc báo giá tham khảo."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Mức chi thực hiện theo Quy chế chi tiêu nội bộ của UBND xã: quà tặng gia đình có công tối đa 300.000 đồng/suất; nước uống tối đa 25.000 đồng/người/buổi; hỗ trợ tiền ăn trưa lực lượng làm nhiệm vụ tối đa 100.000 đồng/người/ngày.",
+       "problem": "Dẫn chiếu \"Quy chế chi tiêu nội bộ của UBND xã\" làm căn cứ mức chi nhưng thiếu số, ký hiệu và ngày ban hành văn bản để làm rõ cơ sở pháp lý của dự toán."
+      }
+     ],
+     "seconds": 77.6,
+     "startedAt": "2026-12-15T16:39:25.209Z",
+     "endedAt": "2026-12-15T16:40:42.788Z",
+     "promptChars": 4593,
+     "usage": {
+      "inputTokens": 12614,
+      "outputTokens": 11128,
+      "thinkingTokens": 10031,
+      "cacheReadTokens": 0,
+      "totalTokens": 23742,
+      "durationSeconds": 74.9653352,
+      "numTurns": 1
+     }
+    },
+    "risk": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "2. Địa điểm: Hội trường UBND xã (sức chứa 150 chỗ ngồi) cho 220 đại biểu và nhân dân tham dự.",
+       "problem": "Sức chứa hội trường (150 chỗ ngồi) không đủ cho số người tham dự dự kiến (220 người, gồm 12 lãnh đạo xã, 90 cựu chiến binh/thân nhân liệt sĩ/gia đình có công, 36 dân quân/công an xã, 60 học sinh/đoàn viên, 22 khách mời), quá tải 70 người. Việc vượt sức chứa gây mất trang trọng, cản trở lối thoát nạn, tiềm ẩn rủi ro an toàn và không bảo đảm chỗ ngồi cho đại biểu. Cần điều chỉnh giảm quy mô tham dự cho phù hợp, đổi địa điểm rộng hơn hoặc bố trí không gian mở rộng kèm thiết bị kết nối."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- 08h00 - 09h30: Lễ kỷ niệm tại Hội trường UBND xã do Phó Chủ tịch UBND xã Trần Thị Bích điều hành;\n- 09h00 - 10h30: Đoàn thăm, tặng quà các gia đình có công với cách mạng do Phó Chủ tịch UBND xã Trần Thị Bích làm trưởng đoàn;",
+       "problem": "Trùng lịch 30 phút (09h00 - 09h30) đối với cùng một nhân sự: Phó Chủ tịch UBND xã Trần Thị Bích vừa phải điều hành Lễ kỷ niệm tại Hội trường UBND xã (đến 09h30), vừa làm trưởng đoàn đi thăm, tặng quà các gia đình có công (bắt đầu lúc 09h00) ở địa điểm khác, đồng thời không có khoảng thời gian nghỉ và di chuyển giữa hai hoạt động. Cần lùi lịch đoàn đi thăm sang sau khi kết thúc buổi lễ (kèm thời gian di chuyển) hoặc phân công lãnh đạo khác đảm nhiệm một trong hai hoạt động."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 11h00: Chiêu đãi nhẹ, kết thúc chương trình.",
+       "problem": "Phát sinh khoảng trống lịch trình 1 giờ 30 phút giữa thời điểm kết thúc Lễ kỷ niệm tại hội trường (09h30) và thời điểm \"Chiêu đãi nhẹ, kết thúc chương trình\" (11h00), nhưng kế hoạch không nêu các đại biểu dự lễ sẽ làm gì trong thời gian chờ này và không xác định thành phần, địa điểm tổ chức chiêu đãi nhẹ. Đồng thời, hoạt động chiêu đãi nhẹ không có bộ phận phụ trách tại Mục V và không có khoản mục kinh phí tương ứng tại Mục IV (chỉ có nước uống cho 220 người và hỗ trợ ăn trưa cho 36 dân quân, công an), tiềm ẩn rủi ro không thể tổ chức thực tế."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 09h00 - 10h30: Đoàn thăm, tặng quà các gia đình có công với cách mạng do Phó Chủ tịch UBND xã Trần Thị Bích làm trưởng đoàn;",
+       "problem": "Chưa xác định số lượng gia đình đoàn sẽ trực tiếp đến thăm, thành phần đoàn, phương tiện di chuyển và lộ trình. Mục IV.1 dự toán 45 suất quà gia đình có công; nếu đoàn đi thăm trực tiếp cả 45 hộ trong 90 phút (09h00 - 10h30) thì bình quân chỉ còn 2 phút/hộ (chưa tính thời gian di chuyển), không đủ thời lượng thực hiện. Cần nêu rõ số hộ đi thăm đại diện (và hình thức trao các suất quà còn lại), thành phần tham gia, phương tiện và lộ trình của đoàn."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Công chức Tài chính - Kế toán lập dự toán, thanh quyết toán theo quy định.",
+       "problem": "Mục V bỏ sót đầu mối phụ trách cho nhiều phần việc vận hành quan trọng: (1) đón tiếp, hướng dẫn chỗ ngồi lúc 07h30 và phục vụ nước uống cho 220 người; (2) tổ chức, phục vụ chiêu đãi nhẹ lúc 11h00; (3) dẫn chương trình và trình bày diễn văn tại buổi lễ; (4) thực hiện trang trí, khánh tiết, chuẩn bị hoa/lẵng hoa; (5) mời và quản lý 60 học sinh, đoàn viên, 22 khách mời; (6) nhiệm vụ cụ thể của lực lượng dân quân (trong 36 dân quân, công an được hỗ trợ ăn trưa) và của các thôn (dù câu kết yêu cầu các thôn thực hiện). Ngoài ra, phần Nơi nhận không có Công an xã, các bộ phận chuyên môn liên quan và các thôn, dễ gây gián đoạn phối hợp triển khai."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "3. Công an xã bảo đảm an ninh, trật tự, phân luồng giao thông khu vực hội trường.",
+       "problem": "Thiếu phương án an toàn quan trọng dù Mục I.2 yêu cầu tổ chức \"an toàn\": (1) chưa phân công lực lượng y tế trực sơ cấp cứu cho sự kiện 220 người (trong đó có 90 cựu chiến binh, thân nhân liệt sĩ, gia đình có công có thể có người cao tuổi và 60 học sinh, đoàn viên); (2) chưa có phương án phòng cháy chữa cháy, kiểm tra an toàn điện và bảo đảm lối thoát nạn khi hội trường vượt sức chứa và có thuê lắp thêm hệ thống âm thanh, ánh sáng; (3) mới giao phân luồng giao thông, chưa bố trí điểm trông giữ/chỗ để xe cho 220 người tham dự."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Yêu cầu các bộ phận, các thôn nghiêm túc thực hiện./.",
+       "problem": "Thiếu phương án dự phòng cho các rủi ro vận hành trọng yếu: (1) nhân sự thay thế điều hành Lễ kỷ niệm hoặc làm trưởng đoàn thăm tặng quà khi Phó Chủ tịch UBND xã Trần Thị Bích có việc đột xuất; (2) phương án xử lý sự cố mất điện hoặc trục trặc hệ thống âm thanh, ánh sáng thuê ngoài; (3) phương án ứng phó thời tiết xấu ảnh hưởng đến việc di chuyển của đoàn đi thăm tặng quà và việc đón tiếp hoặc bố trí không gian mở rộng cho số đại biểu vượt sức chứa hội trường."
+      },
+      {
+       "severity": "note",
+       "quote": "1. Ban Chỉ huy quân sự xã chủ trì xây dựng nội dung diễn văn, phối hợp Văn phòng UBND xã chuẩn bị hội trường, âm thanh, ánh sáng.",
+       "problem": "Chưa quy định thời gian vào hội trường để thi công trang trí, khánh tiết, lắp đặt và kiểm tra, chạy thử thiết bị âm thanh, ánh sáng (thuê ngoài) trước thời điểm đón tiếp đại biểu (07h30 ngày 22/12), cũng như thời gian thu dọn, hoàn trả mặt bằng sau khi kết thúc chương trình."
+      }
+     ],
+     "seconds": 106.4,
+     "startedAt": "2026-12-15T16:39:55.111Z",
+     "endedAt": "2026-12-15T16:41:41.494Z",
+     "promptChars": 4667,
+     "usage": {
+      "inputTokens": 12636,
+      "outputTokens": 14316,
+      "thinkingTokens": 12757,
+      "cacheReadTokens": 0,
+      "totalTokens": 26952,
+      "durationSeconds": 103.351237,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T16:35:17.490Z",
+   "chair": {
+    "raw": {
+     "priorities": [
+      {
+       "action": "Sửa ngày ban hành Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 từ ngày 09/12/2022 thành đúng ngày 09/12/2020.",
+       "findingId": "content-1"
+      },
+      {
+       "action": "Chuyển địa điểm tổ chức sang nơi đủ sức chứa 220 người hoặc giảm quy mô đại biểu xuống tối đa 150 người để bảo đảm an toàn, trang trọng và làm căn cứ cập nhật dự toán nước uống.",
+       "findingId": "content-2"
+      },
+      {
+       "action": "Điều chỉnh tách khung giờ hai hoạt động kèm thời gian nghỉ, di chuyển hoặc phân công lãnh đạo khác chủ trì một trong hai hoạt động để chấm dứt tình trạng trùng lịch 09h00–09h30 của Phó Chủ tịch UBND xã.",
+       "findingId": "content-3"
+      },
+      {
+       "action": "Bổ sung dự toán chi tiết hoặc nêu rõ nguồn kinh phí thực hiện cho hoạt động chiêu đãi nhẹ lúc 11h00, hoặc điều chỉnh bỏ nội dung này để bảo đảm đồng bộ giữa chương trình và ngân sách.",
+       "findingId": "budget-4"
+      },
+      {
+       "action": "Điều chỉnh đơn giá quà tặng gia đình có công xuống tối đa 300.000 đồng/suất theo đúng Quy chế chi tiêu nội bộ và làm rõ cơ sở xác định số lượng 45 suất quà.",
+       "findingId": "budget-1"
+      },
+      {
+       "action": "Sửa lại kết quả phép tính nhân khoản hỗ trợ ăn trưa lực lượng dân quân, công an tại mục IV.2 từ 2.480.000 đồng thành đúng 2.880.000 đồng.",
+       "findingId": "content-5"
+      },
+      {
+       "action": "Tính toán lại tổng kinh phí dự kiến tại Mục IV sau khi đã hoàn tất việc điều chỉnh quy mô tham dự, mức chi quà tặng, phép tính mục IV.2 và khoản chiêu đãi nhẹ.",
+       "findingId": "budget-3"
+      },
+      {
+       "action": "Bổ sung dòng quyền hạn ký thay KT. CHỦ TỊCH trước chức vụ PHÓ CHỦ TỊCH trong khối chữ ký theo đúng Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-1"
+      },
+      {
+       "action": "Xác định cụ thể số hộ gia đình có công đoàn đi thăm đại diện, hình thức trao các suất quà còn lại, thành phần đoàn, phương tiện và lộ trình cho phù hợp quỹ thời gian.",
+       "findingId": "risk-4"
+      },
+      {
+       "action": "Xử lý khoảng trống lịch trình từ 09h30 đến 11h00, đồng thời nêu rõ địa điểm và thành phần tham dự hoạt động kết thúc chương trình.",
+       "findingId": "risk-3"
+      },
+      {
+       "action": "Bổ sung số, ký hiệu và ngày ban hành của Quy chế chi tiêu nội bộ UBND xã để hoàn thiện cơ sở pháp lý cho các mức chi.",
+       "findingId": "budget-6"
+      },
+      {
+       "action": "Bổ sung căn cứ lập dự toán chi tiết về hạng mục, số lượng, đơn giá hoặc báo giá tham khảo cho ba khoản chi gộp trang trí khánh tiết, thuê âm thanh ánh sáng và hoa.",
+       "findingId": "budget-5"
+      },
+      {
+       "action": "Bổ sung đầy đủ đầu mối phụ trách tại Mục V cho các phần việc vận hành còn bỏ sót như đón tiếp, phục vụ nước uống và chiêu đãi, dẫn chương trình, trang trí, mua hoa và quản lý đại biểu, học sinh.",
+       "findingId": "risk-5"
+      },
+      {
+       "action": "Xác định rõ đơn vị chủ trì chuẩn bị hội trường, âm thanh, ánh sáng tại Mục V.1 và bổ sung nhiệm vụ cụ thể cho các thôn cho thống nhất với câu kết luận.",
+       "findingId": "content-9"
+      },
+      {
+       "action": "Bổ sung thời hạn hoàn thành cụ thể cho từng nhiệm vụ tại Mục V từ khâu duyệt diễn văn, chuẩn bị hậu cần, quà tặng đến thanh quyết toán.",
+       "findingId": "content-8"
+      },
+      {
+       "action": "Bổ sung phương án bảo đảm an toàn gồm phân công lực lượng y tế trực sơ cấp cứu, phòng cháy chữa cháy, kiểm tra an toàn điện và bảo đảm lối thoát nạn.",
+       "findingId": "risk-6"
+      },
+      {
+       "action": "Bổ sung phương án dự phòng về nhân sự thay thế lãnh đạo điều hành, xử lý sự cố mất điện hoặc âm thanh ánh sáng và ứng phó thời tiết xấu.",
+       "findingId": "risk-7"
+      },
+      {
+       "action": "Bổ sung đầy đủ các bộ phận, công chức được giao nhiệm vụ tại Mục V và các thôn vào mục Nơi nhận theo Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-2"
+      },
+      {
+       "action": "Diễn đạt lại Mục V.2 bằng các động từ hành động cụ thể về lập danh sách, chuẩn bị và trao quà thay cho cách viết chung chung hiện nay.",
+       "findingId": "style-3"
+      },
+      {
+       "action": "Bổ sung từ mang nghĩa bị động tại Mục I.2 để diễn đạt đúng ngữ pháp rằng buổi lễ được tổ chức trang trọng, an toàn, tiết kiệm.",
+       "findingId": "style-1"
+      },
+      {
+       "action": "Chỉnh sửa cách diễn đạt khẩu ngữ về nguồn kinh phí cuối Mục IV sang văn phong hành chính chuẩn mực.",
+       "findingId": "style-2"
+      },
+      {
+       "action": "Để trống số văn bản và ngày ban hành trên bản dự thảo thay vì ghi sẵn ngày 04/12/2026 để Văn thư cấp số và ghi đúng ngày ký phát hành thực tế.",
+       "findingId": "format-3"
+      },
+      {
+       "action": "Cân nhắc bổ sung căn cứ pháp lý về thẩm quyền ban hành của UBND xã và Ngày truyền thống Quân đội nhân dân Việt Nam sau khi rà soát, kiểm chứng hiệu lực văn bản.",
+       "findingId": "legal-2"
+      },
+      {
+       "action": "Quy định bổ sung thời gian thi công trang trí, lắp đặt, chạy thử thiết bị âm thanh ánh sáng trước giờ đón tiếp đại biểu và thời gian thu dọn, hoàn trả mặt bằng.",
+       "findingId": "risk-8"
+      },
+      {
+       "action": "Bổ sung giới từ thích hợp sau động từ phối hợp tại Mục V.1 để hoàn chỉnh ngữ pháp.",
+       "findingId": "style-4"
+      },
+      {
+       "action": "Thay cách gọi hoạt động kết thúc lúc 11h00 bằng thuật ngữ hành chính rõ hình thức thực hiện như tiệc trà hoặc giải khát nếu giữ lại nội dung này.",
+       "findingId": "style-5"
+      }
+     ],
+     "reason": "Dự thảo Kế hoạch có mục đích, nội dung cơ bản và bố cục phù hợp, không có cặp góp ý đối lập, nhưng hiện tồn tại nhiều lỗi bắt buộc phải sửa trước khi ban hành. Cụ thể, dự thảo ghi sai ngày ban hành văn bản căn cứ pháp lý (content-1); bất khả thi về quy mô và vận hành do hội trường 150 chỗ không đủ cho 220 người gây rủi ro an toàn (content-2, risk-1) và trùng lịch 30 phút đối với cùng một lãnh đạo chủ trì (content-3, risk-2); dự toán kinh phí vi phạm mức trần Quy chế chi tiêu nội bộ đối với quà tặng gia đình có công (budget-1, content-4), tính sai phép nhân mục IV.2 (content-5), cộng sai tổng kinh phí (budget-3, content-6) và bỏ sót dự toán cho hoạt động chiêu đãi nhẹ (budget-4, content-7); đồng thời sai thể thức quyền hạn ký thay do thiếu dòng KT. CHỦ TỊCH (format-1). Ngoài ra, cần hoàn thiện phương án đi thăm đại diện, xử lý khoảng trống lịch trình, bổ sung căn cứ dự toán, phân công đầy đủ đầu mối kèm tiến độ, phương án an toàn và dự phòng, bổ sung Nơi nhận và rà soát thể thức, văn phong theo các góp ý còn lại (risk-3 đến risk-8, budget-5, budget-6, content-8 đến content-10, format-2, format-3, legal-2, style-1 đến style-5). Vì các lỗi này đều có thể chỉnh sửa trực tiếp trên khung kế hoạch hiện có mà không phải làm lại từ đầu, tổ thẩm định thống nhất thông qua sau khi cơ quan soạn thảo sửa đầy đủ các điểm nêu trên (lưu ý chỉ còn 8 ngày tới ngày tổ chức 22/12/2026 nên cần ưu tiên chốt sớm quy mô, lịch trình và dự toán).",
+     "verdict": "approved_with_changes"
+    },
+    "minutes": {
+     "verdict": "approved_with_changes",
+     "reason": "Dự thảo Kế hoạch có mục đích, nội dung cơ bản và bố cục phù hợp, không có cặp góp ý đối lập, nhưng hiện tồn tại nhiều lỗi bắt buộc phải sửa trước khi ban hành. Cụ thể, dự thảo ghi sai ngày ban hành văn bản căn cứ pháp lý (content-1); bất khả thi về quy mô và vận hành do hội trường 150 chỗ không đủ cho 220 người gây rủi ro an toàn (content-2, risk-1) và trùng lịch 30 phút đối với cùng một lãnh đạo chủ trì (content-3, risk-2); dự toán kinh phí vi phạm mức trần Quy chế chi tiêu nội bộ đối với quà tặng gia đình có công (budget-1, content-4), tính sai phép nhân mục IV.2 (content-5), cộng sai tổng kinh phí (budget-3, content-6) và bỏ sót dự toán cho hoạt động chiêu đãi nhẹ (budget-4, content-7); đồng thời sai thể thức quyền hạn ký thay do thiếu dòng KT. CHỦ TỊCH (format-1). Ngoài ra, cần hoàn thiện phương án đi thăm đại diện, xử lý khoảng trống lịch trình, bổ sung căn cứ dự toán, phân công đầy đủ đầu mối kèm tiến độ, phương án an toàn và dự phòng, bổ sung Nơi nhận và rà soát thể thức, văn phong theo các góp ý còn lại (risk-3 đến risk-8, budget-5, budget-6, content-8 đến content-10, format-2, format-3, legal-2, style-1 đến style-5). Vì các lỗi này đều có thể chỉnh sửa trực tiếp trên khung kế hoạch hiện có mà không phải làm lại từ đầu, tổ thẩm định thống nhất thông qua sau khi cơ quan soạn thảo sửa đầy đủ các điểm nêu trên (lưu ý chỉ còn 8 ngày tới ngày tổ chức 22/12/2026 nên cần ưu tiên chốt sớm quy mô, lịch trình và dự toán).",
+     "priorities": [
+      {
+       "findingId": "content-1",
+       "action": "Sửa ngày ban hành Pháp lệnh Ưu đãi người có công với cách mạng số 02/2020/UBTVQH14 từ ngày 09/12/2022 thành đúng ngày 09/12/2020."
+      },
+      {
+       "findingId": "content-2",
+       "action": "Chuyển địa điểm tổ chức sang nơi đủ sức chứa 220 người hoặc giảm quy mô đại biểu xuống tối đa 150 người để bảo đảm an toàn, trang trọng và làm căn cứ cập nhật dự toán nước uống."
+      },
+      {
+       "findingId": "content-3",
+       "action": "Điều chỉnh tách khung giờ hai hoạt động kèm thời gian nghỉ, di chuyển hoặc phân công lãnh đạo khác chủ trì một trong hai hoạt động để chấm dứt tình trạng trùng lịch 09h00–09h30 của Phó Chủ tịch UBND xã."
+      },
+      {
+       "findingId": "budget-4",
+       "action": "Bổ sung dự toán chi tiết hoặc nêu rõ nguồn kinh phí thực hiện cho hoạt động chiêu đãi nhẹ lúc 11h00, hoặc điều chỉnh bỏ nội dung này để bảo đảm đồng bộ giữa chương trình và ngân sách."
+      },
+      {
+       "findingId": "budget-1",
+       "action": "Điều chỉnh đơn giá quà tặng gia đình có công xuống tối đa 300.000 đồng/suất theo đúng Quy chế chi tiêu nội bộ và làm rõ cơ sở xác định số lượng 45 suất quà."
+      },
+      {
+       "findingId": "content-5",
+       "action": "Sửa lại kết quả phép tính nhân khoản hỗ trợ ăn trưa lực lượng dân quân, công an tại mục IV.2 từ 2.480.000 đồng thành đúng 2.880.000 đồng."
+      },
+      {
+       "findingId": "budget-3",
+       "action": "Tính toán lại tổng kinh phí dự kiến tại Mục IV sau khi đã hoàn tất việc điều chỉnh quy mô tham dự, mức chi quà tặng, phép tính mục IV.2 và khoản chiêu đãi nhẹ."
+      },
+      {
+       "findingId": "format-1",
+       "action": "Bổ sung dòng quyền hạn ký thay KT. CHỦ TỊCH trước chức vụ PHÓ CHỦ TỊCH trong khối chữ ký theo đúng Nghị định 30/2020/NĐ-CP."
+      },
+      {
+       "findingId": "risk-4",
+       "action": "Xác định cụ thể số hộ gia đình có công đoàn đi thăm đại diện, hình thức trao các suất quà còn lại, thành phần đoàn, phương tiện và lộ trình cho phù hợp quỹ thời gian."
+      },
+      {
+       "findingId": "risk-3",
+       "action": "Xử lý khoảng trống lịch trình từ 09h30 đến 11h00, đồng thời nêu rõ địa điểm và thành phần tham dự hoạt động kết thúc chương trình."
+      },
+      {
+       "findingId": "budget-6",
+       "action": "Bổ sung số, ký hiệu và ngày ban hành của Quy chế chi tiêu nội bộ UBND xã để hoàn thiện cơ sở pháp lý cho các mức chi."
+      },
+      {
+       "findingId": "budget-5",
+       "action": "Bổ sung căn cứ lập dự toán chi tiết về hạng mục, số lượng, đơn giá hoặc báo giá tham khảo cho ba khoản chi gộp trang trí khánh tiết, thuê âm thanh ánh sáng và hoa."
+      }
+     ],
+     "droppedPriorities": 14
+    },
+    "seconds": 156.2,
+    "startedAt": "2026-12-15T16:41:41.496Z",
+    "endedAt": "2026-12-15T16:44:17.648Z",
+    "usage": {
+     "inputTokens": 16436,
+     "outputTokens": 21426,
+     "thinkingTokens": 19517,
+     "cacheReadTokens": 0,
+     "totalTokens": 37862,
+     "durationSeconds": 153.1839685,
+     "numTurns": 1
+    }
+   },
+   "endedAt": "2026-12-15T16:44:17.649Z",
+   "seconds": 540.2
+  },
+  "kb03-hoi-thi": {
+   "caseId": "kb03-hoi-thi",
+   "variant": "draft",
+   "agents": {
+    "legal": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Căn cứ Nghị quyết số 57-NQ/TW ngày 22 tháng 12 năm 2024 của Chính phủ về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia;",
+       "problem": "Viện dẫn sai cơ quan ban hành: Nghị quyết số 57-NQ/TW ngày 22 tháng 12 năm 2024 về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia là văn bản do Bộ Chính trị ban hành, không phải của Chính phủ (ký hiệu -NQ/TW là nghị quyết của Trung ương Đảng).",
+       "replacement": "Căn cứ Nghị quyết số 57-NQ/TW ngày 22 tháng 12 năm 2024 của Bộ Chính trị về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia;"
+      }
+     ],
+     "seconds": 47.9,
+     "startedAt": "2026-12-15T16:44:17.656Z",
+     "endedAt": "2026-12-15T16:45:05.545Z",
+     "promptChars": 4338,
+     "usage": {
+      "inputTokens": 19081,
+      "outputTokens": 4661,
+      "thinkingTokens": 4329,
+      "cacheReadTokens": 25896,
+      "totalTokens": 23742,
+      "durationSeconds": 44.9627549,
+      "numTurns": 1
+     }
+    },
+    "format": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "**Độc lập - Tự do - Thịnh vượng**",
+       "problem": "Sai tiêu ngữ theo Mục 1 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP: tiêu ngữ đúng là \"Độc lập - Tự do - Hạnh phúc\", không phải \"Độc lập - Tự do - Thịnh vượng\".",
+       "replacement": "**Độc lập - Tự do - Hạnh phúc**"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "*Bình Minh, ngày 03 tháng 12 năm 2026*",
+       "problem": "Ngày ban hành ghi trong dự thảo (03 tháng 12 năm 2026) đã qua so với ngày hiện tại (14 tháng 12 năm 2026). Theo Điều 15 và Mục 4 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP, thời gian ban hành văn bản là ngày thực tế ký ban hành, không ghi lùi ngày; cần cập nhật lại theo ngày ký ban hành thực tế."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Đoàn Thanh niên, Hội Nông dân xã;",
+       "problem": "Phần Nơi nhận còn thiếu \"Công an xã\" (đơn vị có Phó Trưởng Công an xã được phân công làm Trưởng Ban Giám khảo tại mục II.3 và không thuộc \"các bộ phận chuyên môn\" của UBND xã) để phối hợp thực hiện theo Mục 9 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP."
+      }
+     ],
+     "seconds": 124.1,
+     "startedAt": "2026-12-15T16:44:17.650Z",
+     "endedAt": "2026-12-15T16:46:21.791Z",
+     "promptChars": 4117,
+     "usage": {
+      "inputTokens": 12485,
+      "outputTokens": 18328,
+      "thinkingTokens": 17956,
+      "cacheReadTokens": 0,
+      "totalTokens": 30813,
+      "durationSeconds": 121.1853952,
+      "numTurns": 1
+     }
+    },
+    "content": {
+     "findings": [
+      {
+       "severity": "should_fix",
+       "quote": "*Bình Minh, ngày 03 tháng 12 năm 2026*",
+       "problem": "Ngày ghi trên dự thảo (03/12/2026) đã qua so với ngày thẩm định hiện tại (14/12/2026), cần điều chỉnh theo ngày ký ban hành thực tế để tránh ghi lùi ngày."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Căn cứ Nghị quyết số 57-NQ/TW ngày 22 tháng 12 năm 2024 của Chính phủ về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia;",
+       "problem": "Sai cơ quan ban hành văn bản căn cứ: Nghị quyết số 57-NQ/TW ngày 22/12/2024 là của Bộ Chính trị, không phải của Chính phủ.",
+       "replacement": "Căn cứ Nghị quyết số 57-NQ/TW ngày 22 tháng 12 năm 2024 của Bộ Chính trị về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia;"
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Vòng sơ khảo: thi trắc nghiệm trực tuyến, Thứ Bảy, ngày 12 tháng 12 năm 2026; chọn 10 đội có điểm cao nhất vào chung kết;",
+       "problem": "Mốc thời gian tổ chức Vòng sơ khảo (12/12/2026) đã qua so với ngày thẩm định hiện tại (14/12/2026); cần ấn định lại ngày thi mới phù hợp sau thời điểm ban hành và bổ sung khung giờ thi cụ thể."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Ban Giám khảo gồm 05 thành viên: ông Lê Văn Cường, Phó Trưởng Công an xã (Trưởng ban); bà Phạm Thị Dung, công chức Văn hóa - Xã hội; ông Hoàng Minh Hải, công chức Văn phòng.",
+       "problem": "Mâu thuẫn về số lượng thành viên Ban Giám khảo: ghi gồm 05 thành viên (và mục III.2 cũng dự toán thù lao cho 5 người) nhưng danh sách thực tế chỉ liệt kê 03 người, thiếu 02 thành viên."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Cộng cơ cấu giải thưởng: 11.000.000 đồng.",
+       "problem": "Sai phép cộng cơ cấu giải thưởng: 2.000.000 + 3.000.000 + 3.000.000 + 2.000.000 = 10.000.000 đồng, không phải 11.000.000 đồng (thừa 1.000.000 đồng).",
+       "replacement": "- Cộng cơ cấu giải thưởng: 10.000.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "2. Thù lao Ban Giám khảo: 5 người × 600.000 đồng/người/buổi = 3.000.000 đồng.",
+       "problem": "Mức chi thù lao Ban Giám khảo 600.000 đồng/người/buổi vượt định mức tối đa 400.000 đồng/người/buổi theo Quy chế chi tiêu nội bộ của UBND xã nêu ngay phía trên. Đồng thời cần rà soát lại số người (5 người) cho khớp với danh sách tại mục II.3 và nêu rõ số buổi tính thù lao."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 17.500.000 đồng, lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Tổng kinh phí dự kiến 17.500.000 đồng bị sai do cộng thừa 1.000.000 đồng ở mục giải thưởng và tính vượt định mức thù lao Ban Giám khảo ở mục 2 (nếu giữ 5 người với mức tối đa 400.000 đồng/người/buổi thì tổng tối đa là 15.500.000 đồng); cần tính lại sau khi chốt mục 1 và mục 2."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Văn phòng UBND xã chủ trì xây dựng bộ câu hỏi, thể lệ hội thi và chuẩn bị nền tảng thi trực tuyến.",
+       "problem": "Thiếu thời hạn hoàn thành việc xây dựng bộ câu hỏi, thể lệ hội thi và chuẩn bị nền tảng thi trực tuyến (cần hoàn thành trước ngày thi sơ khảo)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "2. Đoàn Thanh niên xã phối hợp tổ chức, điều hành vòng chung kết.",
+       "problem": "Giao Đoàn Thanh niên xã phối hợp tổ chức, điều hành vòng chung kết nhưng toàn bộ Phần IV thiếu đơn vị chủ trì tổ chức, điều hành vòng chung kết cũng như đơn vị phụ trách hậu cần (thuê màn hình, âm thanh, ánh sáng, in ấn phông nền, tài liệu)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Hội Nông dân xã tổ chức Đại hội đại biểu nhiệm kỳ mới từ 13h30 đến 17h30 ngày 19/12/2026 tại Nhà văn hóa trung tâm xã.",
+       "problem": "Trùng thời gian và địa điểm với Vòng chung kết Hội thi tại mục II.2 (từ 14h00 đến 17h00 ngày 19/12/2026, cùng tại Nhà văn hóa trung tâm xã). Ngoài ra, việc Hội Nông dân tổ chức Đại hội đại biểu nhiệm kỳ mới không thuộc phạm vi nhiệm vụ của Kế hoạch tổ chức Hội thi chuyển đổi số; cần điều chỉnh lịch hoặc địa điểm tổ chức Vòng chung kết cho khỏi trùng và bỏ nội dung không liên quan này khỏi kế hoạch."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Công chức Tài chính - Kế toán lập dự toán, thanh quyết toán kinh phí theo quy định.",
+       "problem": "Thiếu thời hạn hoàn thành việc lập dự toán và thanh quyết toán kinh phí (đặc biệt khi dùng nguồn kinh phí năm 2026 mà vòng chung kết dự kiến ngày 19/12/2026, sát cuối năm ngân sách)."
+      },
+      {
+       "severity": "note",
+       "quote": "Yêu cầu các bộ phận, các thôn nghiêm túc thực hiện./.",
+       "problem": "Phần IV chưa phân công nhiệm vụ cụ thể và thời hạn đăng ký danh sách đội thi cho các thôn dù mục II.1 quy định 14 đội thi, mỗi thôn một đội."
+      }
+     ],
+     "seconds": 116.3,
+     "startedAt": "2026-12-15T16:45:05.547Z",
+     "endedAt": "2026-12-15T16:47:01.837Z",
+     "promptChars": 3984,
+     "usage": {
+      "inputTokens": 12437,
+      "outputTokens": 17137,
+      "thinkingTokens": 15605,
+      "cacheReadTokens": 0,
+      "totalTokens": 29574,
+      "durationSeconds": 113.2687088,
+      "numTurns": 1
+     }
+    },
+    "budget": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "- Cộng cơ cấu giải thưởng: 11.000.000 đồng.",
+       "problem": "Sai phép cộng cơ cấu giải thưởng: tổng đúng là 2.000.000 + 3.000.000 + 3.000.000 + 2.000.000 = 10.000.000 đồng, không phải 11.000.000 đồng (dự thảo tính thừa 1.000.000 đồng).",
+       "replacement": "- Cộng cơ cấu giải thưởng: 10.000.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "2. Thù lao Ban Giám khảo: 5 người × 600.000 đồng/người/buổi = 3.000.000 đồng.",
+       "problem": "Khoản chi vượt định mức trần ghi trong dự thảo: đơn giá dự toán 600.000 đồng/người/buổi vượt mức tối đa 400.000 đồng/người/buổi theo Quy chế chi tiêu nội bộ của UBND xã nêu ngay phía trên (vượt 200.000 đồng/người/buổi; nếu tính 1 buổi cho 5 người ở mức tối đa thì thành tiền tối đa là 5 × 400.000 = 2.000.000 đồng, thấp hơn dự toán 1.000.000 đồng). Ngoài ra, dòng dự toán không ghi rõ số buổi tính thù lao và cần đối chiếu số lượng 5 người với mục II.3 (mới liệt kê tên 3 thành viên)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 17.500.000 đồng, lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Tổng kinh phí dự kiến bị sai do cộng theo số cộng sai ở mục Giải thưởng (11.000.000 đồng thay vì 10.000.000 đồng). Cộng đúng theo các khoản chi tiết hiện ghi là 10.000.000 + 3.000.000 + 2.500.000 + 1.000.000 = 16.500.000 đồng (lệch 1.000.000 đồng). Nếu đồng thời điều chỉnh mục Thù lao Ban Giám khảo về mức tối đa 400.000 đồng/người/buổi (5 người × 1 buổi = 2.000.000 đồng), tổng kinh phí dự kiến tối đa là 15.500.000 đồng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "3. Thuê màn hình, âm thanh, ánh sáng: 2.500.000 đồng.",
+       "problem": "Khoản chi ghi trọn gói, thiếu căn cứ tính: không nêu số lượng, quy cách từng hạng mục (màn hình, âm thanh, ánh sáng), thời gian thuê, đơn giá hay báo giá làm cơ sở xác định mức 2.500.000 đồng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. In tài liệu ôn tập, phông nền: 1.000.000 đồng.",
+       "problem": "Khoản chi ghi trọn gói, không tách riêng và thiếu căn cứ tính (số lượng tài liệu, kích thước/số lượng phông nền, đơn giá, báo giá). Đồng thời, hạng mục \"tài liệu ôn tập\" có trong dự toán nhưng không có trong nội dung và phân công thực hiện của kế hoạch (mục II và mục IV không đề cập việc biên soạn hay phát tài liệu ôn tập)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Văn phòng UBND xã chủ trì xây dựng bộ câu hỏi, thể lệ hội thi và chuẩn bị nền tảng thi trực tuyến.",
+       "problem": "Nội dung kế hoạch có nhiệm vụ xây dựng bộ câu hỏi và chuẩn bị nền tảng thi trực tuyến nhưng phần dự toán kinh phí không có khoản chi tương ứng (cũng không ghi chú tự thực hiện hoặc sử dụng nền tảng miễn phí, không phát sinh kinh phí). Cần làm rõ để thống nhất giữa nội dung kế hoạch và dự toán."
+      }
+     ],
+     "seconds": 50.4,
+     "startedAt": "2026-12-15T16:47:01.838Z",
+     "endedAt": "2026-12-15T16:47:52.252Z",
+     "promptChars": 4391,
+     "usage": {
+      "inputTokens": 12541,
+      "outputTokens": 7285,
+      "thinkingTokens": 6264,
+      "cacheReadTokens": 0,
+      "totalTokens": 19826,
+      "durationSeconds": 48.3016655,
+      "numTurns": 1
+     }
+    },
+    "style": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "**Độc lập - Tự do - Thịnh vượng**",
+       "problem": "Sai tiêu ngữ chuẩn trong văn bản hành chính của nước Cộng hòa xã hội chủ nghĩa Việt Nam (viết nhầm \"Hạnh phúc\" thành \"Thịnh vượng\").",
+       "replacement": "**Độc lập - Tự do - Hạnh phúc**"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Hội thi tổ chức nghiêm túc, công bằng, vui tươi, tiết kiệm.",
+       "problem": "Thiếu từ \"được\" gây lỗi ngữ pháp, vì \"Hội thi\" là đối tượng được tổ chức chứ không tự thực hiện hành động tổ chức.",
+       "replacement": "2. Hội thi được tổ chức nghiêm túc, công bằng, vui tươi, tiết kiệm."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "thi trực tiếp, từ 14h00 đến 17h00, Thứ Bảy, ngày 19 tháng 12 năm 2026",
+       "problem": "Cách viết giờ bằng ký hiệu \"h\" (\"14h00\", \"17h00\") mang tính viết tắt thông thường, chưa chuẩn văn phong hành chính.",
+       "replacement": "thi trực tiếp, từ 14 giờ 00 đến 17 giờ 00, Thứ Bảy, ngày 19 tháng 12 năm 2026"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "lấy từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026.",
+       "problem": "Cụm từ \"lấy từ\" mang sắc thái khẩu ngữ, chưa phù hợp với văn phong hành chính.",
+       "replacement": "trích từ nguồn kinh phí hoạt động thường xuyên của UBND xã năm 2026."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "từ 13h30 đến 17h30 ngày 19/12/2026",
+       "problem": "Cách viết tắt giờ (\"13h30\", \"17h30\") chưa chuẩn văn phong hành chính và cách ghi ngày (\"19/12/2026\") chưa thống nhất với phần trên (\"ngày ... tháng ... năm ...\").",
+       "replacement": "từ 13 giờ 30 đến 17 giờ 30 ngày 19 tháng 12 năm 2026"
+      }
+     ],
+     "seconds": 95.9,
+     "startedAt": "2026-12-15T16:46:21.792Z",
+     "endedAt": "2026-12-15T16:47:57.697Z",
+     "promptChars": 3903,
+     "usage": {
+      "inputTokens": 12416,
+      "outputTokens": 13413,
+      "thinkingTokens": 12861,
+      "cacheReadTokens": 0,
+      "totalTokens": 25829,
+      "durationSeconds": 92.7608405,
+      "numTurns": 1
+     }
+    },
+    "risk": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "3. Hội Nông dân xã tổ chức Đại hội đại biểu nhiệm kỳ mới từ 13h30 đến 17h30 ngày 19/12/2026 tại Nhà văn hóa trung tâm xã.",
+       "problem": "Trùng hoàn toàn thời gian và địa điểm tổ chức: Đại hội đại biểu Hội Nông dân xã diễn ra từ 13h30 đến 17h30 ngày 19/12/2026 tại Nhà văn hóa trung tâm xã, trùng trọn khung giờ Vòng chung kết Hội thi (14h00 đến 17h00 cùng ngày 19/12/2026 tại Nhà văn hóa trung tâm xã nêu ở Mục II.2). Cần điều chỉnh lịch hoặc bố trí địa điểm khác cho một trong hai sự kiện (đồng thời rà soát việc đưa nhiệm vụ tổ chức Đại hội Hội Nông dân vào Kế hoạch Hội thi), bảo đảm có khoảng thời gian bàn giao, dựng và thu dọn giữa các hoạt động."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Ban Giám khảo gồm 05 thành viên: ông Lê Văn Cường, Phó Trưởng Công an xã (Trưởng ban); bà Phạm Thị Dung, công chức Văn hóa - Xã hội; ông Hoàng Minh Hải, công chức Văn phòng.",
+       "problem": "Thiếu nhân sự Ban Giám khảo so với số lượng quy định: dự thảo nêu Ban Giám khảo gồm 05 thành viên (và dự toán thù lao cho 05 người tại Mục III.2), nhưng danh sách mới chỉ có 03 người, còn thiếu 02 thành viên. Cần bổ sung đủ 02 thành viên còn lại hoặc điều chỉnh lại số lượng Ban Giám khảo thống nhất trong toàn văn bản."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Vòng sơ khảo: thi trắc nghiệm trực tuyến, Thứ Bảy, ngày 12 tháng 12 năm 2026; chọn 10 đội có điểm cao nhất vào chung kết;",
+       "problem": "Thời điểm tổ chức Vòng sơ khảo (ngày 12/12/2026) đã qua so với ngày thẩm định hiện tại (14/12/2026), khiến mốc lịch không thể thực hiện nếu kế hoạch mới được ban hành. Ngoài ra, chưa quy định khung giờ thi trực tuyến cụ thể (giờ mở/đóng hệ thống), thời hạn công bố danh sách 10 đội vào chung kết và cách xử lý khi nhiều đội bằng điểm nhau."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Đoàn Thanh niên xã phối hợp tổ chức, điều hành vòng chung kết.",
+       "problem": "Thiếu đầu mối chủ trì và bỏ trống phân công cho nhiều phần việc vận hành: Mục IV.2 chỉ giao Đoàn Thanh niên xã \"phối hợp\" mà không rõ đơn vị nào chủ trì tổ chức, điều hành Vòng chung kết; đồng thời chưa phân công đơn vị phụ trách thuê, lắp đặt, vận hành màn hình, âm thanh, ánh sáng (Mục III.3), in ấn, phát tài liệu ôn tập và dựng phông nền (Mục III.4), trực kỹ thuật vòng thi trực tuyến và tổng hợp danh sách đăng ký 14 đội thi từ các thôn."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Vòng chung kết: thi trực tiếp, từ 14h00 đến 17h00, Thứ Bảy, ngày 19 tháng 12 năm 2026, tại Nhà văn hóa trung tâm xã.",
+       "problem": "Chưa bố trí thời gian vào Nhà văn hóa trung tâm xã để dựng phông nền, lắp đặt và chạy thử màn hình, âm thanh, ánh sáng trước 14h00 cũng như thời gian thu dọn sau 17h00. Dự thảo cũng chưa đề cập việc kiểm tra sức chứa địa điểm so với số người tham dự (tối thiểu 30 thí sinh của 10 đội, 05 thành viên Ban Giám khảo, lực lượng tổ chức và đại biểu/cổ động viên nếu có), nguồn điện cho thiết bị thuê ngoài, lối thoát và khu vực để xe."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Công chức Tài chính - Kế toán lập dự toán, thanh quyết toán kinh phí theo quy định.",
+       "problem": "Thiếu hoàn toàn phân công và phương án bảo đảm an toàn cho Vòng chung kết tổ chức tập trung có lắp đặt thiết bị điện thuê ngoài (màn hình, âm thanh, ánh sáng), gồm: phòng cháy chữa cháy, an ninh trật tự, phân luồng giao thông/trông giữ xe và y tế cơ bản. Cần bổ sung đầu mối phụ trách các nội dung này tại Mục IV."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Văn phòng UBND xã chủ trì xây dựng bộ câu hỏi, thể lệ hội thi và chuẩn bị nền tảng thi trực tuyến.",
+       "problem": "Thiếu phương án dự phòng cho các khâu trọng yếu: (1) ở Vòng sơ khảo thi trực tuyến chưa có phương án xử lý sự cố mất điện, gián đoạn mạng hoặc lỗi/nghẽn nền tảng thi; (2) ở Vòng chung kết trực tiếp chưa có phương án dự phòng khi mất điện, hỏng thiết bị âm thanh/màn hình hoặc thành viên Ban Giám khảo/thành viên đội thi vắng mặt đột xuất."
+      }
+     ],
+     "seconds": 69,
+     "startedAt": "2026-12-15T16:47:52.253Z",
+     "endedAt": "2026-12-15T16:49:01.267Z",
+     "promptChars": 4465,
+     "usage": {
+      "inputTokens": 12565,
+      "outputTokens": 9624,
+      "thinkingTokens": 8424,
+      "cacheReadTokens": 0,
+      "totalTokens": 22189,
+      "durationSeconds": 65.8152616,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T16:44:17.650Z",
+   "chair": {
+    "raw": {
+     "priorities": [
+      {
+       "action": "Ấn định lại ngày tổ chức Vòng sơ khảo sau thời điểm ban hành văn bản, đồng thời bổ sung khung giờ mở và đóng hệ thống thi trực tuyến, thời hạn công bố danh sách 10 đội vào chung kết và nguyên tắc xử lý trường hợp bằng điểm.",
+       "findingId": "risk-3"
+      },
+      {
+       "action": "Loại bỏ nội dung tổ chức Đại hội đại biểu Hội Nông dân xã khỏi kế hoạch và điều chỉnh thời gian hoặc địa điểm tổ chức Vòng chung kết để tránh trùng lịch vào chiều ngày 19/12/2026 tại Nhà văn hóa trung tâm xã.",
+       "findingId": "content-10"
+      },
+      {
+       "action": "Chỉnh sửa tiêu ngữ theo đúng quy định tại Mục 1 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-1"
+      },
+      {
+       "action": "Đính chính cơ quan ban hành Nghị quyết số 57-NQ/TW ngày 22/12/2024 thành Bộ Chính trị.",
+       "findingId": "content-2"
+      },
+      {
+       "action": "Bổ sung đủ 02 thành viên Ban Giám khảo còn thiếu hoặc điều chỉnh lại số lượng thành viên Ban Giám khảo bảo đảm thống nhất giữa mục nhân sự và dự toán thù lao.",
+       "findingId": "risk-2"
+      },
+      {
+       "action": "Phân công rõ đơn vị chủ trì tổ chức, điều hành Vòng chung kết và bổ sung đầu mối phụ trách hậu cần, in ấn, thiết bị cùng trực kỹ thuật cho các vòng thi.",
+       "findingId": "content-9"
+      },
+      {
+       "action": "Hiệu chỉnh kết quả cộng cơ cấu giải thưởng về đúng 10.000.000 đồng.",
+       "findingId": "content-5"
+      },
+      {
+       "action": "Giảm đơn giá thù lao Ban Giám khảo xuống không vượt mức trần 400.000 đồng/người/buổi theo Quy chế chi tiêu nội bộ, đồng thời ghi rõ số buổi và khớp số người với danh sách Ban Giám khảo đã chốt.",
+       "findingId": "budget-2"
+      },
+      {
+       "action": "Bổ sung căn cứ lập dự toán chi tiết gồm số lượng, quy cách từng hạng mục, thời gian thuê và đơn giá hoặc báo giá cho khoản thuê màn hình, âm thanh, ánh sáng.",
+       "findingId": "budget-4"
+      },
+      {
+       "action": "Tách riêng và nêu rõ căn cứ tính chi phí in phông nền và tài liệu ôn tập, đồng thời thống nhất hạng mục tài liệu ôn tập giữa phần dự toán với nội dung và phân công thực hiện.",
+       "findingId": "budget-5"
+      },
+      {
+       "action": "Làm rõ việc bố trí kinh phí hoặc ghi chú tự thực hiện, không phát sinh kinh phí đối với nhiệm vụ xây dựng bộ câu hỏi và chuẩn bị nền tảng thi trực tuyến.",
+       "findingId": "budget-6"
+      },
+      {
+       "action": "Tính lại tổng kinh phí dự kiến sau khi hoàn tất việc hiệu chỉnh mục giải thưởng, thù lao Ban Giám khảo và các khoản chi chi tiết liên quan.",
+       "findingId": "budget-3"
+      },
+      {
+       "action": "Bổ sung thời hạn hoàn thành xây dựng bộ câu hỏi, thể lệ hội thi và chuẩn bị nền tảng thi trực tuyến trước ngày thi sơ khảo.",
+       "findingId": "content-8"
+      },
+      {
+       "action": "Bổ sung phân công nhiệm vụ cụ thể và thời hạn đăng ký danh sách đội thi đối với các thôn tương ứng quy mô 14 đội thi.",
+       "findingId": "content-12"
+      },
+      {
+       "action": "Quy định rõ thời hạn lập dự toán và hoàn tất thanh quyết toán kinh phí bảo đảm phù hợp niên độ ngân sách năm 2026.",
+       "findingId": "content-11"
+      },
+      {
+       "action": "Bổ sung khung thời gian lắp đặt, chạy thử thiết bị trước giờ thi và thu dọn sau thi, kèm yêu cầu rà soát sức chứa và nguồn điện tại địa điểm tổ chức Vòng chung kết.",
+       "findingId": "risk-5"
+      },
+      {
+       "action": "Bổ sung đầu mối phụ trách và phương án bảo đảm phòng cháy chữa cháy, an ninh trật tự, trông giữ xe và y tế cơ bản cho Vòng chung kết.",
+       "findingId": "risk-6"
+      },
+      {
+       "action": "Bổ sung phương án dự phòng xử lý sự cố mất điện, gián đoạn mạng hoặc nền tảng thi trực tuyến, hỏng thiết bị và trường hợp nhân sự Ban Giám khảo hoặc đội thi vắng mặt đột xuất.",
+       "findingId": "risk-7"
+      },
+      {
+       "action": "Cập nhật thời gian ban hành văn bản theo đúng ngày thực tế ký ban hành thay cho ngày dự thảo đã qua.",
+       "findingId": "format-2"
+      },
+      {
+       "action": "Bổ sung Công an xã vào phần Nơi nhận để bảo đảm phối hợp thực hiện theo Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-3"
+      },
+      {
+       "action": "Bổ sung từ bị thiếu để khắc phục lỗi ngữ pháp ở câu quy định yêu cầu tổ chức hội thi.",
+       "findingId": "style-2"
+      },
+      {
+       "action": "Chuẩn hóa cách ghi giờ và thống nhất định dạng ngày tháng theo văn phong hành chính trong toàn văn bản.",
+       "findingId": "style-3"
+      },
+      {
+       "action": "Thay cụm từ mang sắc thái khẩu ngữ khi nêu nguồn kinh phí bằng cách diễn đạt chuẩn văn phong hành chính.",
+       "findingId": "style-4"
+      }
+     ],
+     "reason": "Không thông qua dự thảo do tồn tại đồng thời nhiều lỗi nghiêm trọng ở cả tính khả thi triển khai, căn cứ pháp lý - thể thức, cơ cấu nhân sự - phân công và dự toán kinh phí khiến văn bản không thể sử dụng nếu chưa biên tập lại toàn diện. Cụ thể, về tiến độ và địa điểm, mốc tổ chức Vòng sơ khảo đã qua so với ngày thẩm định (content-3, risk-3), ngày ban hành ghi lùi (format-2, content-1), còn Vòng chung kết trùng hoàn toàn thời gian và địa điểm với Đại hội đại biểu Hội Nông dân xã vốn không thuộc phạm vi kế hoạch (content-10, risk-1). Về thể thức và căn cứ pháp lý, dự thảo ghi sai tiêu ngữ quốc gia theo Nghị định 30/2020/NĐ-CP (format-1) và ghi sai cơ quan ban hành Nghị quyết số 57-NQ/TW (content-2). Về tổ chức và tài chính, danh sách Ban Giám khảo thiếu 02 trong số 05 thành viên quy định (content-4, risk-2), thiếu đơn vị chủ trì Vòng chung kết cùng phân công hậu cần (content-9, risk-4), đồng thời dự toán sai phép cộng cơ cấu giải thưởng (content-5), chi thù lao Ban Giám khảo vượt trần Quy chế chi tiêu nội bộ (content-6, budget-2) dẫn tới sai tổng kinh phí dự kiến (content-7, budget-3). Ngoài ra, trước khi trình thẩm định lại cần bổ sung căn cứ lập dự toán, khớp nội dung kế hoạch với các khoản chi (budget-4, budget-5, budget-6), hoàn thiện thời hạn thực hiện, phương án vận hành - an toàn - dự phòng (content-8, content-11, content-12, risk-5, risk-6, risk-7) và hiệu chỉnh nơi nhận, văn phong hành chính (format-3, style-2, style-3, style-4, style-5).",
+     "verdict": "rejected"
+    },
+    "minutes": {
+     "verdict": "rejected",
+     "reason": "Không thông qua dự thảo do tồn tại đồng thời nhiều lỗi nghiêm trọng ở cả tính khả thi triển khai, căn cứ pháp lý - thể thức, cơ cấu nhân sự - phân công và dự toán kinh phí khiến văn bản không thể sử dụng nếu chưa biên tập lại toàn diện. Cụ thể, về tiến độ và địa điểm, mốc tổ chức Vòng sơ khảo đã qua so với ngày thẩm định (content-3, risk-3), ngày ban hành ghi lùi (format-2, content-1), còn Vòng chung kết trùng hoàn toàn thời gian và địa điểm với Đại hội đại biểu Hội Nông dân xã vốn không thuộc phạm vi kế hoạch (content-10, risk-1). Về thể thức và căn cứ pháp lý, dự thảo ghi sai tiêu ngữ quốc gia theo Nghị định 30/2020/NĐ-CP (format-1) và ghi sai cơ quan ban hành Nghị quyết số 57-NQ/TW (content-2). Về tổ chức và tài chính, danh sách Ban Giám khảo thiếu 02 trong số 05 thành viên quy định (content-4, risk-2), thiếu đơn vị chủ trì Vòng chung kết cùng phân công hậu cần (content-9, risk-4), đồng thời dự toán sai phép cộng cơ cấu giải thưởng (content-5), chi thù lao Ban Giám khảo vượt trần Quy chế chi tiêu nội bộ (content-6, budget-2) dẫn tới sai tổng kinh phí dự kiến (content-7, budget-3). Ngoài ra, trước khi trình thẩm định lại cần bổ sung căn cứ lập dự toán, khớp nội dung kế hoạch với các khoản chi (budget-4, budget-5, budget-6), hoàn thiện thời hạn thực hiện, phương án vận hành - an toàn - dự phòng (content-8, content-11, content-12, risk-5, risk-6, risk-7) và hiệu chỉnh nơi nhận, văn phong hành chính (format-3, style-2, style-3, style-4, style-5).",
+     "priorities": [
+      {
+       "findingId": "risk-3",
+       "action": "Ấn định lại ngày tổ chức Vòng sơ khảo sau thời điểm ban hành văn bản, đồng thời bổ sung khung giờ mở và đóng hệ thống thi trực tuyến, thời hạn công bố danh sách 10 đội vào chung kết và nguyên tắc xử lý trường hợp bằng điểm."
+      },
+      {
+       "findingId": "content-10",
+       "action": "Loại bỏ nội dung tổ chức Đại hội đại biểu Hội Nông dân xã khỏi kế hoạch và điều chỉnh thời gian hoặc địa điểm tổ chức Vòng chung kết để tránh trùng lịch vào chiều ngày 19/12/2026 tại Nhà văn hóa trung tâm xã."
+      },
+      {
+       "findingId": "format-1",
+       "action": "Chỉnh sửa tiêu ngữ theo đúng quy định tại Mục 1 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP."
+      },
+      {
+       "findingId": "content-2",
+       "action": "Đính chính cơ quan ban hành Nghị quyết số 57-NQ/TW ngày 22/12/2024 thành Bộ Chính trị."
+      },
+      {
+       "findingId": "risk-2",
+       "action": "Bổ sung đủ 02 thành viên Ban Giám khảo còn thiếu hoặc điều chỉnh lại số lượng thành viên Ban Giám khảo bảo đảm thống nhất giữa mục nhân sự và dự toán thù lao."
+      },
+      {
+       "findingId": "content-9",
+       "action": "Phân công rõ đơn vị chủ trì tổ chức, điều hành Vòng chung kết và bổ sung đầu mối phụ trách hậu cần, in ấn, thiết bị cùng trực kỹ thuật cho các vòng thi."
+      },
+      {
+       "findingId": "content-5",
+       "action": "Hiệu chỉnh kết quả cộng cơ cấu giải thưởng về đúng 10.000.000 đồng."
+      },
+      {
+       "findingId": "budget-2",
+       "action": "Giảm đơn giá thù lao Ban Giám khảo xuống không vượt mức trần 400.000 đồng/người/buổi theo Quy chế chi tiêu nội bộ, đồng thời ghi rõ số buổi và khớp số người với danh sách Ban Giám khảo đã chốt."
+      },
+      {
+       "findingId": "budget-4",
+       "action": "Bổ sung căn cứ lập dự toán chi tiết gồm số lượng, quy cách từng hạng mục, thời gian thuê và đơn giá hoặc báo giá cho khoản thuê màn hình, âm thanh, ánh sáng."
+      },
+      {
+       "findingId": "budget-5",
+       "action": "Tách riêng và nêu rõ căn cứ tính chi phí in phông nền và tài liệu ôn tập, đồng thời thống nhất hạng mục tài liệu ôn tập giữa phần dự toán với nội dung và phân công thực hiện."
+      },
+      {
+       "findingId": "budget-6",
+       "action": "Làm rõ việc bố trí kinh phí hoặc ghi chú tự thực hiện, không phát sinh kinh phí đối với nhiệm vụ xây dựng bộ câu hỏi và chuẩn bị nền tảng thi trực tuyến."
+      },
+      {
+       "findingId": "budget-3",
+       "action": "Tính lại tổng kinh phí dự kiến sau khi hoàn tất việc hiệu chỉnh mục giải thưởng, thù lao Ban Giám khảo và các khoản chi chi tiết liên quan."
+      }
+     ],
+     "droppedPriorities": 11
+    },
+    "seconds": 70.3,
+    "startedAt": "2026-12-15T16:49:01.269Z",
+    "endedAt": "2026-12-15T16:50:11.589Z",
+    "usage": {
+     "inputTokens": 15736,
+     "outputTokens": 10409,
+     "thinkingTokens": 8776,
+     "cacheReadTokens": 0,
+     "totalTokens": 26145,
+     "durationSeconds": 67.7702501,
+     "numTurns": 1
+    }
+   },
+   "endedAt": "2026-12-15T16:50:11.590Z",
+   "seconds": 353.9
+  },
+  "kb04-tap-huan": {
+   "caseId": "kb04-tap-huan",
+   "variant": "draft",
+   "agents": {
+    "legal": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Thực hiện Nghị định số 09/2010/NĐ-CP ngày 08 tháng 02 năm 2010 của Chính phủ sửa đổi, bổ sung Nghị định số 110/2004/NĐ-CP về công tác văn thư",
+       "problem": "Viện dẫn văn bản đã hết hiệu lực và trích tên gọi chưa đầy đủ: Nghị định số 09/2010/NĐ-CP ngày 08/02/2010 của Chính phủ (tên đầy đủ là \"sửa đổi, bổ sung một số điều của Nghị định số 110/2004/NĐ-CP ngày 08 tháng 4 năm 2004 của Chính phủ về công tác văn thư\") cùng Nghị định số 110/2004/NĐ-CP đều đã hết hiệu lực toàn bộ từ ngày 05/3/2020, bị thay thế bởi Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ về công tác văn thư (hiện vẫn còn hiệu lực và chính dự thảo cũng đang áp dụng tại Mục 2).",
+       "replacement": "Thực hiện Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ về công tác văn thư"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Mức chi thực hiện theo Quy chế chi tiêu nội bộ của UBND xã: thù lao giảng viên tối đa 1.000.000 đồng/buổi; nước uống tối đa 25.000 đồng/người/buổi.",
+       "problem": "Viện dẫn \"Quy chế chi tiêu nội bộ của UBND xã\" chưa ghi rõ số, ký hiệu, ngày ban hành của quyết định ban hành Quy chế để xác định chính xác văn bản hiện hành đang được áp dụng làm căn cứ mức chi."
+      },
+      {
+       "severity": "note",
+       "quote": "Ủy ban nhân dân xã tổ chức lớp tập huấn nghiệp vụ văn thư, lưu trữ như sau:",
+       "problem": "Dự thảo nêu tổ chức lớp tập huấn \"nghiệp vụ văn thư, lưu trữ\" nhưng phần căn cứ chỉ viện dẫn văn bản về công tác văn thư; nếu nội dung tập huấn bao gồm nghiệp vụ lưu trữ thì cần xem xét bổ sung căn cứ Luật Lưu trữ số 33/2024/QH15 ngày 21 tháng 6 năm 2024 của Quốc hội (có hiệu lực thi hành từ ngày 01/7/2025) và các văn bản quy định chi tiết thi hành."
+      }
+     ],
+     "seconds": 91.4,
+     "startedAt": "2026-12-15T16:50:11.597Z",
+     "endedAt": "2026-12-15T16:51:42.953Z",
+     "promptChars": 4212,
+     "usage": {
+      "inputTokens": 26251,
+      "outputTokens": 7079,
+      "thinkingTokens": 6167,
+      "cacheReadTokens": 67140,
+      "totalTokens": 33330,
+      "durationSeconds": 88.8307689,
+      "numTurns": 1
+     }
+    },
+    "content": {
+     "findings": [
+      {
+       "severity": "should_fix",
+       "quote": "*Bình Minh, ngày 09 tháng 12 năm 2026*",
+       "problem": "Hôm nay là ngày 14/12/2026 nhưng dự thảo vẫn ghi ngày ban hành là 09/12/2026 (đã qua 05 ngày). Cần cập nhật lại ngày ban hành phù hợp thời điểm ký (từ ngày 14/12/2026 trở đi, trước ngày khai giảng 16/12/2026) và rà soát tiến độ chuẩn bị gấp."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Thực hiện Nghị định số 09/2010/NĐ-CP ngày 08 tháng 02 năm 2010 của Chính phủ sửa đổi, bổ sung Nghị định số 110/2004/NĐ-CP về công tác văn thư",
+       "problem": "Nghị định số 09/2010/NĐ-CP và Nghị định số 110/2004/NĐ-CP đã hết hiệu lực và được thay thế bởi Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ về công tác văn thư; đồng thời mâu thuẫn với chính mục 2 của dự thảo (Chuyên đề 1 giảng dạy theo Nghị định 30/2020/NĐ-CP).",
+       "replacement": "Thực hiện Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ về công tác văn thư"
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Địa điểm: Phòng họp tầng 2 UBND xã (sức chứa 50 chỗ ngồi).\n- Học viên: 92 người, gồm 28 công chức UBND xã và 64 cán bộ thôn.",
+       "problem": "Mâu thuẫn nghiêm trọng về quy mô tổ chức: số học viên là 92 người (chưa kể giảng viên, ban tổ chức) nhưng phòng họp tầng 2 UBND xã chỉ có sức chứa 50 chỗ ngồi (thiếu tối thiểu 42 chỗ) trong khi chương trình chỉ tổ chức 01 lớp tập trung. Cần đổi sang địa điểm có sức chứa phù hợp hoặc chia thành 02 lớp (kèm điều chỉnh lại chương trình và dự toán)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- 08h00 - 10h00: Chuyên đề 1: Soạn thảo và trình bày văn bản theo Nghị định 30/2020/NĐ-CP (ông Vũ Minh Tuấn trình bày);\n- 09h30 - 11h30: Chuyên đề 2: Quản lý văn bản đến, văn bản đi và lập hồ sơ công việc (ông Vũ Minh Tuấn trình bày);",
+       "problem": "Chồng chéo khung giờ giữa Chuyên đề 1 (08h00 - 10h00) và Chuyên đề 2 (09h30 - 11h30), trùng nhau 30 phút (09h30 - 10h00) dù cùng một lớp học và cùng do ông Vũ Minh Tuấn trình bày. Cần điều chỉnh lại khung giờ hai chuyên đề cho nối tiếp nhau."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 08h00 - 11h30: Thực hành đăng nhập, nhận, soạn và trình ký văn bản trên phần mềm quản lý văn bản điện tử qua mạng Internet, toàn bộ học viên cùng đăng nhập một hệ thống;\n- 14h00 - 16h00: Kiểm tra, tổng kết lớp tập huấn.",
+       "problem": "Cả hai buổi ngày 17/12/2026 đều thiếu tên giảng viên hướng dẫn và đơn vị chủ trì kiểm tra, tổng kết (cũng gây thiếu căn cứ cho số buổi tính thù lao ở mục 3). Ngoài ra, buổi thực hành yêu cầu toàn bộ 92 học viên cùng đăng nhập một hệ thống qua Internet nhưng không nêu phương án bố trí máy tính (học viên tự mang hay cơ quan chuẩn bị), đường truyền Internet chịu tải đồng thời, việc cấp tài khoản và môi trường thực hành/thử nghiệm cho 92 người (đặc biệt 64 cán bộ thôn có thể chưa có tài khoản và cần tránh ảnh hưởng đến hệ thống đang vận hành)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Thù lao giảng viên: 2 giảng viên × 4 buổi × 1.500.000 đồng/buổi = 12.000.000 đồng.",
+       "problem": "Có hai sai sót: (1) Đơn giá thù lao 1.500.000 đồng/buổi vượt mức tối đa 1.000.000 đồng/buổi theo Quy chế chi tiêu nội bộ nêu ngay phía trên (vượt 500.000 đồng/buổi); (2) Cách tính 2 giảng viên × 4 buổi (8 lượt buổi) mâu thuẫn với Chương trình ở mục 2, vì toàn lớp chỉ có 4 buổi, ngày 16/12 mỗi buổi chỉ có 1 giảng viên trình bày và ngày 17/12 không ghi giảng viên nào. Cần điều chỉnh đơn giá không vượt 1.000.000 đồng/buổi và tính đúng theo số buổi thực giảng của từng giảng viên."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Nước uống: 92 người × 4 buổi × 15.000 đồng/người/buổi = 5.250.000 đồng.",
+       "problem": "Sai phép nhân: 92 × 4 × 15.000 = 5.520.000 đồng, dự thảo ghi 5.250.000 đồng (thiếu 270.000 đồng). Ngoài ra, số lượng mới tính cho 92 học viên, chưa tính giảng viên và ban tổ chức nếu có chi nước uống kèm theo.",
+       "replacement": "- Nước uống: 92 người × 4 buổi × 15.000 đồng/người/buổi = 5.520.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 22.410.000 đồng, lấy từ nguồn kinh phí đào tạo, bồi dưỡng năm 2026 của UBND xã.",
+       "problem": "Tổng kinh phí 22.410.000 đồng không chính xác do cộng theo khoản tiền nước uống bị tính thiếu 270.000 đồng và khoản thù lao giảng viên tính vượt định mức, sai số buổi giảng. Cần tính lại tổng kinh phí sau khi điều chỉnh hai khoản trên."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Văn phòng UBND xã chuẩn bị phòng học, thiết bị, tài liệu; lập danh sách và điểm danh học viên.\n- Công chức Tài chính - Kế toán lập dự toán, thanh quyết toán theo quy định.\n- Trưởng các thôn cử đủ cán bộ thôn tham dự, không cử người thay thế khi chưa có ý kiến của Văn phòng UBND xã.",
+       "problem": "Thiếu thời hạn hoàn thành các công việc (thời hạn lập và gửi danh sách học viên về Văn phòng UBND xã; thời hạn hoàn tất chuẩn bị phòng học, thiết bị, tài liệu, dự toán trước ngày 16/12/2026). Đồng thời, phần phân công chỉ yêu cầu Trưởng các thôn cử cán bộ thôn tham dự, bỏ sót trách nhiệm tham dự/đăng ký của 28 công chức các bộ phận chuyên môn thuộc UBND xã đã nêu tại phần Kính gửi và mục 1."
+      }
+     ],
+     "seconds": 95.7,
+     "startedAt": "2026-12-15T16:51:42.954Z",
+     "endedAt": "2026-12-15T16:53:18.665Z",
+     "promptChars": 3858,
+     "usage": {
+      "inputTokens": 12395,
+      "outputTokens": 14307,
+      "thinkingTokens": 12531,
+      "cacheReadTokens": 0,
+      "totalTokens": 26702,
+      "durationSeconds": 92.6860752,
+      "numTurns": 1
+     }
+    },
+    "format": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "Kính gửi: Trưởng các thôn; công chức các bộ phận chuyên môn thuộc UBND xã.",
+       "problem": "Công văn gửi từ 02 nhóm đối tượng trở lên nhưng lại viết gộp trên cùng một dòng. Theo Phụ lục I (Phần I, Mục 9 và Mẫu 1.5) Nghị định 30/2020/NĐ-CP, phải xuống dòng, mỗi đối tượng hoặc nhóm đối tượng nhận trình bày trên một dòng riêng, đầu dòng có gạch đầu dòng (-), cuối dòng có dấu chấm phẩy (;) và cuối dòng cuối cùng có dấu chấm (.).",
+       "replacement": "Kính gửi:\n- Trưởng các thôn;\n- Công chức các bộ phận chuyên môn thuộc UBND xã."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "**KT. CHỦ TỊCH**<br>**PHÓ CHỦ TỊCH**<br><br>**Trần Thị Bích**",
+       "problem": "Thiếu quyền hạn ký thay mặt tập thể \"TM. ỦY BAN NHÂN DÂN\". Ủy ban nhân dân xã làm việc theo chế độ tập thể và công văn được ban hành nhân danh tập thể UBND xã (\"Ủy ban nhân dân xã tổ chức lớp tập huấn...\"), nên theo khoản 2 Điều 13 và Phụ lục I (Phần I, Mục 7) Nghị định 30/2020/NĐ-CP, khi Phó Chủ tịch ký thay Chủ tịch phải ghi đủ \"TM. ỦY BAN NHÂN DÂN\" phía trên \"KT. CHỦ TỊCH\".",
+       "replacement": "**TM. ỦY BAN NHÂN DÂN**<br>**KT. CHỦ TỊCH**<br>**PHÓ CHỦ TỊCH**<br><br>**Trần Thị Bích**"
+      },
+      {
+       "severity": "note",
+       "quote": "*Bình Minh, ngày 09 tháng 12 năm 2026*",
+       "problem": "Văn bản đang ở bước dự thảo thẩm định vào ngày 14/12/2026 nhưng đã ghi ngày ban hành là 09/12/2026 (trước ngày hiện tại). Theo Điều 15 Nghị định 30/2020/NĐ-CP, thời gian ban hành văn bản được ghi theo thời điểm ký ban hành thực tế, không ghi lùi ngày; cần để trống ngày hoặc cập nhật đúng ngày ký ban hành."
+      },
+      {
+       "severity": "note",
+       "quote": "Soạn thảo và trình bày văn bản theo Nghị định 30/2020/NĐ-CP",
+       "problem": "Viện dẫn văn bản thiếu chữ \"số\" (\"Nghị định số 30/2020/NĐ-CP\") và đây là lần viện dẫn đầu tiên trong văn bản nhưng chưa ghi đầy đủ ngày tháng năm ban hành, cơ quan ban hành và trích yếu nội dung theo hướng dẫn tại Mục 6 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP."
+      }
+     ],
+     "seconds": 188.9,
+     "startedAt": "2026-12-15T16:50:11.592Z",
+     "endedAt": "2026-12-15T16:53:20.459Z",
+     "promptChars": 3991,
+     "usage": {
+      "inputTokens": 22714,
+      "outputTokens": 27656,
+      "thinkingTokens": 26981,
+      "cacheReadTokens": 0,
+      "totalTokens": 50370,
+      "durationSeconds": 186.0410597,
+      "numTurns": 1
+     }
+    },
+    "budget": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "- Thù lao giảng viên: 2 giảng viên × 4 buổi × 1.500.000 đồng/buổi = 12.000.000 đồng.",
+       "problem": "Đơn giá thù lao giảng viên 1.500.000 đồng/buổi vượt mức trần tối đa 1.000.000 đồng/buổi theo Quy chế chi tiêu nội bộ của UBND xã đã nêu ngay phía trên (vượt 500.000 đồng/buổi). Nếu giữ số lượng 2 giảng viên × 4 buổi và áp đúng mức trần 1.000.000 đồng/buổi thì thành tiền tối đa là 8.000.000 đồng, giảm 4.000.000 đồng so với dự toán 12.000.000 đồng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Thù lao giảng viên: 2 giảng viên × 4 buổi × 1.500.000 đồng/buổi = 12.000.000 đồng.",
+       "problem": "Số lượng 2 giảng viên × 4 buổi (= 8 buổi giảng viên) không khớp với chương trình tập huấn tại mục 2 và thiếu cơ sở tính: ngày 16/12 mỗi giảng viên chỉ trình bày 1 buổi riêng biệt (sáng ông Vũ Minh Tuấn, chiều ông Đặng Quốc Huy), còn 2 buổi ngày 17/12 (thực hành và kiểm tra, tổng kết) không ghi phân công giảng viên. Cần xác định lại số buổi giảng thực tế của từng giảng viên."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- Nước uống: 92 người × 4 buổi × 15.000 đồng/người/buổi = 5.250.000 đồng.",
+       "problem": "Tính sai thành tiền mục nước uống: 92 người × 4 buổi × 15.000 đồng/người/buổi = 5.520.000 đồng, không phải 5.250.000 đồng (dự thảo tính thiếu 270.000 đồng).",
+       "replacement": "- Nước uống: 92 người × 4 buổi × 15.000 đồng/người/buổi = 5.520.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 22.410.000 đồng, lấy từ nguồn kinh phí đào tạo, bồi dưỡng năm 2026 của UBND xã.",
+       "problem": "Tổng kinh phí dự kiến 22.410.000 đồng bị sai do cộng từ số tính sai ở mục nước uống và đơn giá vượt trần ở mục thù lao giảng viên. Nếu chỉ sửa lại tiền nước uống thành 5.520.000 đồng thì tổng đúng là 22.680.000 đồng; nếu đồng thời hạ thù lao giảng viên về mức trần 1.000.000 đồng/buổi (với 2 giảng viên × 4 buổi = 8.000.000 đồng) thì tổng là 18.680.000 đồng (và cần tính lại tương ứng sau khi chốt đúng số buổi giảng thực tế)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Tài liệu: 92 bộ × 30.000 đồng/bộ = 2.760.000 đồng.",
+       "problem": "Khoản chi tài liệu thiếu căn cứ xác định đơn giá 30.000 đồng/bộ (không nằm trong các mức chi trích dẫn từ Quy chế chi tiêu nội bộ ở đầu mục 3, cũng không nêu văn bản quy định định mức hay báo giá in ấn)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Thuê máy chiếu, âm thanh: 2 ngày × 1.200.000 đồng/ngày = 2.400.000 đồng.",
+       "problem": "Khoản chi thuê máy chiếu, âm thanh thiếu căn cứ xác định đơn giá 1.200.000 đồng/ngày (không nêu văn bản quy định định mức, báo giá của đơn vị cung cấp hay cơ sở tính)."
+      }
+     ],
+     "seconds": 98,
+     "startedAt": "2026-12-15T16:53:20.460Z",
+     "endedAt": "2026-12-15T16:54:58.434Z",
+     "promptChars": 4265,
+     "usage": {
+      "inputTokens": 12496,
+      "outputTokens": 13755,
+      "thinkingTokens": 12748,
+      "cacheReadTokens": 0,
+      "totalTokens": 26251,
+      "durationSeconds": 94.6453462,
+      "numTurns": 1
+     }
+    },
+    "style": {
+     "findings": [
+      {
+       "severity": "should_fix",
+       "quote": "Tổng kinh phí dự kiến: 22.410.000 đồng, lấy từ nguồn kinh phí đào tạo, bồi dưỡng năm 2026 của UBND xã.",
+       "problem": "Cụm từ \"lấy từ\" mang tính khẩu ngữ, chưa trang trọng theo văn phong hành chính.",
+       "replacement": "Tổng kinh phí dự kiến: 22.410.000 đồng, sử dụng từ nguồn kinh phí đào tạo, bồi dưỡng năm 2026 của UBND xã."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Đề nghị các đơn vị nghiêm túc thực hiện./.",
+       "problem": "Cách gọi \"các đơn vị\" chưa khớp và chưa bao quát đối tượng nhận văn bản, vì mục Kính gửi và Tổ chức thực hiện có cả cá nhân, chức danh (Trưởng các thôn, công chức chuyên môn).",
+       "replacement": "Đề nghị các bộ phận, cá nhân có liên quan nghiêm túc thực hiện./."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 08h00 - 11h30: Thực hành đăng nhập, nhận, soạn và trình ký văn bản trên phần mềm quản lý văn bản điện tử qua mạng Internet, toàn bộ học viên cùng đăng nhập một hệ thống;",
+       "problem": "Dùng từ \"soạn\" mang tính rút gọn, không thống nhất với \"soạn thảo\" ở các mục trên; mệnh đề \", toàn bộ học viên cùng đăng nhập một hệ thống\" ghép sau dấu phẩy làm câu lủng củng về cấu trúc ngữ pháp.",
+       "replacement": "- 08h00 - 11h30: Thực hành đăng nhập, nhận, soạn thảo và trình ký văn bản trên phần mềm quản lý văn bản điện tử qua mạng Internet (toàn bộ học viên cùng đăng nhập một hệ thống);"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 08h00 - 10h00: Chuyên đề 1: Soạn thảo và trình bày văn bản theo Nghị định 30/2020/NĐ-CP (ông Vũ Minh Tuấn trình bày);",
+       "problem": "Thiếu chữ \"số\" khi viện dẫn văn bản (\"Nghị định số 30/2020/NĐ-CP\"), không thống nhất với cách trích dẫn ở đoạn mở đầu.",
+       "replacement": "- 08h00 - 10h00: Chuyên đề 1: Soạn thảo và trình bày văn bản theo Nghị định số 30/2020/NĐ-CP (ông Vũ Minh Tuấn trình bày);"
+      },
+      {
+       "severity": "note",
+       "quote": "- Thời gian: 02 ngày, Thứ Tư và Thứ Năm, ngày 16 và 17 tháng 12 năm 2026 (04 buổi).",
+       "problem": "Viết hoa chữ \"Thứ\" ở giữa câu (\"Thứ Tư và Thứ Năm\") chưa đúng quy tắc viết hoa trong văn bản hành chính.",
+       "replacement": "- Thời gian: 02 ngày, thứ Tư và thứ Năm, ngày 16 và 17 tháng 12 năm 2026 (04 buổi)."
+      }
+     ],
+     "seconds": 102.3,
+     "startedAt": "2026-12-15T16:53:18.667Z",
+     "endedAt": "2026-12-15T16:55:00.932Z",
+     "promptChars": 3777,
+     "usage": {
+      "inputTokens": 12356,
+      "outputTokens": 14638,
+      "thinkingTokens": 13907,
+      "cacheReadTokens": 0,
+      "totalTokens": 26994,
+      "durationSeconds": 99.8696707,
+      "numTurns": 1
+     }
+    },
+    "risk": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "- Địa điểm: Phòng họp tầng 2 UBND xã (sức chứa 50 chỗ ngồi).\n- Học viên: 92 người, gồm 28 công chức UBND xã và 64 cán bộ thôn.",
+       "problem": "Số lượng học viên là 92 người (chưa kể giảng viên và nhân sự tổ chức), gần gấp đôi sức chứa 50 chỗ ngồi của Phòng họp tầng 2 UBND xã. Tổ chức tập trung toàn bộ tại phòng này sẽ không đủ chỗ ngồi, gây quá tải không gian, mất an toàn phòng cháy chữa cháy và cản trở lối thoát nạn tại tầng 2; cần đổi địa điểm có sức chứa đáp ứng hoặc chia thành 02 lớp (mỗi lớp không quá 50 người)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- 08h00 - 10h00: Chuyên đề 1: Soạn thảo và trình bày văn bản theo Nghị định 30/2020/NĐ-CP (ông Vũ Minh Tuấn trình bày);\n- 09h30 - 11h30: Chuyên đề 2: Quản lý văn bản đến, văn bản đi và lập hồ sơ công việc (ông Vũ Minh Tuấn trình bày);",
+       "problem": "Chuyên đề 1 (08h00 - 10h00) và Chuyên đề 2 (09h30 - 11h30) bị trùng lịch 30 phút (từ 09h30 đến 10h00) tại cùng địa điểm, cùng nhóm học viên và cùng do ông Vũ Minh Tuấn trình bày. Ngoài ra, sáng 16/12/2026 không có khoảng nghỉ giải lao giữa hai chuyên đề và không bố trí khung giờ đón tiếp, điểm danh, phát tài liệu trước 08h00 cho 92 học viên."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "- 08h00 - 11h30: Thực hành đăng nhập, nhận, soạn và trình ký văn bản trên phần mềm quản lý văn bản điện tử qua mạng Internet, toàn bộ học viên cùng đăng nhập một hệ thống;",
+       "problem": "Buổi thực hành kéo dài 3,5 giờ liên tục (không có giờ nghỉ giải lao) và yêu cầu toàn bộ 92 học viên cùng đăng nhập một hệ thống qua mạng Internet, nhưng dự thảo không làm rõ nguồn máy tính cho học viên (xã trang bị hay học viên tự mang), hạ tầng ổ cắm và an toàn điện, năng lực mạng Internet/Wi-Fi cũng như việc cấp tài khoản thực hành. Việc 92 người đăng nhập đồng thời vào một hệ thống tiềm ẩn nguy cơ quá tải, nghẽn mạng nhưng chưa có phương án dự phòng (như chia nhóm thực hành, môi trường kiểm thử riêng, xử lý khi mất mạng hoặc mất điện)."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Thứ Năm, ngày 17/12/2026:\n\n- 08h00 - 11h30: Thực hành đăng nhập, nhận, soạn và trình ký văn bản trên phần mềm quản lý văn bản điện tử qua mạng Internet, toàn bộ học viên cùng đăng nhập một hệ thống;\n- 14h00 - 16h00: Kiểm tra, tổng kết lớp tập huấn.",
+       "problem": "Cả hai buổi ngày 17/12/2026 đều không phân công người phụ trách: buổi sáng thiếu giảng viên hướng dẫn thực hành và nhân sự hỗ trợ kỹ thuật CNTT để xử lý sự cố đăng nhập, phần mềm, mạng cho 92 học viên; buổi chiều thiếu người chủ trì tổ chức kiểm tra, chấm bài và tổng kết lớp tập huấn."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Văn phòng UBND xã chuẩn bị phòng học, thiết bị, tài liệu; lập danh sách và điểm danh học viên.",
+       "problem": "Nhiều đầu việc vận hành phát sinh từ chương trình và dự toán chưa có người/bộ phận phụ trách, gồm: mời và đón tiếp giảng viên; hậu cần nước uống (92 người × 4 buổi); đảm bảo hạ tầng mạng và kỹ thuật CNTT cho buổi thực hành; bố trí chỗ để xe và bảo đảm an ninh trật tự tại trụ sở UBND xã cho 64 cán bộ thôn cùng giảng viên. Đồng thời, việc giao chung cho Văn phòng UBND xã nhiều nhiệm vụ phục vụ 92 học viên nhưng không nêu rõ đầu mối, số lượng nhân sự dễ dẫn đến thiếu người khi tổ chức."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- Trưởng các thôn cử đủ cán bộ thôn tham dự, không cử người thay thế khi chưa có ý kiến của Văn phòng UBND xã.",
+       "problem": "Mục Tổ chức thực hiện chỉ giao Trưởng các thôn cử cán bộ tham dự, chưa giao các bộ phận chuyên môn thuộc UBND xã phương án bố trí người trực, bảo đảm không gián đoạn công việc hành chính và tiếp công dân khi 28 công chức UBND xã cùng tham dự tập huấn trong 02 ngày làm việc liên tiếp (Thứ Tư và Thứ Năm)."
+      },
+      {
+       "severity": "note",
+       "quote": "- Thuê máy chiếu, âm thanh: 2 ngày × 1.200.000 đồng/ngày = 2.400.000 đồng.",
+       "problem": "Dự thảo chưa xác định thời gian vào phòng học để lắp đặt, chạy thử thiết bị máy chiếu, âm thanh thuê trước giờ khai mạc (08h00 ngày 16/12/2026) và thời gian tháo dỡ, bàn giao sau khi kết thúc; đồng thời chưa nêu phương án dự phòng khi thiết bị thuê gặp sự cố hoặc xảy ra mất điện."
+      }
+     ],
+     "seconds": 75.5,
+     "startedAt": "2026-12-15T16:54:58.436Z",
+     "endedAt": "2026-12-15T16:56:13.935Z",
+     "promptChars": 4339,
+     "usage": {
+      "inputTokens": 12513,
+      "outputTokens": 10938,
+      "thinkingTokens": 9657,
+      "cacheReadTokens": 0,
+      "totalTokens": 23451,
+      "durationSeconds": 72.8262683,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T16:50:11.591Z",
+   "chair": {
+    "raw": {
+     "priorities": [
+      {
+       "action": "Chốt lại phương án tổ chức bằng cách chuyển sang địa điểm đủ sức chứa cho toàn bộ học viên, giảng viên và ban tổ chức hoặc tách thành 02 lớp (mỗi lớp không quá 50 người) nhằm bảo đảm chỗ ngồi và an toàn phòng cháy chữa cháy, lối thoát nạn.",
+       "findingId": "content-3"
+      },
+      {
+       "action": "Thay thế các nghị định về công tác văn thư đã hết hiệu lực ở phần mở đầu bằng Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ và cân nhắc bổ sung căn cứ pháp luật về lưu trữ nếu chương trình có nội dung nghiệp vụ lưu trữ.",
+       "findingId": "content-2"
+      },
+      {
+       "action": "Sắp xếp lại khung giờ sáng 16/12/2026 để hai chuyên đề nối tiếp nhau không còn trùng lặp 30 phút, đồng thời bổ sung thời gian đón tiếp, điểm danh, phát tài liệu trước khai mạc và giờ nghỉ giải lao giữa hai chuyên đề.",
+       "findingId": "risk-2"
+      },
+      {
+       "action": "Phân công cụ thể giảng viên hướng dẫn thực hành, nhân sự hỗ trợ kỹ thuật công nghệ thông tin cho buổi sáng và người chủ trì kiểm tra, chấm bài, tổng kết cho buổi chiều ngày 17/12/2026.",
+       "findingId": "risk-4"
+      },
+      {
+       "action": "Bổ sung phương án hạ tầng kỹ thuật cho buổi thực hành đồng thời 92 học viên (nguồn máy tính, ổ cắm và an toàn điện, băng thông mạng, việc cấp tài khoản thực hành) cùng khoảng nghỉ giải lao phù hợp.",
+       "findingId": "risk-3"
+      },
+      {
+       "action": "Điều chỉnh đơn giá thù lao giảng viên về mức không vượt trần 1.000.000 đồng/buổi theo Quy chế chi tiêu nội bộ và tính lại số lượt buổi giảng theo đúng chương trình, số lớp đã chốt.",
+       "findingId": "content-6"
+      },
+      {
+       "action": "Tính lại chính xác khoản chi nước uống thành 5.520.000 đồng cho 92 học viên và rà soát bổ sung phần nước uống cho giảng viên, ban tổ chức nếu có chi kèm theo.",
+       "findingId": "content-7"
+      },
+      {
+       "action": "Bổ sung căn cứ định mức hoặc báo giá in ấn cho đơn giá tài liệu 30.000 đồng/bộ và ghi đầy đủ số, ký hiệu, ngày ban hành của Quy chế chi tiêu nội bộ được viện dẫn.",
+       "findingId": "budget-5"
+      },
+      {
+       "action": "Bổ sung văn bản quy định định mức hoặc báo giá của đơn vị cung cấp làm cơ sở cho đơn giá thuê máy chiếu, âm thanh 1.200.000 đồng/ngày, kèm kế hoạch lắp đặt, chạy thử và dự phòng sự cố.",
+       "findingId": "budget-6"
+      },
+      {
+       "action": "Tính lại tổng kinh phí dự kiến cho khớp với toàn bộ các khoản mục sau khi hiệu chỉnh quy mô lớp, số buổi giảng, đơn giá thù lao và tiền nước uống.",
+       "findingId": "content-8"
+      },
+      {
+       "action": "Bổ sung thời hạn hoàn thành từng nhiệm vụ chuẩn bị trước ngày khai giảng và bổ sung trách nhiệm đăng ký, cử tham dự đối với 28 công chức các bộ phận chuyên môn thuộc Ủy ban nhân dân xã.",
+       "findingId": "content-9"
+      },
+      {
+       "action": "Bổ sung yêu cầu các bộ phận chuyên môn bố trí người trực trong 02 ngày tập huấn nhằm bảo đảm không gián đoạn công việc hành chính và tiếp công dân tại xã.",
+       "findingId": "risk-6"
+      },
+      {
+       "action": "Phân công cụ thể bộ phận, cá nhân phụ trách các đầu việc vận hành còn thiếu gồm mời đón giảng viên, hậu cần nước uống, hỗ trợ kỹ thuật mạng, bố trí chỗ để xe và bảo đảm an ninh trật tự.",
+       "findingId": "risk-5"
+      },
+      {
+       "action": "Cập nhật ngày ban hành văn bản theo thời điểm ký thực tế từ ngày 14/12/2026 trở đi (không ghi lùi ngày) và rà soát khả năng điều chỉnh lùi lịch tập huấn nếu không kịp chuẩn bị trước ngày 16/12/2026.",
+       "findingId": "content-1"
+      },
+      {
+       "action": "Bổ sung thẩm quyền ký thay mặt tập thể Ủy ban nhân dân phía trên quyền hạn ký thay Chủ tịch tại phần chữ ký đúng quy định về thể thức văn bản hành chính.",
+       "findingId": "format-2"
+      },
+      {
+       "action": "Trình bày lại phần nơi nhận chính theo đúng quy định đối với công văn gửi từ hai nhóm đối tượng trở lên bằng cách tách riêng từng dòng có gạch đầu dòng, dấu chấm phẩy và dấu chấm kết thúc.",
+       "findingId": "format-1"
+      }
+     ],
+     "reason": "Không thông qua dự thảo do tồn tại nhiều sai sót nghiêm trọng về quy mô tổ chức, căn cứ pháp lý, chương trình, dự toán ngân sách và thể thức khiến văn bản không thể sử dụng nếu chưa xây dựng lại phương án. Cụ thể, việc bố trí 92 học viên vào phòng họp chỉ có sức chứa 50 chỗ ngồi là bất khả thi và tiềm ẩn nguy cơ mất an toàn phòng cháy chữa cháy, thoát nạn ([content-3], [risk-1]), buộc phải đổi địa điểm hoặc tách lớp kéo theo điều chỉnh toàn bộ chương trình và dự toán; đồng thời chương trình bị chồng chéo 30 phút ở buổi sáng 16/12/2026 ([content-4], [risk-2]), thiếu phân công người phụ trách cả hai buổi ngày 17/12/2026 và thiếu phương án hạ tầng máy tính, mạng, điện, tài khoản cho buổi thực hành đồng thời 92 học viên ([risk-4], [risk-3], [content-5]). Về pháp lý và tài chính, dự thảo viện dẫn các nghị định về công tác văn thư đã hết hiệu lực và tự mâu thuẫn với nội dung bên trong ([content-2]), tính thù lao giảng viên vượt trần Quy chế chi tiêu nội bộ và sai số buổi giảng thực tế ([content-6], [budget-1], [budget-2]), sai phép tính tiền nước uống ([content-7]) dẫn đến sai tổng kinh phí ([content-8], [budget-4]), đồng thời thiếu căn cứ đơn giá tài liệu và thuê thiết bị ([budget-5], [budget-6]). Về thể thức và tổ chức thực hiện, dự thảo thiếu quyền hạn ký thay mặt tập thể Ủy ban nhân dân ([format-2]), trình bày sai thể thức phần nơi nhận chính ([format-1]), ghi lùi ngày ban hành dù thời điểm khai giảng rất gấp ([content-1], [format-3]), thiếu thời hạn thực hiện, đầu mối hậu cần và phương án bố trí người trực cho 28 công chức xã ([content-9], [risk-5], [risk-6]); khi lập lại cần đồng thời khắc phục các góp ý về văn phong, viện dẫn văn bản và vận hành thiết bị ([style-1], [style-2], [style-3], [style-4], [style-5], [format-4], [legal-2], [legal-3], [risk-7]). Danh sách thẩm định không có cặp góp ý xung đột.",
+     "verdict": "rejected"
+    },
+    "minutes": {
+     "verdict": "rejected",
+     "reason": "Không thông qua dự thảo do tồn tại nhiều sai sót nghiêm trọng về quy mô tổ chức, căn cứ pháp lý, chương trình, dự toán ngân sách và thể thức khiến văn bản không thể sử dụng nếu chưa xây dựng lại phương án. Cụ thể, việc bố trí 92 học viên vào phòng họp chỉ có sức chứa 50 chỗ ngồi là bất khả thi và tiềm ẩn nguy cơ mất an toàn phòng cháy chữa cháy, thoát nạn ([content-3], [risk-1]), buộc phải đổi địa điểm hoặc tách lớp kéo theo điều chỉnh toàn bộ chương trình và dự toán; đồng thời chương trình bị chồng chéo 30 phút ở buổi sáng 16/12/2026 ([content-4], [risk-2]), thiếu phân công người phụ trách cả hai buổi ngày 17/12/2026 và thiếu phương án hạ tầng máy tính, mạng, điện, tài khoản cho buổi thực hành đồng thời 92 học viên ([risk-4], [risk-3], [content-5]). Về pháp lý và tài chính, dự thảo viện dẫn các nghị định về công tác văn thư đã hết hiệu lực và tự mâu thuẫn với nội dung bên trong ([content-2]), tính thù lao giảng viên vượt trần Quy chế chi tiêu nội bộ và sai số buổi giảng thực tế ([content-6], [budget-1], [budget-2]), sai phép tính tiền nước uống ([content-7]) dẫn đến sai tổng kinh phí ([content-8], [budget-4]), đồng thời thiếu căn cứ đơn giá tài liệu và thuê thiết bị ([budget-5], [budget-6]). Về thể thức và tổ chức thực hiện, dự thảo thiếu quyền hạn ký thay mặt tập thể Ủy ban nhân dân ([format-2]), trình bày sai thể thức phần nơi nhận chính ([format-1]), ghi lùi ngày ban hành dù thời điểm khai giảng rất gấp ([content-1], [format-3]), thiếu thời hạn thực hiện, đầu mối hậu cần và phương án bố trí người trực cho 28 công chức xã ([content-9], [risk-5], [risk-6]); khi lập lại cần đồng thời khắc phục các góp ý về văn phong, viện dẫn văn bản và vận hành thiết bị ([style-1], [style-2], [style-3], [style-4], [style-5], [format-4], [legal-2], [legal-3], [risk-7]). Danh sách thẩm định không có cặp góp ý xung đột.",
+     "priorities": [
+      {
+       "findingId": "content-3",
+       "action": "Chốt lại phương án tổ chức bằng cách chuyển sang địa điểm đủ sức chứa cho toàn bộ học viên, giảng viên và ban tổ chức hoặc tách thành 02 lớp (mỗi lớp không quá 50 người) nhằm bảo đảm chỗ ngồi và an toàn phòng cháy chữa cháy, lối thoát nạn."
+      },
+      {
+       "findingId": "content-2",
+       "action": "Thay thế các nghị định về công tác văn thư đã hết hiệu lực ở phần mở đầu bằng Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ và cân nhắc bổ sung căn cứ pháp luật về lưu trữ nếu chương trình có nội dung nghiệp vụ lưu trữ."
+      },
+      {
+       "findingId": "risk-2",
+       "action": "Sắp xếp lại khung giờ sáng 16/12/2026 để hai chuyên đề nối tiếp nhau không còn trùng lặp 30 phút, đồng thời bổ sung thời gian đón tiếp, điểm danh, phát tài liệu trước khai mạc và giờ nghỉ giải lao giữa hai chuyên đề."
+      },
+      {
+       "findingId": "risk-4",
+       "action": "Phân công cụ thể giảng viên hướng dẫn thực hành, nhân sự hỗ trợ kỹ thuật công nghệ thông tin cho buổi sáng và người chủ trì kiểm tra, chấm bài, tổng kết cho buổi chiều ngày 17/12/2026."
+      },
+      {
+       "findingId": "risk-3",
+       "action": "Bổ sung phương án hạ tầng kỹ thuật cho buổi thực hành đồng thời 92 học viên (nguồn máy tính, ổ cắm và an toàn điện, băng thông mạng, việc cấp tài khoản thực hành) cùng khoảng nghỉ giải lao phù hợp."
+      },
+      {
+       "findingId": "content-6",
+       "action": "Điều chỉnh đơn giá thù lao giảng viên về mức không vượt trần 1.000.000 đồng/buổi theo Quy chế chi tiêu nội bộ và tính lại số lượt buổi giảng theo đúng chương trình, số lớp đã chốt."
+      },
+      {
+       "findingId": "content-7",
+       "action": "Tính lại chính xác khoản chi nước uống thành 5.520.000 đồng cho 92 học viên và rà soát bổ sung phần nước uống cho giảng viên, ban tổ chức nếu có chi kèm theo."
+      },
+      {
+       "findingId": "budget-5",
+       "action": "Bổ sung căn cứ định mức hoặc báo giá in ấn cho đơn giá tài liệu 30.000 đồng/bộ và ghi đầy đủ số, ký hiệu, ngày ban hành của Quy chế chi tiêu nội bộ được viện dẫn."
+      },
+      {
+       "findingId": "budget-6",
+       "action": "Bổ sung văn bản quy định định mức hoặc báo giá của đơn vị cung cấp làm cơ sở cho đơn giá thuê máy chiếu, âm thanh 1.200.000 đồng/ngày, kèm kế hoạch lắp đặt, chạy thử và dự phòng sự cố."
+      },
+      {
+       "findingId": "content-8",
+       "action": "Tính lại tổng kinh phí dự kiến cho khớp với toàn bộ các khoản mục sau khi hiệu chỉnh quy mô lớp, số buổi giảng, đơn giá thù lao và tiền nước uống."
+      },
+      {
+       "findingId": "content-9",
+       "action": "Bổ sung thời hạn hoàn thành từng nhiệm vụ chuẩn bị trước ngày khai giảng và bổ sung trách nhiệm đăng ký, cử tham dự đối với 28 công chức các bộ phận chuyên môn thuộc Ủy ban nhân dân xã."
+      },
+      {
+       "findingId": "risk-6",
+       "action": "Bổ sung yêu cầu các bộ phận chuyên môn bố trí người trực trong 02 ngày tập huấn nhằm bảo đảm không gián đoạn công việc hành chính và tiếp công dân tại xã."
+      }
+     ],
+     "droppedPriorities": 4
+    },
+    "seconds": 75.9,
+    "startedAt": "2026-12-15T16:56:13.938Z",
+    "endedAt": "2026-12-15T16:57:29.829Z",
+    "usage": {
+     "inputTokens": 16633,
+     "outputTokens": 10184,
+     "thinkingTokens": 8572,
+     "cacheReadTokens": 0,
+     "totalTokens": 26817,
+     "durationSeconds": 73.4999597,
+     "numTurns": 1
+    }
+   },
+   "endedAt": "2026-12-15T16:57:29.831Z",
+   "seconds": 438.2
+  },
+  "kb05-ngay-hoi": {
+   "caseId": "kb05-ngay-hoi",
+   "variant": "draft",
+   "agents": {
+    "legal": {
+     "findings": [],
+     "seconds": 76.4,
+     "startedAt": "2026-12-15T16:57:29.837Z",
+     "endedAt": "2026-12-15T16:58:46.280Z",
+     "promptChars": 4313,
+     "usage": {
+      "inputTokens": 22120,
+      "outputTokens": 6760,
+      "thinkingTokens": 6654,
+      "cacheReadTokens": 30695,
+      "totalTokens": 28880,
+      "durationSeconds": 73.85026,
+      "numTurns": 1
+     }
+    },
+    "format": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "*Bình Minh, ngày 9 tháng 12 năm 2026*",
+       "problem": "Theo điểm a mục 4 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP, số thể hiện ngày nhỏ hơn 10 phải ghi thêm số 0 ở trước (\"ngày 09\", không ghi \"ngày 9\").",
+       "replacement": "*Bình Minh, ngày 09 tháng 12 năm 2026*"
+      },
+      {
+       "severity": "note",
+       "quote": "**Nơi nhận:**<br>- Chủ tịch, các PCT UBND xã;<br>- Các bộ phận chuyên môn, các thôn;<br>- Đoàn Thanh niên, Hội LHPN xã, các hợp tác xã;<br>- Lưu: VT, VP.",
+       "problem": "Theo điểm a mục 9 Phần I Phụ lục I Nghị định 30/2020/NĐ-CP, phần Nơi nhận cần xác định đầy đủ các cơ quan, đơn vị có trách nhiệm thi hành, phối hợp; Mục V.3 có huy động 08 dân quân và 04 công an viên nhưng Nơi nhận chưa ghi Công an xã và Ban Chỉ huy Quân sự xã."
+      }
+     ],
+     "seconds": 128.1,
+     "startedAt": "2026-12-15T16:57:29.832Z",
+     "endedAt": "2026-12-15T16:59:37.955Z",
+     "promptChars": 4092,
+     "usage": {
+      "inputTokens": 12484,
+      "outputTokens": 17686,
+      "thinkingTokens": 17398,
+      "cacheReadTokens": 0,
+      "totalTokens": 30170,
+      "durationSeconds": 124.8280671,
+      "numTurns": 1
+     }
+    },
+    "content": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "- 09h00 - 10h30: Giao lưu văn nghệ tại sân khấu chính;\n- 10h00 - 11h00: Lễ trao giải các nội dung thi đấu tại sân khấu chính;",
+       "problem": "Hai hoạt động cùng tổ chức tại sân khấu chính nhưng trùng khung giờ 30 phút (từ 10h00 đến 10h30). Ngoài ra, trò chơi dân gian diễn ra đến 11h30 nhưng Lễ trao giải các nội dung thi đấu kết thúc lúc 11h00. Cần điều chỉnh khung giờ để không chồng chéo địa điểm và phù hợp với thời gian kết thúc các nội dung thi đấu."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Quà thiếu nhi: 200 suất × 25.000 đồng/suất = 5.000.000 đồng.",
+       "problem": "Mức chi quà thiếu nhi 25.000 đồng/suất vượt định mức tối đa 20.000 đồng/suất theo Quy chế chi tiêu nội bộ của UBND xã đã nêu ngay đầu mục IV (vượt 5.000 đồng/suất, tương đương 1.000.000 đồng). Cần điều chỉnh về tối đa 20.000 đồng/suất (tổng 4.000.000 đồng) và cập nhật lại tổng kinh phí, hoặc nêu rõ cơ sở chi phần chênh lệch từ nguồn hợp pháp khác nếu được phép."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 19.200.000 đồng. Nguồn kinh phí: ngân sách xã bố trí 12.000.000 đồng (chiếm 60%), vận động xã hội hóa 7.200.000 đồng (chiếm 40%).",
+       "problem": "Tính sai tỷ lệ phần trăm cơ cấu nguồn kinh phí: trên tổng dự toán 19.200.000 đồng, ngân sách xã 12.000.000 đồng chiếm 62,5% (không phải 60%) và vận động xã hội hóa 7.200.000 đồng chiếm 37,5% (không phải 40%). Đồng thời, nếu điều chỉnh mục 3 (quà thiếu nhi) về đúng định mức tối đa 20.000 đồng/suất thì tổng kinh phí còn 18.200.000 đồng, cần tính lại tổng kinh phí, mức bố trí và tỷ lệ của từng nguồn cho khớp."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Lực lượng bảo đảm an ninh, trật tự, giao thông gồm 12 người (08 dân quân, 04 công an viên); không bố trí nhân viên y tế trực tại chỗ.",
+       "problem": "Quy định \"không bố trí nhân viên y tế trực tại chỗ\" mâu thuẫn với yêu cầu tổ chức \"an toàn\" tại mục I.2 và tiềm ẩn rủi ro lớn khi sự kiện ngoài trời có quy mô 1.500 lượt người tham dự, 200 thiếu nhi, gian hàng ẩm thực và giải chạy việt dã 3 km cho 120 vận động viên. Đồng thời, nội dung này chưa xác định đơn vị chủ trì chỉ huy, điều phối lực lượng 12 người (Công an xã, Ban Chỉ huy Quân sự xã). Cần bổ sung Trạm Y tế xã bố trí nhân viên y tế trực cấp cứu tại chỗ và nêu rõ đầu mối chủ trì bảo đảm an ninh, trật tự, giao thông."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "**V. TỔ CHỨC THỰC HIỆN**",
+       "problem": "Thiếu phân công đơn vị chủ trì/phụ trách cho nhiều nhiệm vụ trọng tâm của kế hoạch: tổ chức giải chạy việt dã 3 km (120 vận động viên) và các nội dung thi đấu; giao lưu văn nghệ và kịch bản điều hành khai mạc, trao giải, bế mạc; tiếp nhận đăng ký 20 gian hàng, kiểm soát sản phẩm OCOP, bảo đảm an toàn thực phẩm cho gian hàng ẩm thực, phòng cháy chữa cháy và vệ sinh môi trường (Văn phòng UBND xã mới chỉ được giao phân bổ vị trí gian hàng); đặc biệt là thiếu đơn vị chủ trì vận động kinh phí xã hội hóa 7.200.000 đồng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Yêu cầu các bộ phận, các thôn, hợp tác xã nghiêm túc thực hiện./.",
+       "problem": "Mục V không quy định thời hạn hoàn thành cho các nhiệm vụ chuẩn bị trước ngày tổ chức (27/12/2026) và công tác sau sự kiện, gồm: hạn chốt danh sách 20 gian hàng, 200 thiếu nhi nhận quà, 120 vận động viên; hạn hoàn thành vận động kinh phí xã hội hóa; hạn hoàn tất lắp đặt sân khấu, lều bạt; hạn lập dự toán chi tiết và thời hạn thanh quyết toán. Cần bổ sung mốc thời hạn cụ thể cho từng nhóm nhiệm vụ."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Đoàn Thanh niên, Hội Liên hiệp Phụ nữ xã phụ trách trò chơi dân gian, tặng quà thiếu nhi.",
+       "problem": "Giao đồng thời hai tổ chức (Đoàn Thanh niên, Hội Liên hiệp Phụ nữ xã) cùng phụ trách hai nhiệm vụ nhưng chưa phân định rõ đơn vị chủ trì, đơn vị phối hợp (hoặc tách bạch trách nhiệm từng đơn vị và đầu mối lập danh sách 200 em thiếu nhi nhận quà)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Địa điểm: Sân Nhà văn hóa trung tâm xã (ngoài trời).",
+       "problem": "Địa điểm chỉ nêu \"Sân Nhà văn hóa trung tâm xã (ngoài trời)\", chưa xác định cung đường/lộ trình tổ chức giải chạy việt dã 3 km và chưa có phương án dự phòng khi thời tiết xấu (mưa, gió) vào cuối tháng 12."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Giải thưởng các nội dung thi đấu và giải chạy: 6.000.000 đồng.",
+       "problem": "Dự toán giải thưởng 6.000.000 đồng là khoản chi lớn nhất nhưng chưa có chi tiết cơ cấu giải, số lượng và mức thưởng cho từng nội dung; đồng thời kế hoạch chưa làm rõ \"các nội dung thi đấu\" gồm những môn nào ngoài giải chạy việt dã 3 km để làm căn cứ tổ chức và thanh quyết toán."
+      },
+      {
+       "severity": "note",
+       "quote": "- 06h30 - 07h30: Giải chạy việt dã 3 km;\n- 07h30 - 08h00: Lễ khai mạc tại sân khấu chính;",
+       "problem": "Giải chạy việt dã 3 km được bố trí diễn ra và kết thúc trước Lễ khai mạc, đồng thời không có thời gian đệm chuyển tiếp tại mốc 07h30 giữa lúc kết thúc giải chạy và bắt đầu lễ khai mạc. Cần rà soát lại trình tự hoặc bố trí khoảng thời gian chuyển tiếp phù hợp."
+      }
+     ],
+     "seconds": 129.3,
+     "startedAt": "2026-12-15T16:58:46.282Z",
+     "endedAt": "2026-12-15T17:00:55.610Z",
+     "promptChars": 3959,
+     "usage": {
+      "inputTokens": 12440,
+      "outputTokens": 18643,
+      "thinkingTokens": 17002,
+      "cacheReadTokens": 0,
+      "totalTokens": 31083,
+      "durationSeconds": 126.7158625,
+      "numTurns": 1
+     }
+    },
+    "style": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "*Bình Minh, ngày 9 tháng 12 năm 2026*",
+       "problem": "Theo quy chuẩn trình bày văn bản hành chính (Nghị định 30/2020/NĐ-CP), số thể hiện ngày nhỏ hơn 10 phải ghi thêm số 0 ở trước (\"ngày 09\", không ghi \"ngày 9\").",
+       "replacement": "*Bình Minh, ngày 09 tháng 12 năm 2026*"
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Ngày hội tổ chức vui tươi, an toàn, tiết kiệm; không gây ảnh hưởng đến sinh hoạt của nhân dân.",
+       "problem": "Diễn đạt \"Ngày hội tổ chức...\" thiếu từ \"được\" để biểu thị nghĩa bị động, khiến cấu trúc ngữ pháp chưa chặt chẽ trong văn bản hành chính.",
+       "replacement": "2. Ngày hội được tổ chức vui tươi, an toàn, tiết kiệm; không gây ảnh hưởng đến sinh hoạt của nhân dân."
+      },
+      {
+       "severity": "note",
+       "quote": "- 06h30 - 07h30: Giải chạy việt dã 3 km;\n- 07h30 - 08h00: Lễ khai mạc tại sân khấu chính;\n- 08h00 - 11h30: Phiên chợ nông sản, trò chơi dân gian, tặng quà thiếu nhi;\n- 09h00 - 10h30: Giao lưu văn nghệ tại sân khấu chính;\n- 10h00 - 11h00: Lễ trao giải các nội dung thi đấu tại sân khấu chính;\n- 11h30: Bế mạc.",
+       "problem": "Cách ghi thời gian dùng chữ viết tắt \"h\" (06h30, 07h30...) mang tính thông dụng, chưa chuẩn mực trong văn phong hành chính; nên ghi đầy đủ bằng chữ \"giờ\".",
+       "replacement": "- 06 giờ 30 - 07 giờ 30: Giải chạy việt dã 3 km;\n- 07 giờ 30 - 08 giờ 00: Lễ khai mạc tại sân khấu chính;\n- 08 giờ 00 - 11 giờ 30: Phiên chợ nông sản, trò chơi dân gian, tặng quà thiếu nhi;\n- 09 giờ 00 - 10 giờ 30: Giao lưu văn nghệ tại sân khấu chính;\n- 10 giờ 00 - 11 giờ 00: Lễ trao giải các nội dung thi đấu tại sân khấu chính;\n- 11 giờ 30: Bế mạc."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "5. Hỗ trợ lực lượng bảo đảm: 12 người × 100.000 đồng/người = 1.200.000 đồng.",
+       "problem": "Cụm từ \"lực lượng bảo đảm\" bị cụt, thiếu bổ ngữ (chưa rõ bảo đảm nội dung gì) và chưa thống nhất cách gọi với câu dẫn phía trên (\"lực lượng làm nhiệm vụ\") và mục V.3 (\"Lực lượng bảo đảm an ninh, trật tự, giao thông\").",
+       "replacement": "5. Hỗ trợ lực lượng bảo đảm an ninh, trật tự, giao thông: 12 người × 100.000 đồng/người = 1.200.000 đồng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Đoàn Thanh niên, Hội Liên hiệp Phụ nữ xã phụ trách trò chơi dân gian, tặng quà thiếu nhi.",
+       "problem": "Văn phong hành chính chưa phù hợp: Đoàn Thanh niên và Hội Liên hiệp Phụ nữ xã là tổ chức chính trị - xã hội, không phải bộ phận trực thuộc UBND xã, nên cần dùng từ ngữ mang tính đề nghị phối hợp thay vì giao việc trực tiếp.",
+       "replacement": "2. Đề nghị Đoàn Thanh niên, Hội Liên hiệp Phụ nữ xã phối hợp phụ trách trò chơi dân gian, tặng quà thiếu nhi."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Yêu cầu các bộ phận, các thôn, hợp tác xã nghiêm túc thực hiện./.",
+       "problem": "Văn phong hành chính chưa phù hợp khi dùng từ \"Yêu cầu\" mang tính mệnh lệnh hành chính đối với các hợp tác xã; nên tách riêng \"Yêu cầu\" đối với các bộ phận, các thôn và \"đề nghị\" phối hợp đối với các đoàn thể, hợp tác xã.",
+       "replacement": "Yêu cầu các bộ phận chuyên môn, các thôn nghiêm túc thực hiện; đề nghị Đoàn Thanh niên, Hội Liên hiệp Phụ nữ xã và các hợp tác xã phối hợp triển khai thực hiện./."
+      }
+     ],
+     "seconds": 113.2,
+     "startedAt": "2026-12-15T16:59:37.957Z",
+     "endedAt": "2026-12-15T17:01:31.130Z",
+     "promptChars": 3878,
+     "usage": {
+      "inputTokens": 12408,
+      "outputTokens": 16389,
+      "thinkingTokens": 15309,
+      "cacheReadTokens": 0,
+      "totalTokens": 28797,
+      "durationSeconds": 110.4300831,
+      "numTurns": 1
+     }
+    },
+    "budget": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "3. Quà thiếu nhi: 200 suất × 25.000 đồng/suất = 5.000.000 đồng.",
+       "problem": "Đơn giá quà thiếu nhi 25.000 đồng/suất vượt định mức tối đa 20.000 đồng/suất theo Quy chế chi tiêu nội bộ của UBND xã nêu ngay ở đầu Mục IV (vượt 5.000 đồng/suất, tổng vượt 1.000.000 đồng). Nếu tính đúng mức trần 20.000 đồng/suất thì thành tiền là 200 suất × 20.000 đồng/suất = 4.000.000 đồng (khi đó tổng kinh phí dự kiến giảm xuống còn 18.200.000 đồng).",
+       "replacement": "3. Quà thiếu nhi: 200 suất × 20.000 đồng/suất = 4.000.000 đồng."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "Tổng kinh phí dự kiến: 19.200.000 đồng. Nguồn kinh phí: ngân sách xã bố trí 12.000.000 đồng (chiếm 60%), vận động xã hội hóa 7.200.000 đồng (chiếm 40%).",
+       "problem": "Tỷ lệ phần trăm cơ cấu nguồn kinh phí tính sai so với tổng 19.200.000 đồng (tổng 5 khoản: 4.000.000 + 3.000.000 + 5.000.000 + 6.000.000 + 1.200.000 = 19.200.000 đồng): ngân sách xã 12.000.000 / 19.200.000 = 62,5% (không phải 60%; 60% là 11.520.000 đồng), vận động xã hội hóa 7.200.000 / 19.200.000 = 37,5% (không phải 40%; 40% là 7.680.000 đồng). Ngoài ra, nếu điều chỉnh mục 3 (Quà thiếu nhi) về đúng mức trần 20.000 đồng/suất thì tổng kinh phí dự kiến còn 18.200.000 đồng, cần tính lại đồng bộ số tiền và tỷ lệ các nguồn kinh phí."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Sân khấu, âm thanh, ánh sáng: 4.000.000 đồng.",
+       "problem": "Khoản chi ghi trọn gói 4.000.000 đồng nhưng thiếu căn cứ tính toán: không tách rõ đơn giá, quy cách/khối lượng từng hạng mục (sân khấu, âm thanh, ánh sáng) và không nêu báo giá tham khảo hay cơ sở định giá. Ngoài ra, sự kiện diễn ra ngoài trời vào ban ngày (06h30 - 11h30) nên cần xem xét, làm rõ sự cần thiết của hạng mục ánh sáng."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "4. Giải thưởng các nội dung thi đấu và giải chạy: 6.000.000 đồng.",
+       "problem": "Khoản chi lớn nhất trong dự toán (6.000.000 đồng) được ghi gộp trọn gói, thiếu căn cứ: không nêu cơ cấu số lượng giải, đơn giá từng hạng giải và không dẫn văn bản quy định mức chi giải thưởng (Quy chế chi tiêu nội bộ dẫn ở đầu Mục IV không nêu định mức giải thưởng). Đồng thời, ngoài giải chạy việt dã 3 km, nội dung kế hoạch chưa nêu rõ \"các nội dung thi đấu\" được trao giải gồm những nội dung cụ thể nào."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "5. Hỗ trợ lực lượng bảo đảm: 12 người × 100.000 đồng/người = 1.200.000 đồng.",
+       "problem": "Một số nội dung, hoạt động và lực lượng có trong kế hoạch nhưng chưa có khoản chi tương ứng trong dự toán (hoặc chưa ghi rõ đơn vị tự bảo đảm/không phát sinh chi phí): (1) chi phí tổ chức giải chạy việt dã 3 km cho 120 vận động viên như nước uống, số báo danh, đánh dấu lộ trình, trọng tài (dự toán mới chỉ có tiền giải thưởng); (2) dụng cụ, vật tư tổ chức trò chơi dân gian (Mục III, V.2); (3) chi phí tổ chức/bồi dưỡng cho chương trình giao lưu văn nghệ (Mục III); (4) chi phí phục vụ chung cho quy mô 1.500 lượt người và 20 gian hàng nông sản, ẩm thực như trang trí khánh tiết/phông nền khai mạc, điện nước, vệ sinh môi trường; (5) hỗ trợ các lực lượng làm nhiệm vụ khác ngoài 12 người bảo đảm ANTT (như Đoàn Thanh niên, Hội LHPN, Ban tổ chức)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Nguồn kinh phí: ngân sách xã bố trí 12.000.000 đồng (chiếm 60%), vận động xã hội hóa 7.200.000 đồng (chiếm 40%).",
+       "problem": "Nguồn kinh phí thiếu căn cứ và phân định chi tiết: chưa nêu rõ khoản chi nào sử dụng từ ngân sách xã, khoản chi nào từ nguồn vận động xã hội hóa (cần thiết cho việc áp định mức và thanh quyết toán); chưa nêu cụ thể nguồn/mục chi trong dự toán ngân sách xã và cơ sở bảo đảm khả năng huy động 7.200.000 đồng xã hội hóa."
+      },
+      {
+       "severity": "note",
+       "quote": "2. Lều bạt gian hàng: 20 gian × 150.000 đồng/gian = 3.000.000 đồng.",
+       "problem": "Phép tính 20 gian × 150.000 đồng/gian = 3.000.000 đồng là đúng và khớp quy mô 20 gian hàng, nhưng chưa nêu căn cứ xác định đơn giá thuê 150.000 đồng/gian (báo giá tham khảo, quy cách/kích thước lều bạt)."
+      }
+     ],
+     "seconds": 113.1,
+     "startedAt": "2026-12-15T17:00:55.612Z",
+     "endedAt": "2026-12-15T17:02:48.694Z",
+     "promptChars": 4366,
+     "usage": {
+      "inputTokens": 12552,
+      "outputTokens": 17659,
+      "thinkingTokens": 16146,
+      "cacheReadTokens": 0,
+      "totalTokens": 30211,
+      "durationSeconds": 110.0892788,
+      "numTurns": 1
+     }
+    },
+    "risk": {
+     "findings": [
+      {
+       "severity": "must_fix",
+       "quote": "- 09h00 - 10h30: Giao lưu văn nghệ tại sân khấu chính;\n- 10h00 - 11h00: Lễ trao giải các nội dung thi đấu tại sân khấu chính;",
+       "problem": "Trùng lịch tại cùng địa điểm: \"Giao lưu văn nghệ\" (09h00 - 10h30) và \"Lễ trao giải các nội dung thi đấu\" (10h00 - 11h00) chồng lấn nhau 30 phút (10h00 - 10h30) cùng tại sân khấu chính, không thể tổ chức đồng thời. Ngoài ra, nếu \"các nội dung thi đấu\" bao gồm trò chơi dân gian (diễn ra từ 08h00 đến 11h30) thì không thể trao giải lúc 10h00 - 11h00 khi hoạt động chưa kết thúc và chưa có thời gian tổng hợp kết quả."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "- 06h30 - 07h30: Giải chạy việt dã 3 km;\n- 07h30 - 08h00: Lễ khai mạc tại sân khấu chính;",
+       "problem": "Khoảng nghỉ và thời gian chuyển tiếp bằng không: giải chạy việt dã 3 km cho 120 vận động viên kết thúc lúc 07h30 nhưng Lễ khai mạc bắt đầu ngay lúc 07h30, không có thời gian đệm để vận động viên về đích hết, hồi sức, tập trung về sân khấu chính cũng như đón tiếp đại biểu, ổn định tổ chức (cũng chưa có giờ tập trung, khởi động trước 06h30). Tương tự, mốc \"11h30: Bế mạc\" trùng đúng thời điểm kết thúc phiên chợ, trò chơi dân gian, tặng quà (08h00 - 11h30) và không rõ thời lượng bế mạc."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Lực lượng bảo đảm an ninh, trật tự, giao thông gồm 12 người (08 dân quân, 04 công an viên); không bố trí nhân viên y tế trực tại chỗ.",
+       "problem": "Rủi ro nghiêm trọng về an toàn y tế: kế hoạch nêu rõ không bố trí nhân viên y tế trực tại chỗ, trong khi sự kiện có giải chạy việt dã 3 km cho 120 vận động viên (nguy cơ chấn thương, kiệt sức, sự cố tim mạch), quy mô 1.500 lượt người tham dự, 200 em thiếu nhi chơi trò chơi dân gian và các gian hàng ẩm thực. Cần bắt buộc bố trí lực lượng y tế cùng trang thiết bị sơ cấp cứu trực tại chỗ trong suốt thời gian giải chạy và ngày hội."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Lực lượng bảo đảm an ninh, trật tự, giao thông gồm 12 người (08 dân quân, 04 công an viên);",
+       "problem": "Lực lượng bảo đảm an ninh, trật tự, giao thông chỉ có 12 người nhưng phải cùng lúc đảm nhiệm bảo vệ an ninh trật tự cho quy mô 1.500 lượt người tham dự (nhiều trẻ em), 20 gian hàng, điều tiết khu vực để xe và chốt chặn, phân luồng giao thông dọc tuyến đường chạy việt dã 3 km cho 120 vận động viên. Số lượng nhân sự này có rủi ro không đủ phân bố tại các chốt/khu vực; đồng thời kế hoạch chưa nêu phương án phân luồng giao thông, bảo vệ đường chạy và chống ùn tắc."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "**V. TỔ CHỨC THỰC HIỆN**\n\n1. Văn phòng UBND xã chủ trì, chuẩn bị sân khấu, âm thanh, ánh sáng, lều bạt; phân bổ vị trí gian hàng.\n\n2. Đoàn Thanh niên, Hội Liên hiệp Phụ nữ xã phụ trách trò chơi dân gian, tặng quà thiếu nhi.",
+       "problem": "Thiếu phân công đầu mối phụ trách cho nhiều phần việc quan trọng: (1) tổ chức, trọng tài, tiếp nước và tổng hợp thành tích giải chạy việt dã 3 km (120 vận động viên); (2) tổ chức, điều phối giao lưu văn nghệ, lễ khai mạc, lễ trao giải và bế mạc; (3) huy động hộ/HTX, quản lý vận hành và giám sát an toàn thực phẩm tại 20 gian hàng nông sản, ẩm thực (Văn phòng UBND xã mới chỉ chuẩn bị lều bạt và phân bổ vị trí); (4) vệ sinh môi trường, thu gom rác thải; (5) đầu mối vận động xã hội hóa 7.200.000 đồng. Ngoài ra, mục V.2 giao chung hai đoàn thể nhưng chưa phân định rõ đơn vị chủ trì từng việc và số nhân sự huy động."
+      },
+      {
+       "severity": "must_fix",
+       "quote": "3. Quy mô: dự kiến 1.500 lượt người tham dự; 20 gian hàng nông sản, ẩm thực; 200 em thiếu nhi được nhận quà; giải chạy việt dã 3 km cho 120 vận động viên.",
+       "problem": "Thiếu phương án phòng cháy chữa cháy (PCCC), an toàn điện và an toàn vệ sinh thực phẩm: sự kiện tập trung đông người (1.500 lượt người, nhiều thiếu nhi), có 20 gian hàng nông sản, ẩm thực sử dụng lều bạt (tiềm ẩn nguy cơ cháy nổ từ nguồn nhiệt/đun nấu và mất an toàn thực phẩm) cùng hệ thống sân khấu, âm thanh, ánh sáng ngoài trời, nhưng kế hoạch chưa quy định trang bị phương tiện PCCC tại chỗ, kiểm tra an toàn điện hay kiểm soát vệ sinh an toàn thực phẩm."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "2. Địa điểm: Sân Nhà văn hóa trung tâm xã (ngoài trời).",
+       "problem": "Thiếu thông tin vận hành địa điểm: chưa đánh giá sức chứa của sân Nhà văn hóa so với 1.500 lượt người, 20 gian hàng, sân khấu chính và khu trò chơi dân gian; chưa có sơ đồ bố trí mặt bằng, lối ra vào, lối thoát hiểm, chỗ để xe (dễ gây ùn tắc, ảnh hưởng sinh hoạt nhân dân trái với yêu cầu tại mục I.2) cũng như hạ tầng điện, nước, nhà vệ sinh. Đồng thời, giải chạy việt dã 3 km cho 120 vận động viên chưa xác định lộ trình/cung đường chạy, điểm xuất phát và đích đến."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "1. Thời gian: Chủ nhật, ngày 27 tháng 12 năm 2026.",
+       "problem": "Chưa quy định thời gian vào địa điểm để lắp dựng sân khấu, âm thanh, ánh sáng, 20 lều bạt, chạy thử kỹ thuật, bàn giao mặt bằng cho các gian hàng tập kết hàng hóa trước giờ khai hội (06h30) và thời gian tháo dỡ, thu dọn, vệ sinh hoàn trả mặt bằng sau bế mạc (11h30)."
+      },
+      {
+       "severity": "should_fix",
+       "quote": "Sân Nhà văn hóa trung tâm xã (ngoài trời).",
+       "problem": "Thiếu phương án ứng phó thời tiết xấu và phương án dự phòng cho các hạng mục quan trọng: sự kiện tổ chức hoàn toàn ngoài trời vào cuối tháng 12 (27/12/2026) và giải chạy bắt đầu lúc 06h30 sáng, nhưng không có phương án xử lý khi gặp mưa, gió lớn hoặc thời tiết bất lợi (nguy cơ mất an toàn điện sân khấu, tốc/đổ lều bạt, ảnh hưởng sức khỏe thiếu nhi và vận động viên). Kế hoạch cũng thiếu địa điểm dự phòng trong nhà, nguồn điện dự phòng cho sân khấu/âm thanh/ánh sáng và phương án điều chỉnh/hoãn giải chạy nếu thời tiết không bảo đảm."
+      },
+      {
+       "severity": "note",
+       "quote": "Tổng kinh phí dự kiến: 19.200.000 đồng. Nguồn kinh phí: ngân sách xã bố trí 12.000.000 đồng (chiếm 60%), vận động xã hội hóa 7.200.000 đồng (chiếm 40%).",
+       "problem": "Rủi ro tiến độ nguồn lực và thiếu phương án dự phòng kinh phí: nguồn vận động xã hội hóa chiếm phần lớn trong tổng dự toán (7.200.000 đồng trên 19.200.000 đồng) trong khi từ ngày 14/12/2026 đến ngày tổ chức 27/12/2026 chỉ còn 13 ngày, nhưng kế hoạch không có mốc chốt huy động và phương án dự phòng (điều chỉnh quy mô hoặc bổ sung nguồn thay thế) nếu không vận động đủ kinh phí kịp tiến độ."
+      }
+     ],
+     "seconds": 110.8,
+     "startedAt": "2026-12-15T17:01:31.132Z",
+     "endedAt": "2026-12-15T17:03:21.906Z",
+     "promptChars": 4440,
+     "usage": {
+      "inputTokens": 12573,
+      "outputTokens": 15898,
+      "thinkingTokens": 13873,
+      "cacheReadTokens": 0,
+      "totalTokens": 28471,
+      "durationSeconds": 107.9972476,
+      "numTurns": 1
+     }
+    }
+   },
+   "startedAt": "2026-12-15T16:57:29.832Z",
+   "chair": {
+    "raw": {
+     "priorities": [
+      {
+       "action": "Bỏ quy định không bố trí nhân viên y tế và bổ sung bắt buộc lực lượng y tế cùng trang thiết bị sơ cấp cứu trực tại chỗ trong suốt thời gian diễn ra sự kiện.",
+       "findingId": "risk-3"
+      },
+      {
+       "action": "Bổ sung phương án bảo đảm phòng cháy chữa cháy tại chỗ, an toàn điện cho hệ thống sân khấu ngoài trời và kiểm soát an toàn vệ sinh thực phẩm tại 20 gian hàng nông sản, ẩm thực.",
+       "findingId": "risk-6"
+      },
+      {
+       "action": "Xác định rõ đơn vị chủ trì chỉ huy, điều phối lực lượng 12 người bảo đảm an ninh, trật tự, giao thông (Công an xã, Ban Chỉ huy Quân sự xã) để bảo đảm tính đồng bộ với yêu cầu tổ chức an toàn.",
+       "findingId": "content-4"
+      },
+      {
+       "action": "Điều chỉnh khung giờ chương trình để chấm dứt tình trạng trùng 30 phút tại sân khấu chính giữa giao lưu văn nghệ và lễ trao giải, đồng thời bố trí lễ trao giải sau khi các nội dung thi đấu kết thúc.",
+       "findingId": "content-1"
+      },
+      {
+       "action": "Điều chỉnh đơn giá quà thiếu nhi về đúng mức trần tối đa theo Quy chế chi tiêu nội bộ của UBND xã hoặc nêu rõ căn cứ chi phần chênh lệch từ nguồn hợp pháp ngoài ngân sách nếu được phép.",
+       "findingId": "budget-1"
+      },
+      {
+       "action": "Tính toán lại tổng kinh phí dự kiến, mức bố trí và tỷ lệ phần trăm chính xác của từng nguồn kinh phí sau khi hiệu chỉnh các khoản dự toán.",
+       "findingId": "budget-2"
+      },
+      {
+       "action": "Bổ sung phân công rõ đơn vị chủ trì và phối hợp cho các nhiệm vụ trọng tâm còn bỏ trống gồm giải chạy việt dã 3 km, giao lưu văn nghệ và điều hành sân khấu, quản lý 20 gian hàng và sản phẩm OCOP, an toàn thực phẩm, PCCC và vệ sinh môi trường.",
+       "findingId": "content-5"
+      },
+      {
+       "action": "Chỉnh sửa cách ghi ngày ban hành nhỏ hơn 10 bằng việc bổ sung chữ số 0 ở phía trước theo đúng quy định của Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-1"
+      },
+      {
+       "action": "Bổ sung khung giờ tập trung, khởi động trước giải chạy và bố trí khoảng thời gian chuyển tiếp hợp lý giữa các mốc chương trình, đặc biệt giữa kết thúc giải chạy với lễ khai mạc và trước giờ bế mạc.",
+       "findingId": "risk-2"
+      },
+      {
+       "action": "Bổ sung đánh giá sức chứa địa điểm, sơ đồ bố trí mặt bằng, lối thoát hiểm, khu vực để xe, hạ tầng điện nước vệ sinh và xác định cụ thể cung đường tổ chức giải chạy việt dã 3 km.",
+       "findingId": "risk-7"
+      },
+      {
+       "action": "Xây dựng phương án ứng phó thời tiết xấu cuối tháng 12 kèm phương án dự phòng địa điểm và kỹ thuật nhằm bảo đảm an toàn điện sân khấu, lều bạt, thiếu nhi và vận động viên.",
+       "findingId": "risk-9"
+      },
+      {
+       "action": "Quy định cụ thể thời gian lắp dựng, chạy thử kỹ thuật, bàn giao mặt bằng cho các gian hàng trước giờ khai hội và thời gian tháo dỡ, vệ sinh hoàn trả mặt bằng sau bế mạc.",
+       "findingId": "risk-8"
+      },
+      {
+       "action": "Làm rõ danh mục các nội dung thi đấu được trao giải, lập chi tiết cơ cấu số lượng giải, mức thưởng từng hạng và nêu căn cứ pháp lý áp dụng cho khoản chi giải thưởng.",
+       "findingId": "budget-4"
+      },
+      {
+       "action": "Tách rõ quy cách, khối lượng, báo giá tham khảo làm căn cứ định giá khoản chi sân khấu, âm thanh, ánh sáng và rà soát sự cần thiết của hạng mục ánh sáng do sự kiện diễn ra ban ngày.",
+       "findingId": "budget-3"
+      },
+      {
+       "action": "Rà soát bổ sung dự toán hoặc ghi rõ nguồn tự bảo đảm đối với các chi phí vận hành còn thiếu như vật tư và hậu cần giải chạy 3 km, dụng cụ trò chơi dân gian, y tế trực và PCCC.",
+       "findingId": "budget-5"
+      },
+      {
+       "action": "Phân định rõ khoản chi sử dụng từ ngân sách xã và khoản chi từ nguồn vận động xã hội hóa, đồng thời nêu cụ thể mục chi trong dự toán ngân sách xã và cơ sở bảo đảm khả năng huy động xã hội hóa.",
+       "findingId": "budget-6"
+      },
+      {
+       "action": "Phân định rõ đơn vị chủ trì, đơn vị phối hợp giữa Đoàn Thanh niên và Hội Liên hiệp Phụ nữ xã trong từng phần việc, kèm đầu mối lập danh sách 200 em thiếu nhi nhận quà.",
+       "findingId": "content-7"
+      },
+      {
+       "action": "Đánh giá lại quy mô lực lượng 12 người bảo đảm an ninh, trật tự, giao thông và bổ sung phương án phân công chốt trực, phân luồng giao thông dọc tuyến đường chạy 3 km và khu vực để xe.",
+       "findingId": "risk-4"
+      },
+      {
+       "action": "Bổ sung mốc thời hạn hoàn thành cụ thể cho từng nhóm nhiệm vụ chuẩn bị trước ngày 27/12/2026 (chốt danh sách gian hàng, thiếu nhi, vận động viên, vận động kinh phí, lắp đặt cơ sở vật chất) và thời hạn thanh quyết toán sau sự kiện.",
+       "findingId": "content-6"
+      },
+      {
+       "action": "Điều chỉnh cách diễn đạt đối với Đoàn Thanh niên và Hội Liên hiệp Phụ nữ xã từ giao việc trực tiếp sang đề nghị phối hợp cho phù hợp vị trí pháp lý và văn phong hành chính.",
+       "findingId": "style-5"
+      },
+      {
+       "action": "Tách bạch câu kết thành yêu cầu nghiêm túc thực hiện đối với các bộ phận chuyên môn, các thôn và đề nghị phối hợp đối với các đoàn thể, hợp tác xã.",
+       "findingId": "style-6"
+      },
+      {
+       "action": "Rà soát và thống nhất tên gọi đầy đủ của lực lượng bảo đảm an ninh, trật tự, giao thông giữa phần dự toán kinh phí và phần tổ chức thực hiện.",
+       "findingId": "style-4"
+      },
+      {
+       "action": "Bổ sung từ biểu thị nghĩa bị động trong câu nêu yêu cầu tổ chức ngày hội để bảo đảm cấu trúc ngữ pháp hành chính chặt chẽ.",
+       "findingId": "style-2"
+      },
+      {
+       "action": "Bổ sung mốc chốt tiến độ vận động xã hội hóa và phương án dự phòng kinh phí hoặc điều chỉnh quy mô phòng trường hợp không huy động đủ nguồn lực trong 13 ngày còn lại trước sự kiện.",
+       "findingId": "risk-10"
+      },
+      {
+       "action": "Bổ sung Công an xã, Ban Chỉ huy Quân sự xã và đơn vị y tế được phân công vào phần Nơi nhận theo đúng quy định của Nghị định 30/2020/NĐ-CP.",
+       "findingId": "format-2"
+      },
+      {
+       "action": "Bổ sung quy cách, kích thước và căn cứ xác định đơn giá thuê cho hạng mục lều bạt gian hàng.",
+       "findingId": "budget-7"
+      },
+      {
+       "action": "Chuẩn hóa cách ghi các mốc thời gian trong chương trình theo văn phong hành chính, thay chữ viết tắt bằng cách viết đầy đủ.",
+       "findingId": "style-3"
+      }
+     ],
+     "reason": "Dự thảo kế hoạch có mục tiêu, quy mô và khung nội dung cơ bản phù hợp, nhưng chưa thể ban hành ngay vì còn nhiều lỗi bắt buộc phải sửa về an toàn, ngân sách, lịch trình, phân công thực hiện và thể thức. Cụ thể, văn bản cần khắc phục ngay rủi ro nghiêm trọng khi không bố trí y tế trực tại chỗ và chưa xác định đơn vị chỉ huy lực lượng an ninh (risk-3, content-4), thiếu phương án PCCC, an toàn điện và an toàn thực phẩm (risk-6); xử lý trùng lịch 30 phút tại sân khấu chính và lệch giờ trao giải (content-1, risk-1); điều chỉnh đơn giá quà thiếu nhi vượt trần Quy chế chi tiêu nội bộ và tính lại tỷ lệ cơ cấu nguồn kinh phí bị sai (budget-1, content-2, budget-2, content-3); bổ sung đầu mối chủ trì các nhiệm vụ trọng tâm còn bỏ trống (content-5, risk-5) và sửa lỗi ghi ngày ban hành theo Nghị định 30/2020/NĐ-CP (format-1). Bên cạnh đó, các nội dung nên sửa về vận hành địa điểm, lộ trình giải chạy, thời tiết xấu, chi tiết dự toán, tiến độ chuẩn bị trong 13 ngày còn lại, nơi nhận và văn phong hành chính (risk-2, risk-4, risk-7, risk-8, risk-9, risk-10, content-6, content-7, content-8, content-9, content-10, budget-3, budget-4, budget-5, budget-6, budget-7, style-2, style-3, style-4, style-5, style-6, format-2) cần được hoàn thiện đồng bộ trước khi trình ký; không có cặp góp ý đối lập nào cần phân xử. Ngoài danh sách góp ý, khi hoàn thiện ban hành sau ngày 14/12/2026 cần cập nhật lại ngày ban hành thực tế và bổ sung đơn vị y tế vào phần Nơi nhận tương ứng với việc bố trí nhân viên y tế trực tại chỗ.",
+     "verdict": "approved_with_changes"
+    },
+    "minutes": {
+     "verdict": "approved_with_changes",
+     "reason": "Dự thảo kế hoạch có mục tiêu, quy mô và khung nội dung cơ bản phù hợp, nhưng chưa thể ban hành ngay vì còn nhiều lỗi bắt buộc phải sửa về an toàn, ngân sách, lịch trình, phân công thực hiện và thể thức. Cụ thể, văn bản cần khắc phục ngay rủi ro nghiêm trọng khi không bố trí y tế trực tại chỗ và chưa xác định đơn vị chỉ huy lực lượng an ninh (risk-3, content-4), thiếu phương án PCCC, an toàn điện và an toàn thực phẩm (risk-6); xử lý trùng lịch 30 phút tại sân khấu chính và lệch giờ trao giải (content-1, risk-1); điều chỉnh đơn giá quà thiếu nhi vượt trần Quy chế chi tiêu nội bộ và tính lại tỷ lệ cơ cấu nguồn kinh phí bị sai (budget-1, content-2, budget-2, content-3); bổ sung đầu mối chủ trì các nhiệm vụ trọng tâm còn bỏ trống (content-5, risk-5) và sửa lỗi ghi ngày ban hành theo Nghị định 30/2020/NĐ-CP (format-1). Bên cạnh đó, các nội dung nên sửa về vận hành địa điểm, lộ trình giải chạy, thời tiết xấu, chi tiết dự toán, tiến độ chuẩn bị trong 13 ngày còn lại, nơi nhận và văn phong hành chính (risk-2, risk-4, risk-7, risk-8, risk-9, risk-10, content-6, content-7, content-8, content-9, content-10, budget-3, budget-4, budget-5, budget-6, budget-7, style-2, style-3, style-4, style-5, style-6, format-2) cần được hoàn thiện đồng bộ trước khi trình ký; không có cặp góp ý đối lập nào cần phân xử. Ngoài danh sách góp ý, khi hoàn thiện ban hành sau ngày 14/12/2026 cần cập nhật lại ngày ban hành thực tế và bổ sung đơn vị y tế vào phần Nơi nhận tương ứng với việc bố trí nhân viên y tế trực tại chỗ.",
+     "priorities": [
+      {
+       "findingId": "risk-3",
+       "action": "Bỏ quy định không bố trí nhân viên y tế và bổ sung bắt buộc lực lượng y tế cùng trang thiết bị sơ cấp cứu trực tại chỗ trong suốt thời gian diễn ra sự kiện."
+      },
+      {
+       "findingId": "risk-6",
+       "action": "Bổ sung phương án bảo đảm phòng cháy chữa cháy tại chỗ, an toàn điện cho hệ thống sân khấu ngoài trời và kiểm soát an toàn vệ sinh thực phẩm tại 20 gian hàng nông sản, ẩm thực."
+      },
+      {
+       "findingId": "content-4",
+       "action": "Xác định rõ đơn vị chủ trì chỉ huy, điều phối lực lượng 12 người bảo đảm an ninh, trật tự, giao thông (Công an xã, Ban Chỉ huy Quân sự xã) để bảo đảm tính đồng bộ với yêu cầu tổ chức an toàn."
+      },
+      {
+       "findingId": "content-1",
+       "action": "Điều chỉnh khung giờ chương trình để chấm dứt tình trạng trùng 30 phút tại sân khấu chính giữa giao lưu văn nghệ và lễ trao giải, đồng thời bố trí lễ trao giải sau khi các nội dung thi đấu kết thúc."
+      },
+      {
+       "findingId": "budget-1",
+       "action": "Điều chỉnh đơn giá quà thiếu nhi về đúng mức trần tối đa theo Quy chế chi tiêu nội bộ của UBND xã hoặc nêu rõ căn cứ chi phần chênh lệch từ nguồn hợp pháp ngoài ngân sách nếu được phép."
+      },
+      {
+       "findingId": "budget-2",
+       "action": "Tính toán lại tổng kinh phí dự kiến, mức bố trí và tỷ lệ phần trăm chính xác của từng nguồn kinh phí sau khi hiệu chỉnh các khoản dự toán."
+      },
+      {
+       "findingId": "content-5",
+       "action": "Bổ sung phân công rõ đơn vị chủ trì và phối hợp cho các nhiệm vụ trọng tâm còn bỏ trống gồm giải chạy việt dã 3 km, giao lưu văn nghệ và điều hành sân khấu, quản lý 20 gian hàng và sản phẩm OCOP, an toàn thực phẩm, PCCC và vệ sinh môi trường."
+      },
+      {
+       "findingId": "format-1",
+       "action": "Chỉnh sửa cách ghi ngày ban hành nhỏ hơn 10 bằng việc bổ sung chữ số 0 ở phía trước theo đúng quy định của Nghị định 30/2020/NĐ-CP."
+      },
+      {
+       "findingId": "risk-2",
+       "action": "Bổ sung khung giờ tập trung, khởi động trước giải chạy và bố trí khoảng thời gian chuyển tiếp hợp lý giữa các mốc chương trình, đặc biệt giữa kết thúc giải chạy với lễ khai mạc và trước giờ bế mạc."
+      },
+      {
+       "findingId": "risk-7",
+       "action": "Bổ sung đánh giá sức chứa địa điểm, sơ đồ bố trí mặt bằng, lối thoát hiểm, khu vực để xe, hạ tầng điện nước vệ sinh và xác định cụ thể cung đường tổ chức giải chạy việt dã 3 km."
+      },
+      {
+       "findingId": "risk-9",
+       "action": "Xây dựng phương án ứng phó thời tiết xấu cuối tháng 12 kèm phương án dự phòng địa điểm và kỹ thuật nhằm bảo đảm an toàn điện sân khấu, lều bạt, thiếu nhi và vận động viên."
+      },
+      {
+       "findingId": "risk-8",
+       "action": "Quy định cụ thể thời gian lắp dựng, chạy thử kỹ thuật, bàn giao mặt bằng cho các gian hàng trước giờ khai hội và thời gian tháo dỡ, vệ sinh hoàn trả mặt bằng sau bế mạc."
+      }
+     ],
+     "droppedPriorities": 15
+    },
+    "seconds": 156.6,
+    "startedAt": "2026-12-15T17:03:21.908Z",
+    "endedAt": "2026-12-15T17:05:58.525Z",
+    "usage": {
+     "inputTokens": 17238,
+     "outputTokens": 21918,
+     "thinkingTokens": 19846,
+     "cacheReadTokens": 0,
+     "totalTokens": 39156,
+     "durationSeconds": 154.111135,
+     "numTurns": 1
+    }
+   },
+   "endedAt": "2026-12-15T17:05:58.527Z",
+   "seconds": 508.7
+  }
+ }
+}

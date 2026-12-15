@@ -221,7 +221,7 @@ interface Unit {
 }
 
 function unitsFor(o: RunEvalOptions): Unit[] {
-  const pick = (c: { id: string }): boolean => !o.only || o.only.includes(c.id)
+  const pick = (c: { id: string }): boolean => !o.only?.length || o.only.includes(c.id)
   if (o.config === 'incident') {
     return (o.incidents ?? []).flatMap((inc) => {
       const base = o.cases.find((c) => c.id === inc.appliesTo)
