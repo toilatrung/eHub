@@ -8,9 +8,15 @@ import {
   ExternalLink,
   Globe,
   Loader2,
-  Search
+  Search,
+  Hand,
+  Bot,
+  Sparkles,
+  ChevronRight,
+  Trash2
 } from 'lucide-react'
 import { useAppStore } from '../../stores/useAppStore'
+import { useBrowserStore } from '../../stores/useBrowserStore'
 
 interface WebBrowserTabProps {
   isLight: boolean
@@ -51,6 +57,20 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
   const browserUrl = useAppStore((s) => s.browserUrl)
   const setBrowserUrl = useAppStore((s) => s.setBrowserUrl)
   const browserActivity = useAppStore((s) => s.browserActivity)
+  const steps = useBrowserStore((s) => s.steps)
+  const control = useBrowserStore((s) => s.control)
+  const controlReason = useBrowserStore((s) => s.controlReason)
+  const effects = useBrowserStore((s) => s.effects)
+  const requestControl = useBrowserStore((s) => s.requestControl)
+  const setEffects = useBrowserStore((s) => s.setEffects)
+  const clearSteps = useBrowserStore((s) => s.clearSteps)
+  const timelineRef = useRef<HTMLDivElement | null>(null)
+
+  // Dòng thời gian luôn cuộn tới bước mới nhất.
+  useEffect(() => {
+    const el = timelineRef.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [steps.length])
 
   const webviewRef = useRef<ElectronWebViewElement | null>(null)
   const [addressInput, setAddressInput] = useState(browserUrl || '')
@@ -209,6 +229,38 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
 
         <button
           type="button"
+          onClick={() => requestControl(control === 'ai' ? 'user' : 'ai')}
+          title={
+            control === 'ai'
+              ? 'AI tạm dừng thao tác để bạn tự làm trên trang này'
+              : 'Cho AI tiếp tục điều khiển trình duyệt'
+          }
+          className={`press flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-[11.5px] font-medium ${
+            control === 'ai'
+              ? 'border-line text-muted hover:bg-sunken hover:text-ink'
+              : 'border-brand/40 bg-brand-soft text-brand'
+          }`}
+        >
+          {control === 'ai' ? <Hand className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+          <span>{control === 'ai' ? 'Tôi tự thao tác' : 'Trả quyền cho AI'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setEffects(!effects)}
+          aria-pressed={effects}
+          title={
+            effects
+              ? 'Đang hiện con trỏ AI, khung tô sáng và gõ từng ký tự — bấm để tắt cho chạy nhanh'
+              : 'Hiệu ứng AI đang tắt — bấm để bật con trỏ, khung tô sáng và gõ từng ký tự'
+          }
+          className={`press flex h-7 w-7 items-center justify-center rounded-md hover:bg-sunken ${
+            effects ? 'text-brand' : 'text-faint'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
           disabled={!currentUrl}
           onClick={() => currentUrl && void window.googleAI.openExternalUrl(currentUrl)}
           title="Mở trang này bằng trình duyệt ngoài"
@@ -222,6 +274,58 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
         <div className="flex shrink-0 items-center gap-2 border-b border-brand/20 bg-brand-soft px-3 py-1.5 text-[12px] text-brand">
           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
           <span className="min-w-0 flex-1 truncate font-medium">AI {browserActivity.label.charAt(0).toLowerCase() + browserActivity.label.slice(1)}</span>
+        </div>
+      )}
+
+      {control === 'user' && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[12px] text-amber-600">
+          <Hand className="h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0 flex-1 truncate font-medium">
+            {controlReason === 'user-input'
+              ? 'Bạn vừa thao tác trên trang — AI đã tạm dừng.'
+              : 'AI đang tạm dừng — bạn tự thao tác.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => requestControl('ai')}
+            className="press shrink-0 rounded-md bg-brand px-2 py-0.5 text-[11.5px] font-semibold text-white hover:opacity-90"
+          >
+            Trả quyền cho AI
+          </button>
+        </div>
+      )}
+
+      {steps.length > 0 && (
+        <div className="flex shrink-0 items-center gap-1 border-b border-line px-2 py-1">
+          <div
+            ref={timelineRef}
+            className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto whitespace-nowrap [scrollbar-width:none]"
+            aria-label="Dòng thời gian tra cứu"
+          >
+            {steps.map((step, i) => (
+              <span key={step.id} className="inline-flex shrink-0 items-center">
+                {i > 0 && <ChevronRight className="h-3 w-3 text-faint" />}
+                <button
+                  type="button"
+                  onClick={() => navigateTo(step.url)}
+                  title={`Quay lại trang này: ${step.url}`}
+                  className={`press rounded px-1.5 py-0.5 text-[11.5px] hover:bg-sunken hover:text-brand ${
+                    i === steps.length - 1 ? 'font-semibold text-ink' : 'text-muted'
+                  }`}
+                >
+                  {step.label}
+                </button>
+              </span>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={clearSteps}
+            title="Xóa dòng thời gian"
+            className="press flex h-5 w-5 shrink-0 items-center justify-center rounded text-faint hover:bg-sunken hover:text-ink"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
         </div>
       )}
 

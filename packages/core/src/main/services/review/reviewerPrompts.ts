@@ -23,7 +23,7 @@ const ROLES: Record<ReviewerId, { task: string; tools: string }> = {
     tools: 'Không dùng công cụ nào.'
   },
   legal: {
-    task: 'Kiểm tra CĂN CỨ PHÁP LÝ: từng văn bản được viện dẫn có đúng số, ký hiệu, ngày, cơ quan ban hành, tên gọi và còn hiệu lực không. Mỗi góp ý phải kèm sourceUrl là địa chỉ trang gốc (https) xuất hiện trong kết quả tìm kiếm, không tự ghép địa chỉ; KHÔNG dùng link chuyển hướng của công cụ tìm kiếm (vertexaisearch.cloud.google.com); không có địa chỉ trang gốc thì vẫn nêu nhưng để trống sourceUrl.',
+    task: 'Kiểm tra CĂN CỨ PHÁP LÝ: từng văn bản được viện dẫn có đúng số, ký hiệu, ngày, cơ quan ban hành, tên gọi và còn hiệu lực không. Mỗi góp ý kèm sourceUrl: chép NGUYÊN VĂN, đúng từng ký tự, địa chỉ nguồn mà kết quả tìm kiếm trả về cho văn bản đó. Công cụ tìm kiếm thường trả link chuyển hướng dạng https://vertexaisearch.cloud.google.com/grounding-api-redirect/...; cứ chép đúng như vậy, ứng dụng sẽ tự giải ra trang gốc. Không tự ghép, rút gọn hay sửa địa chỉ. Kết quả không có địa chỉ nào thì vẫn nêu góp ý nhưng để trống sourceUrl.',
     tools:
       'Chỉ dùng search_web (không mở được trang). Khi tìm kiếm CHỈ dùng số hiệu và tên văn bản pháp luật; KHÔNG đưa tên người, tên địa phương, số liệu hay câu chữ của dự thảo vào truy vấn.'
   },

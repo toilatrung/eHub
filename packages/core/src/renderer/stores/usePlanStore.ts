@@ -153,6 +153,10 @@ export const usePlanStore = create<PlanState>((set, get) => {
       })
       if (!convId) throw new Error('Không gửi được yêu cầu cho AI.')
       if (plan.conversationId !== convId) mutatePlan(planId, (p) => ({ ...p, conversationId: convId }))
+      // Bấm "Tạm dừng" lúc yêu cầu còn đang gửi đi: lượt vừa bắt đầu phải bị hủy ngay.
+      if (get().stopRequested && useAppStore.getState().streamingConversationIds[convId]) {
+        void window.googleAI.abortConversation(convId)
+      }
 
       const msg = await waitForTurnEnd(convId)
       if (!msg || msg.status !== 'done') {
@@ -322,12 +326,13 @@ export const usePlanStore = create<PlanState>((set, get) => {
       const plan = getPlan(planId)
       const allDone = Boolean(plan && plan.steps.every((s) => s.status === 'done'))
       mutatePlan(planId, (p) => ({ ...p, status: allDone ? 'done' : 'paused' }))
-      set({ runningPlanId: null })
+      set({ runningPlanId: null, stopRequested: false })
     },
 
     pause: () => {
-      set({ stopRequested: true })
       const running = get().runningPlanId
+      if (!running) return // không chạy gì: đừng để cờ dừng treo sang lần chạy sau
+      set({ stopRequested: true })
       const plan = running ? getPlan(running) : undefined
       if (plan?.conversationId) {
         const app = useAppStore.getState()

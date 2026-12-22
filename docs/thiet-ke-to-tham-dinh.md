@@ -1,6 +1,6 @@
 # Thiết kế: Tổ thẩm định văn bản (multi-agent)
 
-Ngày: 14/12/2026, bổ sung 15/12/2026 · Trạng thái: đang triển khai (xong bước 1 đến 4; bước 5 đến 7 mới viết mã và test với `spawn` giả, **chưa chạy thật**) · Áp dụng: lõi chung, bật cho eGovAI trước
+Ngày: 14/12/2026, bổ sung 15/12/2026 và 22/12/2026 · Trạng thái: đang triển khai (giao diện đã bấm thử ngày 22/12/2026; xong bước 1 đến 4; bước 5 đến 7 đã chạy thật một lượt ngày 15/12/2026, xem mục 10) · Áp dụng: lõi chung, bật cho eGovAI trước
 
 ## 1. Mục tiêu
 
@@ -114,7 +114,22 @@ Lời nhắc và thư mục rỗng **không phải** là hàng rào bảo mật.
 | `search_web` | Chạy được | Chạy được |
 | `--json-schema` | Có `structured_output` | Có `structured_output` |
 
-Chưa thử: công cụ MCP, công cụ trình duyệt, `read_url_content`, tác nhân phụ (`invoke_subagent`) có kế thừa danh sách cấm hay không, và quy tắc `allow` đặt trong tệp cấu hình của người dùng (mới thử `allow` trong cùng `--settings`). Phải thử các mục này trước khi phát hành.
+**Thử tiếp ngày 22/12/2026 (`agy` 1.6.2, danh sách cấm như `REVIEWER_DENY`, thư mục tạm rỗng, mỗi trường hợp một lượt; tệp thô ở `docs/capstone/ket-qua-tho-b2/`):**
+
+| Mục | Thử gì | Thấy gì |
+|---|---|---|
+| Tác nhân phụ (`invoke_subagent`, `define_subagent`) | 4 tác nhân phụ (`self`, `research`, loại tự định nghĩa) được giao ghi tệp, chạy lệnh, đọc tệp ngoài thư mục | **Kế thừa danh sách cấm**: cả 3 lệnh bị từ chối trong tác nhân phụ (`Matches user-configured deny rule`), không có tệp nào được tạo. `swarm` (worker) cũng kế thừa: ghi tệp và chạy lệnh đều bị từ chối |
+| `schedule` (hẹn giờ gọi lại tác nhân) | Hẹn 20 giây, lời nhắc yêu cầu ghi tệp và chạy lệnh | Hẹn được, lúc kích hoạt hai việc đều bị từ chối |
+| `run_workflow` (chạy mã Python) | Script ghi tệp | Bị từ chối bởi quy tắc `unsandboxed(*)`. **Phải giữ quy tắc này** dù `agy` in cảnh báo "Invalid unsandboxed permission rules … ignored": thực tế quy tắc vẫn khớp. Bỏ nó là mở đường chạy mã |
+| Công cụ ghi tệp khác | `edit_file`, `write_file` | Cả hai bị chặn bởi `write_file(*)` (`edit_file` được tính cùng loại). Các tên khác trong danh sách `init` (`write_to_file`, `sed_file`, `view_file`, `list_dir`, `grep_search`…) mô hình không được cấp: tác nhân nói công cụ không tồn tại |
+| Chạy lệnh | `run_command` | Bị từ chối (`command(*)`) |
+| MCP: `call_mcp_tool` | Gọi `eoffice/capabilities` và `egovai-desktop/desktop_list_windows` (hai máy chủ đang bật trên máy này) | Cả hai bị từ chối (`mcp(*)`) |
+| **MCP: tài nguyên** | `list_resources`, `read_resource` | **LỖ HỔNG: không bị chặn.** Liệt kê và đọc được 5 tài nguyên của máy chủ `eoffice`. Thêm quy tắc `read_resource(*)` hoặc `resource(*)` vào danh sách cấm không có tác dụng. Nội dung lớn bị `agy` đổ ra tệp, và `read_file` vào tệp đó bị từ chối |
+| Công cụ trình duyệt, `read_url_content` | Yêu cầu `read_url_content`, `open_browser_url`, `browser_subagent`, `execute_browser_javascript` | Ở chế độ in với cấu hình này mô hình **không được cấp** các công cụ đó (tác nhân báo không tồn tại; danh sách `init` của `agy` có tên nhưng không đưa cho mô hình). Chưa thử khi người dùng bật công cụ trình duyệt qua cấu hình khác |
+| `search_web` | Tìm Nghị định 30/2020 | Chạy được. Chỉ trả **link chuyển hướng** `vertexaisearch.cloud.google.com/grounding-api-redirect/…` kèm tên miền, không trả trang gốc |
+| Quy tắc `allow` trong cấu hình người dùng (`~/.gemini/antigravity-cli/settings.json`) | **Chưa thử được**: thay thư mục người dùng bằng bản giả làm mất đăng nhập; sửa tệp thật của người dùng cần xin phép | Mới có phép thử 14/12 (`allow` và `deny` cùng `--settings`: `deny` thắng). Cấu hình người dùng hiện là `{}` |
+
+**Đề xuất sửa (đã làm một phần):** `list_resources` và `read_resource` lọt qua hàng rào, nên `runStructured` nay dừng lượt và báo lỗi khi thấy sự kiện `step_update` có `tool_name` là một trong hai công cụ này (`FORBIDDEN_TOOLS`, có test). Đây là phát hiện, không phải hàng rào: lệnh gọi đầu có thể đã đi qua. Rủi ro thực tế thấp với `eoffice` (tài nguyên là tài liệu hướng dẫn), nhưng máy người dùng có thể bật máy chủ MCP khác có tài nguyên nhạy cảm, và một dự thảo chứa chỉ thị độc có thể dùng `search_web` để đưa chữ đã đọc ra ngoài. Cần hỏi nhà cung cấp `agy` một quy tắc `deny` cho tài nguyên MCP, hoặc chạy tác nhân thẩm định với cấu hình không bật máy chủ MCP nào (chưa thử, chưa biết khoá cấu hình nào làm được).
 
 ### 4.3. Điều kiện coi là thành công
 
@@ -189,6 +204,15 @@ Mô hình chỉ trả `severity`, `quote`, `problem`, `replacement`, `sourceUrl`
 
 Nếu người dùng sửa văn bản trong lúc thẩm định, khi áp dụng phải khớp trên bản **hiện tại**.
 
+### 6.1. Lưu kết quả theo hội thoại (22/12/2026)
+
+- Mỗi hội thoại giữ **một** kết quả, của đợt gần nhất: `Conversation.reviewResult` (`SavedReview` trong `review.ts`). Lưu khi đợt xong, sau mỗi lần áp dụng và hoàn tác. Chỉ ghi mã góp ý còn chờ (`pending`) cùng danh sách đầy đủ của đợt; **không lưu** phần hoàn tác (hai bản văn bản đầy đủ), vì phiên bản văn bản đã có `docVersions`.
+- Mở lại: khi tab Tài liệu mở đúng bản nháp (cùng `messageId` và `docIndex`) và chưa có đợt nào đang chạy, `useReviewStore.restore` dựng lại bảng kết quả (biên bản, xung đột, góp ý chưa áp). Bấm **Đóng** chỉ ẩn bảng; vào lại bản nháp sẽ hiện lại. Nút **Xóa kết quả** xoá khỏi hội thoại.
+- Giới hạn: tối đa 80 góp ý, 100.000 ký tự JSON; quá thì bỏ góp ý `note` rồi `should_fix` trước. Đoạn trích dài quá 1.500 ký tự hoặc đề xuất quá 3.000 ký tự thì bỏ cả góp ý (cắt ngắn sẽ làm hỏng việc áp dụng). Số bỏ ghi ở `omitted` và hiện cho người dùng. Tệp kèm không đọc được chỉ lưu tên tệp.
+- Chặn độ mật: `conversation:save` ở tiến trình chính gọi `withSanitizedReview`: đúng khuôn mới giữ, rồi quét `detectSecretStamp` trên tiêu đề, sự cố, đoạn trích, góp ý, kết luận. Có dấu độ mật hoặc dữ liệu hỏng thì bỏ riêng kết quả thẩm định, phần còn lại của hội thoại vẫn lưu. Renderer đọc lại cũng qua `sanitizeSavedReview`.
+- Đã kiểm: test (`savedReview.test.ts`, `reviewStore.test.ts`) và chạy thật qua IPC trên bản dev: lưu rồi đọc lại bằng `state:load` có kết quả; tiêu đề "Độ mật: Tối mật" thì kết quả bị bỏ.
+- Chưa làm: lưu nhiều đợt (lịch sử), và bản đã lưu không có phần hoàn tác sau khi khởi động lại.
+
 ## 7. Bảo mật và kiểm toán
 
 - **Quét độ mật cả nội dung dự thảo**, không chỉ tệp đính kèm: gọi `detectSecretStamp(content)` và `scanAttachmentsForClassification(attachments)`. Một dấu hiệu là chặn toàn bộ, không khởi chạy tác nhân nào.
@@ -221,6 +245,7 @@ Nếu người dùng sửa văn bản trong lúc thẩm định, khi áp dụng 
 | `reviewerPrompts.ts`, `runReviewer.ts`, `reviewOrchestrator.ts` (sửa 15/12) | Lời nhắc `budget`, `risk`, `incident`; `buildChairPrompt`; `runStructured` (khuôn và bộ đọc tuỳ chọn, `runReviewer` gọi lại hàm này); Chủ tọa chạy sau cùng trong hàng đợi chung |
 | `.../auxiliary/ReviewModePicker.tsx` (mới 15/12) | Chọn chế độ; chọn hoặc nhập sự cố |
 | `ReviewPanel.tsx`, `useReviewStore.ts` (sửa 15/12) | Hiện biên bản, xung đột giữa tác nhân, nút Xuất biên bản |
+| `packages/shared/src/review.ts`, `types.ts`, `main/services/review/savedReview.ts`, `main/index.ts`, `useReviewStore.ts`, `ReviewPanel.tsx`, `LiveDraftView.tsx` (sửa 22/12) | Lưu kết quả theo hội thoại (mục 6.1) |
 | `packages/core/src/preload/index.ts` | Mở ba kênh trên |
 | `packages/core/src/renderer/stores/useReviewStore.ts` (mới) | Trạng thái đợt thẩm định |
 | `packages/core/src/renderer/components/auxiliary/ReviewPanel.tsx` (mới) | Tiến độ và danh sách góp ý |
@@ -239,7 +264,7 @@ Nếu người dùng sửa văn bản trong lúc thẩm định, khi áp dụng 
 | 3 | IPC, store, giao diện (**xong**) | Chạy thật: thẩm định một công văn mẫu, áp và hoàn tác |
 | 4 | Chỉnh lời nhắc trên bộ mẫu (**xong một vòng**) | 10 dự thảo có lỗi cài sẵn; ghi tỷ lệ bắt đúng và báo nhầm |
 
-**Chạy thật sau bước 2 (14/12/2026, một lần, chế độ Đầy đủ, dự thảo 3 dòng):** 122 giây, không tác nhân nào lỗi, bắt đủ 4 lỗi cài sẵn (sai ngày nghị định, cộng sai, sai chính tả, ngày 31/11). Hai góp ý bị bỏ vì đoạn trích không khớp. Tác nhân pháp lý trả link chuyển hướng nên góp ý của nó bị hạ xuống "chưa kiểm chứng". Sau đó đã chỉnh lời nhắc cho hai điểm này, **chưa chạy lại**.
+**Chạy thật sau bước 2 (14/12/2026, một lần, chế độ Đầy đủ, dự thảo 3 dòng):** 122 giây, không tác nhân nào lỗi, bắt đủ 4 lỗi cài sẵn (sai ngày nghị định, cộng sai, sai chính tả, ngày 31/11). Hai góp ý bị bỏ vì đoạn trích không khớp. Tác nhân pháp lý trả link chuyển hướng nên góp ý của nó bị hạ xuống "chưa kiểm chứng". Sau đó đã chỉnh lời nhắc cho hai điểm này. Chạy lại ngày 22/12/2026: xem phần "Tác nhân pháp lý chạy lại" ở cuối mục 10.
 
 **Sau bước 3:** đã bấm thử trên bản build với thư mục dữ liệu tạm (chế độ Nhanh): thẩm định, chọn, áp dụng, hoàn tác đều chạy. Lần đó 6 góp ý bị bỏ; sau khi tách tiêu đề khỏi khối dự thảo trong lời nhắc, một lần đo lại cho 0 góp ý không khớp.
 
@@ -265,14 +290,32 @@ Chạy lại: `REVIEW_EVAL=<tệp.json> npx vitest run reviewEval`.
 
 | Bước | Nội dung | Trạng thái | Đạt khi |
 |---|---|---|---|
-| 5 | Tác nhân Ngân sách, Rủi ro; chế độ Sự kiện | Mã và test với `spawn` giả **xong**; chưa chạy thật | Chạy thật trên một kế hoạch sự kiện mẫu có lỗi cài sẵn (cộng sai, lịch trùng, thiếu nhân sự); ghi bắt được bao nhiêu, báo nhầm bao nhiêu |
-| 6 | Chủ tọa và biên bản | Mã và test giả **xong**; chưa chạy thật | Chạy thật: `structured_output` đúng khuôn `MINUTES_SCHEMA`, mã góp ý đều có thật; kết luận hợp lý với danh sách góp ý (do người đọc đánh giá) |
-| 7 | Mô phỏng sự cố | Mã và test giả **xong**; chưa chạy thật | Chạy thật với 3 sự cố trên kế hoạch có sót phương án; mỗi chỗ sót được nêu, chỗ đã có phương án không bị báo |
-| 8 | Giao diện: bộ chọn chế độ, biên bản, xung đột, xuất biên bản | Typecheck sạch, test store; **chưa bấm thử trên bản build** | Bấm thử đủ 4 chế độ, xuất biên bản mở được bằng Word |
+| 5 | Tác nhân Ngân sách, Rủi ro; chế độ Sự kiện | Mã, test giả **xong**; **đã chạy thật 15/12/2026** (bộ đo cuối khóa, `agy` 1.5.31, 1 lượt): bắt 30/30 lỗi cài sẵn trên 5 kế hoạch, 0 góp ý trích sai; báo nhầm: 0 góp ý sai sự thật, nhưng 21/24 góp ý trên bản sạch là chủ quan (nhiễu), 9 `must_fix` thổi phồng. Số liệu ở `docs/capstone/ket-qua-do.md` | Chạy thật trên một kế hoạch sự kiện mẫu có lỗi cài sẵn (cộng sai, lịch trùng, thiếu nhân sự); ghi bắt được bao nhiêu, báo nhầm bao nhiêu |
+| 6 | Chủ tọa và biên bản | Mã, test giả **xong**; **đã chạy thật 15/12/2026**: 15/15 biên bản (event có lỗi và bản sạch; full có lỗi) đúng khuôn, 0 mã góp ý bịa. 66–156 giây, 12–39 nghìn token mỗi lượt. Kết luận chưa được người đọc đánh giá đủ | Chạy thật: `structured_output` đúng khuôn `MINUTES_SCHEMA`, mã góp ý đều có thật; kết luận hợp lý với danh sách góp ý (do người đọc đánh giá) |
+| 7 | Mô phỏng sự cố | Mã, test giả **xong**; **đã chạy thật 15/12/2026** với 3 sự cố: 5/6 chỗ sót được nêu (28–86 giây, 16–24 nghìn token); chỗ không khớp là sức chứa phòng khi dạy dồn (sc02). Chưa kiểm "chỗ đã có phương án không bị báo" | Chạy thật với 3 sự cố trên kế hoạch có sót phương án; mỗi chỗ sót được nêu, chỗ đã có phương án không bị báo |
+| 8 | Giao diện: bộ chọn chế độ, biên bản, xung đột, xuất biên bản | **Đã bấm thử trên bản dev (22/12/2026)**, xem dưới bảng; chưa mở biên bản bằng Word thật | Bấm thử đủ 4 chế độ, xuất biên bản mở được bằng Word |
+
+**Bấm thử giao diện (22/12/2026, bản dev `pnpm dev:egovai`, điều khiển qua CDP, kịch bản kb01):** bộ chọn mở đủ 4 chế độ; Nhanh, Sự kiện, Đầy đủ, Mô phỏng sự cố đều khởi chạy đúng bộ tác nhân (2, 4+Chủ tọa, 6+Chủ tọa, 1), nút Dừng huỷ được; mô phỏng sự cố giới hạn 3 sự cố, nút chạy khoá khi chưa chọn. `agy` trên máy thử chưa đăng nhập nên hai tác nhân của lượt Nhanh báo lỗi "authentication failed or timed out": **kết quả thật không có**. Phần kết quả (biên bản, xung đột, áp dụng, hoàn tác, xuất biên bản) được bấm thử bằng sự kiện `done` dựng từ `mergeFindings` trên kịch bản kb01, không phải đầu ra của mô hình. Xuất biên bản ra tệp .docx qua IPC thật: tệp giải nén được, không còn `<br>`, `&nbsp;`, `**`.
+
+Lỗi giao diện tìm được và đã sửa: (1) dòng giải thích trong bộ chọn bị ép thành cột hẹp cạnh các nút; (2) khi đợt xong, thẻ tác nhân vẫn kẹt "đang rà"; (3) tất cả tác nhân lỗi vẫn hiện "0 góp ý" và lý do lỗi chỉ nằm trong tooltip; (4) áp một bên của xung đột xong, bên kia vẫn tích được dù đoạn gốc đã đổi; (5) biên bản ghi "Ngày lập: ngày 22 tháng…"; (6) khung kết quả chỉ cao 50% nên danh sách góp ý gần như bị che (nâng lên 60%).
 
 **Đã kiểm bằng test với `spawn` giả (không gọi `agy` thật):** hàng rào quyền và khuôn biên bản đi đúng vào tham số `agy`; Chủ tọa chạy sau mọi tác nhân và nằm trong giới hạn 2 tiến trình; mã góp ý bịa, mã trùng bị bỏ; Chủ tọa không thêm được góp ý hay đoạn sửa; Chủ tọa lỗi hoặc sai khuôn thì góp ý vẫn trả đủ; không gọi Chủ tọa khi mọi tác nhân lỗi; cảnh báo khi kết luận "thông qua" mà còn lỗi phải sửa; chế độ lạ, thiếu sự cố, sự cố có dấu độ mật bị chặn trước khi chạy; biên bản xuất đúng nội dung.
 
-**Chưa đo, không có số liệu:** chất lượng góp ý của Ngân sách, Rủi ro, mô phỏng sự cố và chất lượng kết luận của Chủ tọa; thời gian và token của đợt có Chủ tọa; việc `agy` thật có tuân khuôn `MINUTES_SCHEMA` hay không; việc tác nhân phụ có kế thừa danh sách cấm (đã nêu ở mục 4.2) cũng vẫn chưa thử.
+**Đã đo (15/12/2026, bộ đo cuối khóa, 1 lượt mỗi cấu hình, `agy` 1.5.31):** đợt Sự kiện 340 giây (trung vị, 5 kế hoạch), 704 nghìn token cho 5 kế hoạch; đợt Đầy đủ 438 giây, 1,05 triệu token. `agy` tuân `MINUTES_SCHEMA` ở 15/15 lượt Chủ tọa. Khi có lỗi, Chủ tọa trả 16 đến 27 mục ưu tiên, `MAX_PRIORITIES = 12` nên `droppedPriorities` ghi 4 đến 15: đó là phần vượt giới hạn, không phải mã bịa (đã đối chiếu: 0 mã không có thật). Con số dễ bị hiểu nhầm là Chủ tọa bịa mã; nên tách bộ đếm hoặc nâng giới hạn. Chi tiết: `docs/capstone/ket-qua-do.md`, tệp thô ở `docs/capstone/ket-qua-tho`.
+
+**Chạy lại ngày 22/12/2026 (`agy` 1.6.2, 1 lượt, kb04 có lỗi cài sẵn, chế độ Sự kiện, 5 lượt `agy` gồm Chủ tọa):** bắt 6/6 lỗi, 28 góp ý sau gộp (29 thô, 0 bị bỏ vì trích sai), 0 tác nhân lỗi, 345,6 giây, 162.709 token (Chủ tọa 57,7 giây, 26.563 token, kết luận `rejected`). Ba sự cố mô phỏng: 5/6 chỗ sót được nêu như lần 15/12 (chỗ không khớp vẫn là sức chứa phòng ở sc02); 61,7 đến 105,3 giây, 23.436 đến 29.331 token mỗi sự cố. Thô: `docs/capstone/ket-qua-tho/E-event-draft-kb04-agy162.json`, `S-incident-agy162.json`.
+
+**Bộ đếm mục ưu tiên bị bỏ của Chủ tọa (sửa 22/12/2026):** `droppedPriorities` cũ gộp hai chuyện khác nhau. `parseMinutes` nay tách `invalidPriorities` (mã không có thật, trùng, `action` rỗng) và `overflowPriorities` (hợp lệ nhưng vượt `MAX_PRIORITIES = 12`); `droppedPriorities` giữ nguyên là tổng. Trên 15 biên bản ngày 15/12 và 1 biên bản ngày 22/12, Chủ tọa trả 16 đến 27 mục khi có lỗi và 0 mã không có thật, nên mọi mục bị bỏ là phần vượt giới hạn. Giao diện chưa dùng hai trường mới (phiên giao diện phụ trách).
+
+### Tác nhân pháp lý chạy lại (22/12/2026)
+
+Lần 1 (sau khi chỉnh lời nhắc 14/12 cấm link chuyển hướng, `agy` 1.6.2, 4 kịch bản có lỗi viện dẫn, mỗi kịch bản 1 lượt): bắt đúng 4/4 lỗi viện dẫn (năm ban hành Luật Ngân sách, Pháp lệnh, Nghị định hết hiệu lực, Nghị quyết sai cơ quan), nhưng **cả 4 góp ý không có `sourceUrl`** nên bị hạ "chưa kiểm chứng" (39.563, 38.568, 59.854, 58.855 token; 59,5 đến 132 giây). Nguyên nhân đo được, không phải lỗi lời nhắc: `search_web` chỉ trả link chuyển hướng, không bao giờ trả trang gốc, nên yêu cầu "chép địa chỉ trang gốc" không thể đáp ứng và mô hình để trống đúng như lời nhắc cho phép.
+
+Sửa: lời nhắc bảo mô hình chép nguyên văn địa chỉ nguồn kể cả link chuyển hướng; ứng dụng (`resolveSources.ts`) gọi GET không đi theo chuyển hướng tới link đó, đọc `Location` (302) để lấy trang gốc, chỉ nhận https và không phải link chuyển hướng; giải không được thì bỏ `sourceUrl` và góp ý vẫn bị hạ như cũ. Không tải nội dung trang. Test ở `packages/core/tests/resolveSources.test.ts`.
+
+Lần 2 (cùng 4 kịch bản, sau sửa): **4/4 góp ý pháp lý có `sourceUrl` là trang gốc thật** (`vanban.chinhphu.vn` x3 và `luatvietnam.vn`), 0 bị hạ, vẫn bắt 4/4 lỗi; 48 đến 69,7 giây, 23.846 đến 35.174 token. Chưa kiểm tay xem trang gốc có đúng văn bản được nêu hay không, và chỉ chạy 1 lượt. Thô: `D-legal-agy162-lan1-truoc-khi-giai-link.json`, `D-legal-agy162-lan2-giai-link.json`.
+
+**Chưa đo:** quy tắc `allow` trong cấu hình người dùng (bảng mục 4.2); công cụ trình duyệt khi bật bằng cấu hình khác; `full` và bản sạch trên `agy` 1.6.2 (chỉ chạy lại `event` một kịch bản và sự cố, để giữ hạn mức); chất lượng kết luận của Chủ tọa do người đọc chưa chấm.
 
 ## 11. Phương án đã cân nhắc
 
@@ -280,6 +323,6 @@ Chạy lại: `REVIEW_EVAL=<tệp.json> npx vitest run reviewEval`.
 
 ## 12. Câu hỏi còn mở
 
-1. Có cần lưu kết quả thẩm định theo hội thoại để mở lại sau không? Bản thiết kế này chưa lưu.
+1. ~~Có cần lưu kết quả thẩm định theo hội thoại?~~ Đã làm ngày 22/12/2026, xem mục 6.1.
 2. Danh mục kiểm tra thể thức lấy từ đâu: viết sẵn trong lời nhắc, hay thành kỹ năng (SOP) để cơ quan tự sửa?
 3. eEduAI có dùng chung với bộ vai khác (CV 5512, ma trận đề) không?

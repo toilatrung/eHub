@@ -7,6 +7,7 @@ import {
   INCIDENT_PRESETS,
   isReviewDepth,
   MAX_INCIDENTS,
+  MAX_PRIORITIES,
   mergeFindings,
   minutesToMarkdown,
   normalizeIncidents,
@@ -235,7 +236,9 @@ describe('parseMinutes', () => {
       verdict: 'approved_with_changes',
       reason: 'Cần sửa.',
       priorities: [{ findingId: 'budget-1', action: 'Chốt kinh phí' }],
-      droppedPriorities: 0
+      droppedPriorities: 0,
+      invalidPriorities: 0,
+      overflowPriorities: 0
     })
   })
 
@@ -265,6 +268,28 @@ describe('parseMinutes', () => {
     )
     expect(m?.priorities).toEqual([{ findingId: 'risk-1', action: 'Có phương án mưa' }])
     expect(m?.droppedPriorities).toBe(4)
+    expect(m).toMatchObject({ invalidPriorities: 4, overflowPriorities: 0 })
+  })
+
+  it('phân biệt mục vượt giới hạn với mã bịa', () => {
+    const many = Array.from({ length: MAX_PRIORITIES + 5 }, (_, i) => ({
+      id: `budget-${i + 1}`,
+      reviewer: 'budget' as const,
+      severity: 'should_fix' as const,
+      quote: 'q',
+      problem: 'p',
+      applicable: false,
+      conflictsWith: []
+    }))
+    const m = parseMinutes(
+      {
+        ...ok,
+        priorities: [...many.map((f) => ({ findingId: f.id, action: 'làm' })), { findingId: 'bịa-1', action: 'x' }]
+      },
+      many
+    )
+    expect(m?.priorities).toHaveLength(MAX_PRIORITIES)
+    expect(m).toMatchObject({ overflowPriorities: 5, invalidPriorities: 1, droppedPriorities: 6 })
   })
 
   it('không mang theo góp ý mới hay đoạn sửa do Chủ tọa tự thêm', () => {

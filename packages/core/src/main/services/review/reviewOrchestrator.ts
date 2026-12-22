@@ -29,6 +29,7 @@ import {
   type ClassificationHit
 } from '../security/classificationGuard'
 import { buildChairPrompt, buildReviewerPrompt, type ReviewMaterial } from './reviewerPrompts'
+import { resolveLegalSources } from './resolveSources'
 import { runReviewer, runStructured, type RunReviewerOptions } from './runReviewer'
 
 export interface ReviewOrchestratorDeps {
@@ -39,6 +40,8 @@ export interface ReviewOrchestratorDeps {
   run?: (options: RunReviewerOptions) => Promise<RawFinding[]>
   /** Chạy Chủ tọa; trả `structured_output` thô, bộ điều phối tự kiểm tra bằng `parseMinutes`. */
   runChair?: (options: RunReviewerOptions) => Promise<unknown>
+  /** Giải link chuyển hướng của tìm kiếm trong góp ý pháp lý; mặc định đọc `Location` qua mạng. */
+  resolveSources?: (findings: RawFinding[]) => Promise<RawFinding[]>
   maxConcurrent?: number
   timeoutMs?: number
 }
@@ -162,13 +165,14 @@ export class ReviewOrchestrator {
         try {
           if (signal.aborted) return
           emit({ type: 'reviewer', reviewId, reviewer, state: 'running' })
-          const findings = await this.runWithFallback(
+          let findings = await this.runWithFallback(
             this.deps.run ?? runReviewer,
             binaryPath,
             buildReviewerPrompt(reviewer, material),
             request.modelId,
             signal
           )
+          if (reviewer === 'legal') findings = await (this.deps.resolveSources ?? resolveLegalSources)(findings)
           results.push({ reviewer, findings })
           emit({ type: 'reviewer', reviewId, reviewer, state: 'done' })
         } catch (err) {

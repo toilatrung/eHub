@@ -166,8 +166,12 @@ export interface ReviewMinutes {
   reason: string
   /** Thứ tự xử lý, việc cần làm trước đứng trước. */
   priorities: MinutesPriority[]
-  /** Mục ưu tiên bị bỏ vì trỏ tới mã góp ý không tồn tại hoặc trùng. */
+  /** Tổng mục ưu tiên bị bỏ = `invalidPriorities` + `overflowPriorities`. */
   droppedPriorities: number
+  /** Bỏ vì mã góp ý không có thật, mã trùng hoặc `action` rỗng (dấu hiệu Chủ tọa bịa hoặc làm sai). */
+  invalidPriorities?: number
+  /** Bỏ vì Chủ tọa trả quá `MAX_PRIORITIES` mục hợp lệ; không phải lỗi bịa mã. */
+  overflowPriorities?: number
   /** Cảnh báo do mã tự kiểm tra, không phải lời của mô hình. */
   warning?: string
 }
@@ -190,7 +194,7 @@ export const MINUTES_SCHEMA = {
   required: ['verdict', 'reason', 'priorities']
 } as const
 
-const MAX_PRIORITIES = 12
+export const MAX_PRIORITIES = 12
 
 /**
  * Đọc `structured_output` của Chủ tọa. Trả null khi sai khuôn. Chỉ lấy `verdict`, `reason`,
@@ -209,13 +213,18 @@ export function parseMinutes(
   const known = new Set(findings.map((f) => f.id))
   const seen = new Set<string>()
   const priorities: MinutesPriority[] = []
-  let droppedPriorities = 0
+  let invalidPriorities = 0
+  let overflowPriorities = 0
   for (const item of raw.priorities) {
     const p = (item ?? {}) as Record<string, unknown>
     const findingId = text(p.findingId).trim()
     const action = text(p.action).trim()
-    if (!known.has(findingId) || !action || seen.has(findingId) || priorities.length >= MAX_PRIORITIES) {
-      droppedPriorities++
+    if (!known.has(findingId) || !action || seen.has(findingId)) {
+      invalidPriorities++
+      continue
+    }
+    if (priorities.length >= MAX_PRIORITIES) {
+      overflowPriorities++
       continue
     }
     seen.add(findingId)
@@ -232,7 +241,9 @@ export function parseMinutes(
     verdict,
     reason,
     priorities,
-    droppedPriorities,
+    droppedPriorities: invalidPriorities + overflowPriorities,
+    invalidPriorities,
+    overflowPriorities,
     ...(warnings.length ? { warning: warnings.join(' ') } : {})
   }
 }
@@ -271,6 +282,16 @@ export function parseFindings(output: unknown): RawFinding[] | null {
 
 /** Link chuyển hướng của dịch vụ tìm kiếm: không cho biết trang nguồn là gì. */
 const REDIRECT_HOSTS = new Set(['vertexaisearch.cloud.google.com'])
+
+/** Link chuyển hướng của công cụ tìm kiếm (grounding): cần giải ra trang gốc trước khi dùng làm nguồn. */
+export function isSearchRedirectUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return REDIRECT_HOSTS.has(u.hostname) && u.pathname.startsWith('/grounding-api-redirect/')
+  } catch {
+    return false
+  }
+}
 
 function isUsableSource(url: string | undefined): boolean {
   if (!url) return false
@@ -492,4 +513,184 @@ export function minutesToMarkdown(input: {
   }
   lines.push('', '*Biên bản do AI lập, cần cán bộ kiểm tra lại trước khi sử dụng.*')
   return lines.join('\n')
+}
+
+// ---- Lưu kết quả thẩm định theo hội thoại ----
+
+/** Giới hạn khi lưu: kết quả nằm chung tệp trạng thái với toàn bộ hội thoại. */
+export const MAX_SAVED_FINDINGS = 80
+export const MAX_SAVED_REVIEW_CHARS = 100_000
+const MAX_SAVED_QUOTE = 1500
+const MAX_SAVED_REPLACEMENT = 3000
+const MAX_SAVED_TEXT = 800
+
+/** Kết quả đợt thẩm định gần nhất của một hội thoại, đủ để mở lại và áp tiếp. */
+export interface SavedReview {
+  v: 1
+  reviewId: string
+  /** Bản nháp đã thẩm định: mã tin nhắn và thứ tự khối văn bản. */
+  messageId: string
+  docIndex?: number
+  depth: ReviewDepth
+  title: string
+  createdAt: number
+  incidents: string[]
+  /** Danh sách góp ý đầy đủ của đợt (dùng cho biên bản). */
+  findings: ReviewFinding[]
+  /** Mã góp ý chưa áp dụng. */
+  pending: string[]
+  dropped: number
+  failed: ReviewerId[]
+  /** Chỉ tên tệp, không lưu đường dẫn. */
+  skippedAttachments: string[]
+  minutes?: ReviewMinutes
+  chairError?: string
+  /** Số góp ý không lưu được vì quá dài hoặc vượt giới hạn. */
+  omitted: number
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const str = (v: unknown, max: number): string | null =>
+  typeof v === 'string' ? (v.length > max ? v.slice(0, max) : v) : null
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | null =>
+  typeof v === 'string' && (list as readonly string[]).includes(v) ? (v as T) : null
+
+function cleanFinding(raw: unknown): ReviewFinding | null {
+  if (!isObj(raw)) return null
+  const reviewer = oneOf(REVIEWER_IDS, raw.reviewer)
+  const severity = oneOf(SEVERITIES, raw.severity)
+  const id = str(raw.id, 60)
+  const problem = str(raw.problem, MAX_SAVED_TEXT)
+  // Đoạn trích và đề xuất phải nguyên vẹn để áp được: quá dài thì bỏ cả góp ý, không cắt.
+  if (typeof raw.quote !== 'string' || !raw.quote || raw.quote.length > MAX_SAVED_QUOTE) return null
+  if (raw.replacement !== undefined && (typeof raw.replacement !== 'string' || raw.replacement.length > MAX_SAVED_REPLACEMENT)) return null
+  if (!reviewer || !severity || !id || problem === null) return null
+  const url = typeof raw.sourceUrl === 'string' && /^https:\/\//i.test(raw.sourceUrl) ? raw.sourceUrl.slice(0, 500) : undefined
+  return {
+    id,
+    reviewer,
+    severity,
+    quote: raw.quote,
+    problem,
+    ...(raw.replacement !== undefined ? { replacement: raw.replacement as string } : {}),
+    ...(url ? { sourceUrl: url } : {}),
+    applicable: raw.applicable === true,
+    ...(raw.unverified === true ? { unverified: true } : {}),
+    conflictsWith: Array.isArray(raw.conflictsWith)
+      ? raw.conflictsWith.filter((x): x is string => typeof x === 'string').slice(0, 20)
+      : []
+  }
+}
+
+function cleanMinutes(raw: unknown, ids: ReadonlySet<string>): ReviewMinutes | undefined {
+  if (!isObj(raw)) return undefined
+  const verdict = oneOf(VERDICTS, raw.verdict)
+  const reason = str(raw.reason, 2000)
+  if (!verdict || reason === null) return undefined
+  const seen = new Set<string>()
+  const priorities: MinutesPriority[] = []
+  for (const p of Array.isArray(raw.priorities) ? raw.priorities : []) {
+    if (!isObj(p) || typeof p.findingId !== 'string' || !ids.has(p.findingId) || seen.has(p.findingId)) continue
+    const action = str(p.action, MAX_SAVED_TEXT)
+    if (!action?.trim()) continue
+    seen.add(p.findingId)
+    priorities.push({ findingId: p.findingId, action })
+  }
+  const warning = str(raw.warning, 600)
+  return {
+    verdict,
+    reason,
+    priorities,
+    droppedPriorities: typeof raw.droppedPriorities === 'number' ? Math.max(0, Math.floor(raw.droppedPriorities)) : 0,
+    ...(warning ? { warning } : {})
+  }
+}
+
+/** Mọi chữ người dùng có thể thấy trong kết quả: để quét dấu độ mật. */
+export function savedReviewText(s: SavedReview): string {
+  return [
+    s.title,
+    ...s.incidents,
+    ...s.findings.flatMap((f) => [f.quote, f.problem, f.replacement ?? '']),
+    s.minutes?.reason ?? '',
+    ...(s.minutes?.priorities.map((p) => p.action) ?? []),
+    s.minutes?.warning ?? ''
+  ].join('\n')
+}
+
+/**
+ * Kiểm tra và làm sạch kết quả thẩm định trước khi lưu hoặc sau khi đọc lại (dữ liệu có thể
+ * hỏng hoặc sửa tay). Trả null nếu không dùng được, quá lớn, hoặc `hasSecret` báo có dấu độ mật.
+ */
+export function sanitizeSavedReview(
+  input: unknown,
+  opts: { hasSecret?: (text: string) => boolean } = {}
+): SavedReview | null {
+  if (!isObj(input) || input.v !== 1) return null
+  const depth = oneOf(REVIEW_DEPTHS, input.depth)
+  const reviewId = str(input.reviewId, 80)
+  const messageId = str(input.messageId, 120)
+  const title = str(input.title, 300)
+  if (!depth || !reviewId || !messageId || title === null || typeof input.createdAt !== 'number') return null
+
+  const seenIds = new Set<string>()
+  let valid: ReviewFinding[] = []
+  let omitted = typeof input.omitted === 'number' ? Math.max(0, Math.floor(input.omitted)) : 0
+  const rawFindings = Array.isArray(input.findings) ? input.findings : []
+  for (const raw of rawFindings) {
+    const f = cleanFinding(raw)
+    if (f && !seenIds.has(f.id)) {
+      seenIds.add(f.id)
+      valid.push(f)
+    } else omitted++
+  }
+  // Quá nhiều: giữ góp ý nặng trước, vẫn theo thứ tự gốc.
+  if (valid.length > MAX_SAVED_FINDINGS) {
+    const rank = (f: ReviewFinding): number => SEVERITIES.indexOf(f.severity)
+    const keep = new Set(
+      [...valid].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_SAVED_FINDINGS).map((f) => f.id)
+    )
+    omitted += valid.length - keep.size
+    valid = valid.filter((f) => keep.has(f.id))
+  }
+
+  const build = (list: ReviewFinding[]): SavedReview => {
+    const ids = new Set(list.map((f) => f.id))
+    const strings = (v: unknown, max: number, n: number): string[] =>
+      (Array.isArray(v) ? v : []).filter((x): x is string => typeof x === 'string').map((x) => x.slice(0, max)).slice(0, n)
+    const minutes = cleanMinutes(input.minutes, ids)
+    const chairError = str(input.chairError, 600)
+    const docIndex = typeof input.docIndex === 'number' && Number.isInteger(input.docIndex) ? input.docIndex : undefined
+    return {
+      v: 1,
+      reviewId,
+      messageId,
+      ...(docIndex !== undefined ? { docIndex } : {}),
+      depth,
+      title,
+      createdAt: input.createdAt as number,
+      incidents: strings(input.incidents, 200, MAX_INCIDENTS),
+      findings: list,
+      pending: strings(input.pending, 60, 500).filter((id) => ids.has(id)),
+      dropped: typeof input.dropped === 'number' ? Math.max(0, Math.floor(input.dropped)) : 0,
+      failed: strings(input.failed, 20, 10).filter((x): x is ReviewerId => oneOf(REVIEWER_IDS, x) !== null),
+      skippedAttachments: strings(input.skippedAttachments, 200, 20).map((p) => p.split(/[\\/]/).pop() ?? ''),
+      ...(minutes ? { minutes } : {}),
+      ...(chairError ? { chairError } : {}),
+      omitted: omitted + (list.length < valid.length ? valid.length - list.length : 0)
+    }
+  }
+
+  // Vẫn quá lớn: bỏ dần góp ý nhẹ nhất ở cuối danh sách.
+  let list = valid
+  let result = build(list)
+  while (JSON.stringify(result).length > MAX_SAVED_REVIEW_CHARS && list.length > 0) {
+    const sorted = [...list].sort((a, b) => SEVERITIES.indexOf(b.severity) - SEVERITIES.indexOf(a.severity))
+    const drop = sorted[0].id
+    list = list.filter((f) => f.id !== drop)
+    result = build(list)
+  }
+  if (JSON.stringify(result).length > MAX_SAVED_REVIEW_CHARS) return null
+  if (opts.hasSecret?.(savedReviewText(result))) return null
+  return result
 }

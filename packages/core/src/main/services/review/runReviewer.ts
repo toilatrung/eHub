@@ -23,6 +23,13 @@ export const REVIEWER_DENY = [
   'execute_url(*)'
 ]
 
+/**
+ * Công cụ mà danh sách cấm KHÔNG chặn được (đo 22/12/2026, `agy` 1.6.2): `mcp(*)` chặn `call_mcp_tool` nhưng
+ * `list_resources` và `read_resource` vẫn đọc được tài nguyên của máy chủ MCP đang bật. Thấy tác nhân gọi một
+ * trong các công cụ này thì dừng lượt và báo lỗi (phát hiện, không phải hàng rào: lệnh gọi đã đi qua một lần).
+ */
+export const FORBIDDEN_TOOLS: ReadonlySet<string> = new Set(['list_resources', 'read_resource'])
+
 export function buildReviewerArgs(modelId?: string, schema: object = REVIEW_SCHEMA): string[] {
   return [
     '--input-format',
@@ -84,6 +91,7 @@ export interface RunStructuredOptions<T> extends RunReviewerOptions {
 
 interface ResultLine {
   event?: string
+  step_update?: { step_type?: string; tool_name?: string }
   result?: {
     status?: string
     response?: string
@@ -131,6 +139,10 @@ export async function runStructured<T>(options: RunStructuredOptions<T>): Promis
           try {
             const parsed = JSON.parse(line) as ResultLine
             if (parsed.event === 'result') result = parsed.result
+            const step = parsed.event === 'step_update' ? parsed.step_update : undefined
+            if (step?.step_type === 'tool' && step.tool_name && FORBIDDEN_TOOLS.has(step.tool_name)) {
+              stop(`Tác nhân gọi công cụ không được phép: ${step.tool_name}.`)
+            }
           } catch {
             // dòng không phải JSON (thông báo của CLI)
           }

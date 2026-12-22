@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { BrowserStepInput } from '@ehub/shared/browserTimeline'
 import type {
   AccountQuota,
   AgyStatus,
@@ -73,6 +74,33 @@ const googleAIApi = {
     ipcRenderer.invoke('agy:openExternalUrl', url),
   registerInAppBrowser: (webContentsId: number | null): Promise<boolean> =>
     ipcRenderer.invoke('browser:register', webContentsId),
+  setBrowserControl: (control: 'ai' | 'user'): Promise<boolean> =>
+    ipcRenderer.invoke('browser:setControl', control),
+  setBrowserEffects: (enabled: boolean): Promise<boolean> =>
+    ipcRenderer.invoke('browser:setEffects', enabled),
+  onBrowserTimeline: (callback: (step: BrowserStepInput) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, step: BrowserStepInput): void => {
+      callback(step)
+    }
+    ipcRenderer.on('browser:timeline', listener)
+    return () => {
+      ipcRenderer.removeListener('browser:timeline', listener)
+    }
+  },
+  onBrowserControl: (
+    callback: (evt: { control: 'ai' | 'user'; reason: 'user-input' | 'user-button' }) => void
+  ): (() => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      evt: { control: 'ai' | 'user'; reason: 'user-input' | 'user-button' }
+    ): void => {
+      callback(evt)
+    }
+    ipcRenderer.on('browser:control', listener)
+    return () => {
+      ipcRenderer.removeListener('browser:control', listener)
+    }
+  },
   onBrowserOpen: (callback: (url: string) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, url: string): void => {
       callback(url)

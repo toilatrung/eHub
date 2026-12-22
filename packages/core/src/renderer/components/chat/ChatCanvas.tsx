@@ -28,6 +28,7 @@ import type {
 import { useAppStore } from '../../stores/useAppStore'
 import { usePlanStore } from '../../stores/usePlanStore'
 import { MessageItem } from './MessageItem'
+import { describeFacts, isProfileBlank } from '@ehub/shared/profileFacts'
 import { ChipSelect } from './ChipSelect'
 import { EditionMark } from '../brand/EditionMark'
 import { InteractivePromptBar } from '../interaction/InteractivePromptBar'
@@ -87,7 +88,10 @@ export function ChatCanvas(): React.JSX.Element {
     queuedMessages,
     queueMessage,
     removeQueuedMessage,
-    flushQueuedMessages
+    flushQueuedMessages,
+    profileSuggestion,
+    applyProfileSuggestion,
+    dismissProfileSuggestion
   } = useAppStore()
   const createPlanFromRequest = usePlanStore((s) => s.createPlanFromRequest)
 
@@ -912,6 +916,43 @@ export function ChatCanvas(): React.JSX.Element {
                     </button>
                   </span>
                 ))}
+              </div>
+            )}
+
+            {(profileSuggestion ||
+              (settings.agencyProfile?.enabled && isProfileBlank(settings.agencyProfile))) && (
+              <div className="mb-2 flex items-center gap-2 rounded-md border border-line bg-sunken px-3 py-2 text-[12px] text-muted">
+                {profileSuggestion ? (
+                  <>
+                    <span className="min-w-0 flex-1 truncate">
+                      Lưu vào hồ sơ đơn vị? {describeFacts(profileSuggestion)}
+                    </span>
+                    <button
+                      onClick={() => void applyProfileSuggestion()}
+                      className="rounded-md bg-brand px-2 py-1 text-white"
+                    >
+                      Lưu
+                    </button>
+                    <button
+                      onClick={dismissProfileSuggestion}
+                      className="rounded-md px-2 py-1 hover:bg-black/5"
+                    >
+                      Bỏ qua
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      Hồ sơ đơn vị đang để trống nên văn bản sẽ có nhiều chỗ phải điền tay.
+                    </span>
+                    <button
+                      onClick={() => setActiveView('customizations')}
+                      className="rounded-md bg-brand px-2 py-1 text-white"
+                    >
+                      Điền hồ sơ
+                    </button>
+                  </>
+                )}
               </div>
             )}
 

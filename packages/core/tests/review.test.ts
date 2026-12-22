@@ -54,6 +54,22 @@ const base = (extra: Partial<RunReviewerOptions> = {}): RunReviewerOptions => ({
   ...extra
 })
 
+describe('runStructured: công cụ ngoài hàng rào', () => {
+  const toolLine = (tool_name: string): string =>
+    JSON.stringify({ event: 'step_update', step_update: { step_type: 'tool', tool_name, state: 'ACTIVE' } })
+  const ok = resultLine({ status: 'SUCCESS', structured_output: { findings: [] } })
+
+  it.each(['read_resource', 'list_resources'])('dừng lượt khi tác nhân gọi %s dù có kết quả hợp lệ', async (tool) => {
+    await expect(runReviewer(base({ spawnFn: fakeSpawn([toolLine(tool), ok]) }))).rejects.toThrow(
+      `công cụ không được phép: ${tool}`
+    )
+  })
+
+  it('công cụ khác (search_web) không bị dừng', async () => {
+    await expect(runReviewer(base({ spawnFn: fakeSpawn([toolLine('search_web'), ok]) }))).resolves.toEqual([])
+  })
+})
+
 describe('runStructured (Chủ tọa)', () => {
   it('nạp khuôn biên bản, vẫn giữ danh sách cấm, trả kết quả thô đã qua bộ đọc', async () => {
     const seen: FakeRun[] = []

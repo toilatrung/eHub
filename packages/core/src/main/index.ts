@@ -75,6 +75,7 @@ import {
 import { StorageService } from './services/workspace/storageService'
 import { registerReviewIpc } from './services/review/reviewIpc'
 import type { ReviewOrchestrator } from './services/review/reviewOrchestrator'
+import { withSanitizedReview } from './services/review/savedReview'
 import { AgentAuditTracker, AuditLogService } from './services/security/auditLogService'
 import {
   formatClassificationBlockMessage,
@@ -288,6 +289,15 @@ function registerIpcHandlers(): void {
     return true
   })
 
+  ipcMain.handle('browser:setControl', (_event, control: unknown) => {
+    inAppBrowserService?.setControl(control === 'user' ? 'user' : 'ai', 'user-button')
+    return true
+  })
+  ipcMain.handle('browser:setEffects', (_event, enabled: unknown) => {
+    inAppBrowserService?.setEffects(enabled !== false)
+    return true
+  })
+
   ipcMain.handle('agy:send', async (_event, payload: SendPromptPayload) => {
     // Classified-document gate: never forward state-secret documents to the cloud AI.
     const attachmentPaths = (payload.attachments ?? []).map((a) => a.path).filter(Boolean)
@@ -408,7 +418,7 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('conversation:save', (_event, conversation: Conversation) => {
     if (!storageService.getState().projects.some((p) => p.id === conversation.projectId)) return false
-    storageService.upsertConversation(conversation)
+    storageService.upsertConversation(withSanitizedReview(conversation))
     return true
   })
 
@@ -769,6 +779,16 @@ app.whenReady().then(async () => {
     onRequestOpen: (url) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('browser:open', url ?? '')
+      }
+    },
+    onTimeline: (step) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('browser:timeline', step)
+      }
+    },
+    onControlChange: (control, reason) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('browser:control', { control, reason })
       }
     }
   })

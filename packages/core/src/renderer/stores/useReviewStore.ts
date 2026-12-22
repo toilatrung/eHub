@@ -5,6 +5,7 @@ import {
   agentsForDepth,
   minutesToMarkdown,
   normalizeIncidents,
+  sanitizeSavedReview,
   toEditPairs,
   type AgentId,
   type ReviewDepth,
@@ -12,7 +13,8 @@ import {
   type ReviewerState,
   type ReviewEvent,
   type ReviewFinding,
-  type ReviewMinutes
+  type ReviewMinutes,
+  type SavedReview
 } from '@ehub/shared/review'
 import { useAppStore } from './useAppStore'
 
@@ -42,6 +44,12 @@ export interface ReviewRun {
   exportedPath?: string
   /** Lý do bị chặn hoặc lỗi. */
   message?: string
+  /** Thời điểm có kết quả; dùng khi lưu và khi mở lại. */
+  createdAt: number
+  /** Kết quả mở lại từ bản đã lưu của hội thoại, không phải đợt vừa chạy. */
+  restored?: boolean
+  /** Số góp ý không lưu được (quá dài hoặc quá nhiều). */
+  omitted?: number
   /** Kết quả lần áp dụng gần nhất. */
   notice?: string
   /** Văn bản trước và sau lần áp dụng gần nhất, để hoàn tác. */
@@ -59,6 +67,49 @@ interface ReviewState {
   exportMinutes: () => Promise<void>
   /** Dừng (nếu đang chạy) và đóng bảng. */
   close: () => void
+  /** Mở lại kết quả đã lưu của hội thoại nếu đúng bản nháp này và chưa có đợt nào đang hiện. */
+  restore: (conversationId: string, messageId: string, docIndex?: number) => void
+  /** Xoá kết quả đã lưu của hội thoại và đóng bảng. */
+  forget: () => void
+}
+
+function toSaved(run: ReviewRun): SavedReview {
+  return {
+    v: 1,
+    reviewId: run.reviewId,
+    messageId: run.messageId,
+    ...(run.docIndex !== undefined ? { docIndex: run.docIndex } : {}),
+    depth: run.depth,
+    title: run.title,
+    createdAt: run.createdAt,
+    incidents: run.incidents,
+    findings: run.allFindings,
+    pending: run.findings.map((f) => f.id),
+    dropped: run.dropped,
+    failed: run.failed,
+    skippedAttachments: run.skippedAttachments,
+    ...(run.minutes ? { minutes: run.minutes } : {}),
+    ...(run.chairError ? { chairError: run.chairError } : {}),
+    omitted: run.omitted ?? 0
+  }
+}
+
+/** Ghi (hoặc xoá, khi `saved` rỗng) kết quả thẩm định vào hội thoại rồi lưu hội thoại. */
+function saveToConversation(conversationId: string, saved: SavedReview | undefined): void {
+  const app = useAppStore.getState()
+  const conv = app.conversations.find((c) => c.id === conversationId)
+  if (!conv) return
+  const { reviewResult: _old, ...rest } = conv
+  void _old
+  const next = saved ? { ...rest, reviewResult: saved } : rest
+  useAppStore.setState({ conversations: app.conversations.map((c) => (c.id === conversationId ? next : c)) })
+  void Promise.resolve(window.googleAI.saveConversation(next)).catch(() => undefined)
+}
+
+/** Lưu trạng thái hiện tại của đợt đã có kết quả (sau khi xong, áp dụng, hoàn tác). */
+function persist(run: ReviewRun | null): void {
+  if (!run || run.status !== 'done') return
+  saveToConversation(run.conversationId, sanitizeSavedReview(toSaved(run)) ?? undefined)
 }
 
 /** Bản nháp đang mở, chỉ khi đúng là bản đã được thẩm định. */
@@ -105,6 +156,7 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         title: draft.title,
         projectPath,
         incidents,
+        createdAt: Date.now(),
         status: 'running',
         reviewers: agentsForDepth(depth).map((id) => ({ id, state: 'queued' })),
         findings: [],
@@ -149,9 +201,39 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
       })
     } else if (event.type === 'done') {
       const { findings, dropped, failed, skippedAttachments, minutes, chairError } = event
-      set({
-        run: { ...run, status: 'done', findings, allFindings: findings, dropped, failed, skippedAttachments, minutes, chairError }
-      })
+      const next: ReviewRun = {
+        ...run,
+        status: 'done',
+        // Đợt đã xong: tác nhân nào chưa báo xong thì coi là xong (lỗi thì giữ lỗi), không để kẹt "đang rà".
+        reviewers: run.reviewers.map((r) => ({
+          id: r.id,
+          state:
+            r.id === 'chair'
+              ? minutes
+                ? 'done'
+                : chairError
+                  ? 'error'
+                  : r.state === 'queued' || r.state === 'running'
+                    ? 'done'
+                    : r.state
+              : failed.includes(r.id as ReviewerId)
+                ? 'error'
+                : r.state === 'queued' || r.state === 'running'
+                  ? 'done'
+                  : r.state,
+          error: r.error
+        })),
+        findings,
+        allFindings: findings,
+        dropped,
+        failed,
+        skippedAttachments,
+        minutes,
+        chairError,
+        createdAt: Date.now()
+      }
+      set({ run: next })
+      persist(next)
     } else if (event.type === 'blocked' || event.type === 'error') {
       set({ run: { ...run, status: event.type, message: event.message } })
     } else {
@@ -190,22 +272,27 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
     )
     const missed = run.selected.length - done.size
     if (done.size > 0) useAppStore.getState().updateLiveDraftContent(result.content)
-    set({
-      run: {
-        ...run,
-        findings: run.findings.filter((f) => !done.has(f.id)),
-        selected: [],
-        notice:
-          `Đã áp dụng ${done.size} góp ý.` +
-          (missed > 0
-            ? ` ${missed} góp ý không áp được vì đoạn đó đã thay đổi hoặc không còn duy nhất.`
-            : ''),
-        undo:
-          done.size > 0
-            ? { before: draft.content, after: result.content, findings: run.findings }
-            : run.undo
-      }
-    })
+    const applied: ReviewRun = {
+      ...run,
+      // Góp ý còn lại mà đoạn gốc vừa bị đổi (vd bên kia của một xung đột) không áp được nữa.
+      findings: run.findings
+        .filter((f) => !done.has(f.id))
+        .map((f) =>
+          f.applicable && findEditRanges(result.content, f.quote).length !== 1 ? { ...f, applicable: false } : f
+        ),
+      selected: [],
+      notice:
+        `Đã áp dụng ${done.size} góp ý.` +
+        (missed > 0
+          ? ` ${missed} góp ý không áp được vì đoạn đó đã thay đổi hoặc không còn duy nhất.`
+          : ''),
+      undo:
+        done.size > 0
+          ? { before: draft.content, after: result.content, findings: run.findings }
+          : run.undo
+    }
+    set({ run: applied })
+    persist(applied)
   },
 
   undo: () => {
@@ -218,15 +305,15 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
       return
     }
     useAppStore.getState().updateLiveDraftContent(run.undo.before)
-    set({
-      run: {
-        ...run,
-        findings: run.undo.findings,
-        selected: [],
-        undo: undefined,
-        notice: 'Đã hoàn tác.'
-      }
-    })
+    const restored: ReviewRun = {
+      ...run,
+      findings: run.undo.findings,
+      selected: [],
+      undo: undefined,
+      notice: 'Đã hoàn tác.'
+    }
+    set({ run: restored })
+    persist(restored)
   },
 
   exportMinutes: async () => {
@@ -239,7 +326,7 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
     const now = new Date()
     const markdown = minutesToMarkdown({
       title: run.title,
-      date: `ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`,
+      date: `${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`,
       minutes: run.minutes,
       // Biên bản nêu theo danh sách đầy đủ của đợt, kể cả góp ý đã áp dụng.
       findings: run.allFindings,
@@ -272,6 +359,58 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
   close: () => {
     const run = get().run
     if (run?.status === 'running') void window.googleAI.abortReview(run.reviewId)
+    set({ run: null })
+  },
+
+  restore: (conversationId, messageId, docIndex) => {
+    const cur = get().run
+    if (cur?.status === 'running') return
+    if (cur && cur.conversationId === conversationId && cur.messageId === messageId && cur.docIndex === docIndex) return
+    const app = useAppStore.getState()
+    const conv = app.conversations.find((c) => c.id === conversationId)
+    const saved = conv?.reviewResult ? sanitizeSavedReview(conv.reviewResult) : null
+    if (!saved || saved.messageId !== messageId || saved.docIndex !== docIndex) return
+    const pending = new Set(saved.pending)
+    const when = new Date(saved.createdAt)
+    const stamp = `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')} ngày ${when.getDate()}/${when.getMonth() + 1}/${when.getFullYear()}`
+    set({
+      run: {
+        reviewId: saved.reviewId,
+        conversationId,
+        messageId,
+        docIndex,
+        depth: saved.depth,
+        title: saved.title,
+        projectPath: app.projects.find((p) => p.id === app.activeProjectId)?.path ?? '',
+        incidents: saved.incidents,
+        status: 'done',
+        reviewers: agentsForDepth(saved.depth).map((id) => ({
+          id,
+          state: id === 'chair' ? (saved.minutes ? 'done' : 'error') : saved.failed.includes(id) ? 'error' : 'done'
+        })),
+        findings: saved.findings.filter((f) => pending.has(f.id)),
+        allFindings: saved.findings,
+        selected: [],
+        dropped: saved.dropped,
+        failed: saved.failed,
+        skippedAttachments: saved.skippedAttachments,
+        minutes: saved.minutes,
+        chairError: saved.chairError,
+        createdAt: saved.createdAt,
+        restored: true,
+        omitted: saved.omitted,
+        notice:
+          `Kết quả thẩm định đã lưu lúc ${stamp}; góp ý chỉ áp được nếu đoạn đó trong văn bản chưa đổi.` +
+          (saved.omitted > 0 ? ` ${saved.omitted} góp ý không lưu được vì quá dài hoặc quá nhiều.` : '')
+      }
+    })
+  },
+
+  forget: () => {
+    const run = get().run
+    if (!run) return
+    if (run.status === 'running') void window.googleAI.abortReview(run.reviewId)
+    else saveToConversation(run.conversationId, undefined)
     set({ run: null })
   }
 }))

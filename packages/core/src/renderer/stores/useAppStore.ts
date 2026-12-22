@@ -1,5 +1,8 @@
 import { create } from 'zustand'
+import { addDocVersion } from '@ehub/shared/docVersions'
+import { extractProfileFacts, newFactsOnly, type ProfileFacts } from '@ehub/shared/profileFacts'
 import {
+  DEFAULT_AGENCY_PROFILE,
   DEFAULT_SETTINGS,
   pickFastComputerUseModel,
   type AccountQuota,
@@ -37,6 +40,7 @@ import {
   type BaseDocument
 } from '@ehub/shared/docEdits'
 import { mirrorWebToolCall } from '../utils/webMirror'
+import { useBrowserStore } from './useBrowserStore'
 
 export type ActiveView = 'chat' | 'skills' | 'customizations' | 'settings'
 export type AuxTab = 'doc' | 'plan' | 'browser' | 'files' | 'terminal' | 'tasks'
@@ -194,6 +198,12 @@ interface AppState {
   activeDocPath: string | null
   docLoadingError: string | null
   composerDraftRequest: ComposerDraftRequest | null
+  /** B9: thông tin đơn vị người dùng vừa nêu trong chat, chờ xác nhận lưu vào hồ sơ. */
+  profileSuggestion: ProfileFacts | null
+  /** Các gợi ý đã từ chối (khoá JSON) để không hỏi lại. */
+  dismissedProfileFacts: string[]
+  applyProfileSuggestion: () => Promise<void>
+  dismissProfileSuggestion: () => void
   oauthModalOpen: boolean
   oauthEvent: OAuthFlowEvent | null
   pendingInteractions: InteractionRequest[]
@@ -373,6 +383,9 @@ async function startTurn(set: StoreSet, get: StoreGet, p: StartTurnParams): Prom
   const updatedConversation: Conversation = {
     ...p.conversation,
     docUnsynced: undefined,
+    docVersions: baseDoc
+      ? addDocVersion(p.conversation.docVersions, baseDoc, p.userMsg.createdAt)
+      : p.conversation.docVersions,
     updatedAt: p.userMsg.createdAt,
     messages: [...p.keptMessages, p.userMsg, assistantMsg]
   }
@@ -502,6 +515,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   activeDocPath: null,
   docLoadingError: null,
   composerDraftRequest: null,
+  profileSuggestion: null,
+  dismissedProfileFacts: [],
   oauthModalOpen: false,
   oauthEvent: null,
   pendingInteractions: [],
@@ -961,6 +976,28 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   clearComposerDraftRequest: () => set({ composerDraftRequest: null }),
 
+  applyProfileSuggestion: async () => {
+    const { profileSuggestion, settings } = get()
+    if (!profileSuggestion) return
+    await get().updateSettings({
+      agencyProfile: {
+        ...DEFAULT_AGENCY_PROFILE,
+        ...(settings.agencyProfile ?? {}),
+        ...profileSuggestion,
+        enabled: true
+      }
+    })
+    set({ profileSuggestion: null })
+  },
+
+  dismissProfileSuggestion: () =>
+    set((s) => ({
+      dismissedProfileFacts: s.profileSuggestion
+        ? [...s.dismissedProfileFacts, JSON.stringify(s.profileSuggestion)]
+        : s.dismissedProfileFacts,
+      profileSuggestion: null
+    })),
+
   sendMessage: async ({
     text,
     attachments,
@@ -1005,6 +1042,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         modelId: effectiveModel,
         messages: []
       }
+    }
+
+    const facts = newFactsOnly(state.settings.agencyProfile, extractProfileFacts(trimmed))
+    if (Object.keys(facts).length > 0 && !state.dismissedProfileFacts.includes(JSON.stringify(facts))) {
+      set({ profileSuggestion: facts })
     }
 
     const userMsg: ChatMessage = {
@@ -1197,6 +1239,7 @@ export const useAppStore = create<AppState>((set, get) => ({
                 if (mirror) {
                   nextBrowserUrl = mirror.url
                   nextBrowserActivity = { label: mirror.label, at: Date.now() }
+                  useBrowserStore.getState().recordStep(mirror.step)
                   const draftingThisMessage = nextDrafts[event.conversationId]?.messageId === event.messageId
                   if (!draftingThisMessage) {
                     nextAuxOpen = true

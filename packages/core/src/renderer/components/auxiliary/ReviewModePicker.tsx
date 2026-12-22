@@ -38,10 +38,8 @@ export function ReviewModePicker({
 
   return (
     <div className="shrink-0 border-b border-line bg-sunken px-3 py-2 text-[11.5px] text-muted">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="min-w-0 flex-1">
-          Văn bản và tệp đính kèm của hội thoại sẽ được gửi lên dịch vụ AI. Không dùng cho tài liệu mật.
-        </span>
+      <p>Văn bản và tệp đính kèm của hội thoại sẽ được gửi lên dịch vụ AI. Không dùng cho tài liệu mật.</p>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {MODES.map((m) => (
           <button
             key={m.depth}

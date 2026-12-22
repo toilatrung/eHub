@@ -1,3 +1,6 @@
+import type { DocVersion } from './docVersions'
+import type { SavedReview } from './review'
+
 export interface AgyModel {
   id: string
   name: string
@@ -198,6 +201,10 @@ export interface Conversation {
    * áp được) — lượt gửi kế tiếp kèm toàn văn hiện tại rồi xoá cờ.
    */
   docUnsynced?: boolean
+  /** Các bản văn bản cũ (chụp trước mỗi lượt AI sửa) để so sánh và quay lại. */
+  docVersions?: DocVersion[]
+  /** Kết quả đợt thẩm định gần nhất (đã kiểm tra, có giới hạn kích thước) để mở lại sau. */
+  reviewResult?: SavedReview
   messages: ChatMessage[]
 }
 

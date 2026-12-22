@@ -44,17 +44,20 @@ function summary(run: ReviewRun): string {
   if (run.status === 'running') return 'Đang thẩm định…'
   if (run.status === 'blocked') return 'Không thẩm định'
   if (run.status === 'error') return 'Thẩm định lỗi'
+  const agents = run.reviewers.filter((r) => r.id !== 'chair')
+  if (agents.length > 0 && agents.every((r) => r.state === 'error')) return 'Không tác nhân nào thẩm định được'
   return `${run.findings.length} góp ý`
 }
 
 export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
-  const { toggle, apply, undo, close, exportMinutes } = useReviewStore()
+  const { toggle, apply, undo, close, exportMinutes, forget } = useReviewStore()
+  const reasons = [...new Set(run.reviewers.filter((r) => r.state === 'error' && r.error).map((r) => r.error as string))]
   const conflicts = run.status === 'done' ? conflictPairs(run.findings).filter((c) => c.crossAgent) : []
   const byId = new Map(run.allFindings.map((f) => [f.id, f]))
   return (
     <section
       aria-label="Kết quả thẩm định"
-      className="flex max-h-[50%] shrink-0 flex-col border-b border-line bg-surface text-[12px]"
+      className="flex max-h-[60%] shrink-0 flex-col border-b border-line bg-surface text-[12px]"
     >
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2">
         <span className="inline-flex items-center gap-1.5 font-medium">
@@ -82,6 +85,16 @@ export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
             >
               <Check className="h-3 w-3" />
               Áp dụng {run.selected.length > 0 ? run.selected.length : ''}
+            </button>
+          )}
+          {run.status === 'done' && (
+            <button
+              type="button"
+              onClick={forget}
+              title="Xóa kết quả thẩm định đã lưu của hội thoại này"
+              className={button}
+            >
+              Xóa kết quả
             </button>
           )}
           <button type="button" onClick={close} className={button}>
@@ -121,6 +134,7 @@ export function ReviewPanel({ run }: { run: ReviewRun }): React.JSX.Element {
         {run.failed.length > 0 && (
           <p className="mt-2 text-red-600 dark:text-red-400">
             Chưa thẩm định được: {run.failed.map((id) => REVIEWER_LABELS[id]).join(', ')}.
+            {reasons.length > 0 && ` Lý do: ${reasons.join('; ')}.`}
           </p>
         )}
         {run.skippedAttachments.length > 0 && (

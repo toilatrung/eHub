@@ -1,4 +1,17 @@
 import { webContents, type WebContents } from 'electron'
+import {
+  AI_PAUSED_MESSAGE,
+  USER_INPUT_SENTINEL,
+  type BrowserControl,
+  type BrowserStepInput
+} from '@ehub/shared/browserTimeline'
+import {
+  USER_GUARD_SCRIPT,
+  buildClickScript,
+  buildFillScript,
+  buildPauseScript,
+  type PageActionResult
+} from './browserOverlay'
 import { normalizeWebSelector, PlaywrightWebService } from './playwrightService'
 
 export interface WebAutomationBackend {
@@ -120,6 +133,10 @@ function waitForLoad(wc: WebContents, timeoutMs = 20000): Promise<void> {
 export interface InAppBrowserServiceOptions {
   /** Requests the renderer to open the Auxiliary Pane to the in-app Browser tab. */
   onRequestOpen: (url?: string) => void
+  /** Một bước tra cứu mới (mở trang, đọc, bấm, điền) để hiện ở dòng thời gian. */
+  onTimeline?: (step: BrowserStepInput) => void
+  /** Quyền điều khiển đổi chủ (người dùng tiếp quản hoặc trả quyền cho AI). */
+  onControlChange?: (control: BrowserControl, reason: 'user-input' | 'user-button') => void
   /** Optional Playwright fallback when no Electron window/webview is attached (e.g. headless). */
   fallback?: PlaywrightWebService
 }
@@ -129,15 +146,85 @@ export class InAppBrowserService implements WebAutomationBackend {
   private waiters: Array<(wc: WebContents | null) => void> = []
   private readonly onRequestOpen: (url?: string) => void
   private readonly fallback: PlaywrightWebService
+  private readonly onTimeline?: (step: BrowserStepInput) => void
+  private readonly onControlChange?: (
+    control: BrowserControl,
+    reason: 'user-input' | 'user-button'
+  ) => void
+  private effects = true
+  private control: BrowserControl = 'ai'
+  private guardedWc: WebContents | null = null
+  private readonly guardListeners: Array<[string, (...args: unknown[]) => void]> = []
 
   constructor(options: InAppBrowserServiceOptions) {
     this.onRequestOpen = options.onRequestOpen
+    this.onTimeline = options.onTimeline
+    this.onControlChange = options.onControlChange
     this.fallback = options.fallback ?? new PlaywrightWebService()
+  }
+
+  /** Bật/tắt hiệu ứng con trỏ AI, tô sáng và gõ từng ký tự (tắt để chạy nhanh). */
+  setEffects(enabled: boolean): void {
+    this.effects = enabled
+  }
+
+  getControl(): BrowserControl {
+    return this.control
+  }
+
+  /** Người dùng bấm "Tạm dừng AI" / "Trả quyền cho AI", hoặc tự bấm/gõ vào webview. */
+  setControl(control: BrowserControl, reason: 'user-input' | 'user-button' = 'user-button'): void {
+    if (this.control === control) return
+    this.control = control
+    const wc = this.getLiveWebContents()
+    if (wc) void wc.executeJavaScript(buildPauseScript(control === 'user'), true).catch(() => undefined)
+    this.onControlChange?.(control, reason)
+  }
+
+  private assertAiControl(): void {
+    if (this.control === 'user') throw new Error(AI_PAUSED_MESSAGE)
+  }
+
+  private emit(kind: BrowserStepInput['kind'], detail: string, url: string): void {
+    try {
+      this.onTimeline?.({ kind, detail, url, at: Date.now() })
+    } catch {
+      // dòng thời gian chỉ để hiển thị, không được làm hỏng thao tác
+    }
+  }
+
+  /** Lắng nghe thao tác thật của người dùng trong webview (sự kiện isTrusted) để AI tự dừng. */
+  private attachUserGuard(wc: WebContents): void {
+    if (this.guardedWc === wc) return
+    this.detachUserGuard()
+    this.guardedWc = wc
+    const inject = (): void => {
+      void wc.executeJavaScript(USER_GUARD_SCRIPT, true).catch(() => undefined)
+    }
+    const onConsole = (...args: unknown[]): void => {
+      const first = args[0] as { message?: string } | undefined
+      const message = typeof first?.message === 'string' ? first.message : String(args[2] ?? '')
+      if (message === USER_INPUT_SENTINEL) this.setControl('user', 'user-input')
+    }
+    wc.on('dom-ready', inject)
+    wc.on('console-message', onConsole as never)
+    this.guardListeners.push(['dom-ready', inject], ['console-message', onConsole])
+    inject()
+  }
+
+  private detachUserGuard(): void {
+    const wc = this.guardedWc
+    this.guardedWc = null
+    const listeners = this.guardListeners.splice(0, this.guardListeners.length)
+    if (!wc || wc.isDestroyed()) return
+    for (const [evt, fn] of listeners) wc.removeListener(evt as never, fn as never)
   }
 
   registerWebContents(id: number | null): void {
     this.webContentsId = id
     const wc = this.getLiveWebContents()
+    if (wc) this.attachUserGuard(wc)
+    else this.detachUserGuard()
     if (wc && this.waiters.length > 0) {
       const pending = this.waiters.splice(0, this.waiters.length)
       for (const resolve of pending) resolve(wc)
@@ -198,6 +285,7 @@ export class InAppBrowserService implements WebAutomationBackend {
   }
 
   async openUrl(url: string): Promise<string> {
+    this.assertAiControl()
     const wc = await this.ensureWebContents(url)
     if (!wc) return await this.fallback.openUrl(url)
 
@@ -209,6 +297,7 @@ export class InAppBrowserService implements WebAutomationBackend {
     }
     await loadDone
     await delay(450)
+    this.emit('open', url, wc.getURL() || url)
     return await this.buildSnapshot(wc)
   }
 
@@ -231,6 +320,7 @@ export class InAppBrowserService implements WebAutomationBackend {
     const title = wc.getTitle()
     const body = (raw || '').slice(0, limit)
     const truncated = (raw || '').length > limit ? `\n\n[Đã cắt bớt tại ${limit} ký tự]` : ''
+    this.emit('read', String(body.length), url)
     return `URL: ${url}\nTiêu đề: ${title}\n\n${body}${truncated}`
   }
 
@@ -260,63 +350,35 @@ export class InAppBrowserService implements WebAutomationBackend {
   }
 
   async click(refOrSelector: string): Promise<string> {
+    this.assertAiControl()
     const wc = await this.ensureWebContents()
     if (!wc) return await this.fallback.click(refOrSelector)
     const selector = normalizeWebSelector(refOrSelector)
     const res = (await wc.executeJavaScript(
-      `(() => {
-        const el = document.querySelector(${JSON.stringify(selector)});
-        if (!el) return { ok: false, error: 'Không tìm thấy phần tử: ' + ${JSON.stringify(refOrSelector)} };
-        el.scrollIntoView({ block: 'center', inline: 'center' });
-        if (typeof el.focus === 'function') el.focus();
-        el.click();
-        return { ok: true };
-      })()`,
+      buildClickScript(selector, refOrSelector, this.effects),
       true
-    )) as { ok: boolean; error?: string }
+    )) as PageActionResult
     if (!res.ok) {
       throw new Error(res.error || `Không thể bấm phần tử ${refOrSelector}`)
     }
+    this.emit('click', res.label ?? '', res.url ?? wc.getURL())
     await delay(700)
     return await this.buildSnapshot(wc)
   }
 
   async fill(refOrSelector: string, text: string, submit = false): Promise<string> {
+    this.assertAiControl()
     const wc = await this.ensureWebContents()
     if (!wc) return await this.fallback.fill(refOrSelector, text, submit)
     const selector = normalizeWebSelector(refOrSelector)
     const res = (await wc.executeJavaScript(
-      `(() => {
-        const el = document.querySelector(${JSON.stringify(selector)});
-        if (!el) return { ok: false, error: 'Không tìm thấy ô nhập: ' + ${JSON.stringify(refOrSelector)} };
-        el.scrollIntoView({ block: 'center', inline: 'center' });
-        if (typeof el.focus === 'function') el.focus();
-        const val = ${JSON.stringify(text)};
-        const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
-        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-        if (setter) setter.call(el, val);
-        else if ('value' in el) el.value = val;
-        else el.textContent = val;
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        if (${JSON.stringify(submit)}) {
-          const form = el.form || el.closest('form');
-          if (form && typeof form.requestSubmit === 'function') {
-            form.requestSubmit();
-          } else if (form) {
-            form.submit();
-          } else {
-            el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-            el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-          }
-        }
-        return { ok: true };
-      })()`,
+      buildFillScript(selector, refOrSelector, text, submit, this.effects),
       true
-    )) as { ok: boolean; error?: string }
+    )) as PageActionResult
     if (!res.ok) {
       throw new Error(res.error || `Không thể điền ô ${refOrSelector}`)
     }
+    this.emit('fill', res.label ?? '', res.url ?? wc.getURL())
     await delay(submit ? 900 : 300)
     return await this.buildSnapshot(wc)
   }

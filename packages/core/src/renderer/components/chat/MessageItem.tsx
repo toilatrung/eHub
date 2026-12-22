@@ -29,6 +29,7 @@ import {
 import { ToolTimeline } from './ToolCallCard'
 import { classifyImageSrc, markdownUrlTransform } from '../../utils/markdownSafety'
 import { extractLegalReferences, vbplSearchUrl } from '../../utils/legalRefs'
+import { SourceChips } from './SourceChips'
 import { splitDocBlocks, type MessageSegment } from '@ehub/shared/docBlocks'
 import {
   LIVE_DRAFT_TAB_ID,
@@ -527,6 +528,10 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
               </button>
             ))}
           </div>
+        )}
+
+        {message.role === 'assistant' && message.status !== 'streaming' && (
+          <SourceChips toolCalls={message.toolCalls} content={message.content} />
         )}
 
         {/* Error Box */}

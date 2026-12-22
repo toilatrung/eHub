@@ -13,6 +13,7 @@ import {
   Sparkles
 } from 'lucide-react'
 import { useAppStore, type LiveDraftState } from '../../stores/useAppStore'
+import { DocVersionPanel } from './DocVersionPanel'
 import { PLACEHOLDER_FOCUS_EVENT, countVietnameseWords } from '../../utils/liveDraft'
 import { markdownUrlTransform } from '../../utils/markdownSafety'
 import { markdownToPlainText } from '../../utils/markdownBreaks'
@@ -204,8 +205,13 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
   const [editText, setEditText] = useState<string | null>(null)
   /** Đang chọn mức thẩm định. */
   const [choosingReview, setChoosingReview] = useState(false)
+  const [showVersions, setShowVersions] = useState(false)
+  const versionCount = useAppStore(
+    (st) => st.conversations.find((c) => c.id === draft.conversationId)?.docVersions?.length ?? 0
+  )
   const reviewRun = useReviewStore((s) => s.run)
   const startReview = useReviewStore((s) => s.start)
+  const restoreReview = useReviewStore((s) => s.restore)
   const review =
     reviewRun &&
     reviewRun.conversationId === draft.conversationId &&
@@ -233,6 +239,11 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     setEditText(null)
     setChoosingReview(false)
   }, [draft.messageId, draft.docIndex])
+
+  // Mở lại kết quả thẩm định đã lưu của hội thoại khi mở đúng bản nháp đó.
+  useEffect(() => {
+    if (!draft.streaming) restoreReview(draft.conversationId, draft.messageId, draft.docIndex)
+  }, [draft.conversationId, draft.messageId, draft.docIndex, draft.streaming, restoreReview])
 
   const handleScroll = (): void => {
     const el = scrollRef.current
@@ -426,6 +437,15 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
             <ShieldCheck className="h-3 w-3" />
             <span>Thẩm định</span>
           </button>
+          <button
+            type="button"
+            disabled={draft.streaming || versionCount === 0}
+            onClick={() => setShowVersions((v) => !v)}
+            title="Xem các bản trước, so sánh và quay lại"
+            className={pillBtn}
+          >
+            <span>Phiên bản ({versionCount + 1})</span>
+          </button>
           <button type="button" onClick={handleCopy} disabled={draft.streaming} className={pillBtn}>
             {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
@@ -462,6 +482,14 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
           </button>
         </div>
       </div>
+
+      {showVersions && (
+        <DocVersionPanel
+          conversationId={draft.conversationId}
+          current={draft.content}
+          onClose={() => setShowVersions(false)}
+        />
+      )}
 
       {choosingReview && (
         <ReviewModePicker
