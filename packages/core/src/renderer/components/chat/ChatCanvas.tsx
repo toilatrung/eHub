@@ -18,6 +18,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_AGENT_PROTOCOL } from '@ehub/shared/types'
 import type {
   AttachedItem,
   ExecutionMode,
@@ -99,6 +100,7 @@ export function ChatCanvas(): React.JSX.Element {
   const queuedForActive = activeConversation ? (queuedMessages[activeConversation.id] ?? []) : []
   const isLight = settings.theme === 'light'
 
+  const agentProtocol = settings.agentProtocol ?? DEFAULT_AGENT_PROTOCOL
   const [input, setInput] = useState('')
   const [attachments, setAttachments] = useState<AttachedItem[]>([])
   // U1: một ô "Chế độ AI" thay cho danh sách mô hình + mức suy luận.
@@ -300,6 +302,41 @@ export function ChatCanvas(): React.JSX.Element {
           })
         }
       },
+      // Lệnh của lõi AI: chỉ chạy được qua giao thức ACP.
+      ...(agentProtocol === 'acp'
+        ? [
+            {
+              id: 'cmd-goal',
+              label: '/goal',
+              desc: t('chat.slashCommands.goal'),
+              action: () => {
+                setInput('/goal ')
+                setSlashQuery(null)
+                textareaRef.current?.focus()
+              }
+            },
+            {
+              id: 'cmd-compact',
+              label: '/compact',
+              desc: t('chat.slashCommands.compact'),
+              action: () => {
+                setInput('')
+                setSlashQuery(null)
+                void sendMessage({ text: '/compact', modelId, effort, mode })
+              }
+            },
+            {
+              id: 'cmd-schedule',
+              label: '/schedule',
+              desc: t('chat.slashCommands.schedule'),
+              action: () => {
+                setInput('/schedule ')
+                setSlashQuery(null)
+                textareaRef.current?.focus()
+              }
+            }
+          ]
+        : []),
       {
         id: 'cmd-moi',
         label: '/moi',
@@ -329,6 +366,7 @@ export function ChatCanvas(): React.JSX.Element {
       .slice(0, 10)
   }, [
     slashQuery,
+    agentProtocol,
     skills,
     skill00,
     t,

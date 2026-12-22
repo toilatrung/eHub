@@ -171,6 +171,10 @@ interface AppState {
   conversations: Conversation[]
   activeConversationId: string | null
   streamingConversationIds: Record<string, boolean>
+  /** Hội thoại đang xếp hàng chờ chỗ chạy (vượt số hội thoại song song tối đa). */
+  queuedConversationIds: Record<string, boolean>
+  /** Hội thoại đã xong khi người dùng đang xem chỗ khác (huy hiệu "Xong" trên thanh bên). */
+  unseenDoneIds: Record<string, boolean>
   skills: SkillItem[]
   selectedSkill: SkillItem | null
   settings: AppSettings
@@ -365,7 +369,11 @@ async function startTurn(set: StoreSet, get: StoreGet, p: StartTurnParams): Prom
   let promptText = p.promptText
   if (baseDoc) {
     turnBaseDocs.set(assistantMsgId, { title: baseDoc.title, content: baseDoc.content })
-    if (p.conversation.docUnsynced || state.draftsByConversation[p.conversation.id]?.unsynced) {
+    const isAgentCommand = /^\/(goal|compact|schedule)(\s|$)/.test(promptText.trim())
+    if (
+      !isAgentCommand &&
+      (p.conversation.docUnsynced || state.draftsByConversation[p.conversation.id]?.unsynced)
+    ) {
       promptText = `${buildCurrentDocContext(baseDoc)}\n\n${promptText}`
     }
   }
@@ -483,6 +491,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   conversations: [],
   activeConversationId: null,
   streamingConversationIds: {},
+  queuedConversationIds: {},
+  unseenDoneIds: {},
   skills: [],
   selectedSkill: null,
   settings: { ...DEFAULT_SETTINGS },
@@ -779,6 +789,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       for (const c of s.conversations) {
         if (c.projectId === projectId) delete nextStreaming[c.id]
       }
+      const nextQueued = { ...s.queuedConversationIds }
+      for (const c of s.conversations) {
+        if (c.projectId === projectId) delete nextQueued[c.id]
+      }
       const activeConvGone =
         s.activeConversationId !== null && !nextConvs.some((c) => c.id === s.activeConversationId)
       const nextActiveConvId =
@@ -790,6 +804,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeProjectId: nextActiveId,
         conversations: nextConvs,
         streamingConversationIds: nextStreaming,
+        queuedConversationIds: nextQueued,
         scheduledTasks: s.scheduledTasks.filter((t) => t.projectId !== projectId),
         activeConversationId: nextActiveConvId,
         skills: removingActive ? [] : s.skills,
@@ -1060,12 +1075,19 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       const nextStreaming = { ...s.streamingConversationIds }
       delete nextStreaming[convId]
+      const nextQueued = { ...s.queuedConversationIds }
+      delete nextQueued[convId]
+      const othersRunning = Object.keys(nextStreaming).length > 0
 
       return {
         conversations: nextConvs,
         streamingConversationIds: nextStreaming,
-        // Tiến trình chính đã hủy mọi Interactive Prompt đang chờ — gỡ luôn khỏi giao diện.
-        pendingInteractions: []
+        queuedConversationIds: nextQueued,
+        // Tiến trình chính đã hủy các Interactive Prompt của hội thoại này (và tất cả nếu không còn
+        // hội thoại nào chạy) — gỡ khỏi giao diện; yêu cầu của hội thoại khác vẫn giữ.
+        pendingInteractions: othersRunning
+          ? s.pendingInteractions.filter((i) => i.conversationId && i.conversationId !== convId)
+          : []
       }
     })
   },
@@ -1131,10 +1153,23 @@ export const useAppStore = create<AppState>((set, get) => ({
       const prevUserMsg = targetIdx > 0 ? conv.messages[targetIdx - 1] : undefined
       const skillTitle = prevUserMsg?.activeSkill?.title
 
-      if (event.type === 'init') {
+      if (event.type === 'thinking_delta') {
+        // Suy nghĩ của mô hình: không hiện trong câu trả lời.
+        return s
+      } else if (event.type === 'session_title') {
+        updatedConv = { ...conv, aiTitle: event.title }
+      } else if (event.type === 'usage_update') {
+        updatedConv = { ...conv, contextUsage: { used: event.used, size: event.size } }
+      } else if (event.type === 'init') {
         updatedConv = {
           ...conv,
-          agyConversationId: event.agyConversationId || conv.agyConversationId
+          agyConversationId: event.agyConversationId || conv.agyConversationId,
+          // Đã được chạy: ghi chú "đang xếp hàng" không còn đúng.
+          messages: conv.messages.map((m) =>
+            m.id === event.messageId && m.statusNoteTransient
+              ? { ...m, statusNote: undefined, statusNoteTransient: undefined }
+              : m
+          )
         }
       } else {
         const nextMessages = conv.messages.map((msg) => {
@@ -1339,10 +1374,26 @@ export const useAppStore = create<AppState>((set, get) => ({
       const nextConvs = s.conversations.map((c, idx) => (idx === convIndex ? updatedConv : c))
 
       const nextStreaming = { ...s.streamingConversationIds }
+      const nextQueued = { ...s.queuedConversationIds }
+      let nextUnseen = s.unseenDoneIds
+      if (event.type === 'status' && event.queued) nextQueued[event.conversationId] = true
+      else if (event.type !== 'session_title' && event.type !== 'usage_update') {
+        delete nextQueued[event.conversationId]
+      }
       if (finished) {
         delete nextStreaming[event.conversationId]
         void window.googleAI.saveConversation(updatedConv)
         finishedNormally = event.type === 'result' || event.type === 'error'
+        // Xong lúc người dùng đang xem hội thoại khác: huy hiệu "Xong" + thông báo Windows.
+        if (event.type === 'result' && !isActiveConv) {
+          nextUnseen = { ...s.unseenDoneIds, [event.conversationId]: true }
+        }
+        const windowFocused = typeof document !== 'undefined' && document.hasFocus()
+        if (event.type === 'result' && (!isActiveConv || !windowFocused)) {
+          void window.googleAI
+            .notifyDone?.(updatedConv.title, 'Trợ lý đã hoàn thành. Bấm để mở lại hội thoại.')
+            ?.catch(() => undefined)
+        }
       }
 
       if (finished) {
@@ -1367,6 +1418,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       return {
         conversations: nextConvs,
         streamingConversationIds: nextStreaming,
+        queuedConversationIds: nextQueued,
+        unseenDoneIds: nextUnseen,
         liveDraft: nextLiveDraft,
         draftsByConversation: nextDrafts,
         auxOpen: nextAuxOpen,
@@ -1452,6 +1505,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 useAppStore.subscribe((state, prev) => {
   if (state.activeConversationId === prev.activeConversationId) return
   const convId = state.activeConversationId
+  if (convId && state.unseenDoneIds[convId]) {
+    const rest = { ...state.unseenDoneIds }
+    delete rest[convId]
+    useAppStore.setState({ unseenDoneIds: rest })
+  }
   let draft: LiveDraftState | null = convId ? (state.draftsByConversation[convId] ?? null) : null
   if (!draft && convId) {
     const conv = state.conversations.find((c) => c.id === convId)

@@ -6,6 +6,7 @@ import {
   dialog,
   ipcMain,
   nativeTheme,
+  Notification,
   safeStorage,
   session,
   shell
@@ -28,7 +29,10 @@ import type {
   ScheduledTask,
   SendPromptPayload
 } from '@ehub/shared/types'
+import { DEFAULT_AGENT_PROTOCOL, DEFAULT_MAX_PARALLEL_CONVERSATIONS } from '@ehub/shared/types'
 import { AgyCliAdapter } from './services/agent/agyAdapter'
+import { AcpAgyAdapter } from './services/agent/acpAdapter'
+import { AgentRouter } from './services/agent/agentRouter'
 import {
   checkAgyStatus,
   fetchAgyQuota,
@@ -94,7 +98,41 @@ let auditLog: AuditLogService
 let auditTracker: AgentAuditTracker
 let updateService: UpdateService | null = null
 let reviewOrchestrator: ReviewOrchestrator | null = null
-const agyAdapter = new AgyCliAdapter()
+// Hai đường nói chuyện với lõi agy: stream-json (dự phòng) và ACP; cờ trong Cài đặt chọn đường dùng.
+const streamJsonAdapter = new AgyCliAdapter()
+const acpAdapter = new AcpAgyAdapter({
+  getMaxParallel: () =>
+    storageService?.getState().settings.maxParallelConversations ?? DEFAULT_MAX_PARALLEL_CONVERSATIONS,
+  requestPermission: async (ask) => {
+    if (!interactionManager) return { allow: false }
+    const label =
+      ask.kind === 'execute'
+        ? 'chạy lệnh trên máy'
+        : ask.kind === 'edit' || ask.kind === 'delete' || ask.kind === 'move'
+          ? 'ghi hoặc sửa tệp'
+          : ask.kind === 'fetch'
+            ? 'truy cập một đường dẫn mạng'
+            : 'dùng một công cụ'
+    const convTitle = storageService
+      ?.getState()
+      .conversations.find((c) => c.id === ask.conversationId)?.title
+    const res = await interactionManager.requestApproval({
+      title: 'Trợ lý xin phép thực hiện thao tác',
+      message: `${convTitle ? `Hội thoại "${convTitle}": ` : ''}Trợ lý muốn ${label}: ${ask.title}`,
+      toolName: ask.toolName,
+      details: { summary: [ask.title], ...(ask.input ? { args: ask.input } : {}) },
+      risk: 'high',
+      conversationId: ask.conversationId,
+      perAction: true
+    })
+    return { allow: res.approved, always: res.alwaysAllowSession }
+  }
+})
+const agyAdapter = new AgentRouter(
+  streamJsonAdapter,
+  acpAdapter,
+  () => storageService?.getState().settings.agentProtocol ?? DEFAULT_AGENT_PROTOCOL
+)
 const terminalService = new TerminalService()
 const oauthManager = new GoogleOAuthManager()
 
@@ -363,8 +401,28 @@ function registerIpcHandlers(): void {
   })
 
   ipcMain.handle('agy:abort', (_event, conversationId: string) => {
-    interactionManager?.cancelAll('Người dùng đã dừng phản hồi của trợ lý.')
-    return agyAdapter.abort(conversationId)
+    // Chỉ huỷ yêu cầu của hội thoại này; còn hội thoại khác đang chạy thì giữ nguyên yêu cầu của chúng.
+    const othersRunning = acpAdapter.runningCount() - (acpAdapter.isRunning(conversationId) ? 1 : 0)
+    interactionManager?.cancelConversation(conversationId)
+    const aborted = agyAdapter.abort(conversationId)
+    if (othersRunning <= 0) interactionManager?.cancelAll('Người dùng đã dừng phản hồi của trợ lý.')
+    return aborted
+  })
+
+  // Thông báo Windows khi một hội thoại chạy nền hoàn thành.
+  ipcMain.handle('notify:done', (_event, title: string, body: string) => {
+    if (storageService.getState().settings.notifyOnDone === false) return false
+    if (!Notification.isSupported()) return false
+    const n = new Notification({ title: String(title).slice(0, 80), body: String(body).slice(0, 200) })
+    n.on('click', () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (mainWindow.isMinimized()) mainWindow.restore()
+        mainWindow.show()
+        mainWindow.focus()
+      }
+    })
+    n.show()
+    return true
   })
 
   // ---- Interactive Approval & Context Popups ----

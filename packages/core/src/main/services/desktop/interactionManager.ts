@@ -9,6 +9,7 @@ import {
 
 interface PendingEntry {
   resolve: (res: InteractionResponse) => void
+  conversationId?: string
 }
 
 export interface InteractionManagerOptions {
@@ -141,9 +142,16 @@ export class InteractionManager {
     details?: Record<string, unknown>
     /** Mặc định 'high' — không bao giờ tự duyệt nếu không khai báo rõ. */
     risk?: DesktopRisk
+    /** Hội thoại phát sinh yêu cầu (nhiều hội thoại chạy song song). */
+    conversationId?: string
+    /**
+     * Hỏi riêng từng thao tác: không dùng và không đặt "đã xác nhận cho cả lượt" (yêu cầu cấp
+     * quyền của lõi ACP có từng công cụ khác nhau).
+     */
+    perAction?: boolean
   }): Promise<InteractionResponse> {
     const risk: DesktopRisk = params.risk ?? 'high'
-    const isDirectUserQuestion = params.toolName === 'desktop_ask_user'
+    const isDirectUserQuestion = params.toolName === 'desktop_ask_user' || Boolean(params.perAction)
     if (this.askOncePerTurn && this.turnApproved && !isDirectUserQuestion) {
       return {
         id: 'turn-approved',
@@ -164,7 +172,8 @@ export class InteractionManager {
       message: params.message,
       toolName: params.toolName,
       details: { ...(params.details ?? {}), risk },
-      allowAttachments: false
+      allowAttachments: false,
+      ...(params.conversationId ? { conversationId: params.conversationId } : {})
     })
 
     if (res.approved) {
@@ -205,7 +214,7 @@ export class InteractionManager {
     }
 
     return new Promise<InteractionResponse>((resolve) => {
-      this.pending.set(id, { resolve })
+      this.pending.set(id, { resolve, conversationId: partial.conversationId })
       this.onDispatch(req)
     })
   }
@@ -216,6 +225,15 @@ export class InteractionManager {
     this.pending.delete(response.id)
     entry.resolve(response)
     return true
+  }
+
+  /** Huỷ các yêu cầu đang chờ của MỘT hội thoại (Dừng một hội thoại không ảnh hưởng hội thoại khác). */
+  cancelConversation(conversationId: string, reason = 'Người dùng đã dừng phản hồi của trợ lý.'): void {
+    for (const [id, entry] of [...this.pending.entries()]) {
+      if (entry.conversationId !== conversationId) continue
+      this.pending.delete(id)
+      entry.resolve({ id, approved: false, contextNote: reason })
+    }
   }
 
   cancelAll(reason = 'Phiên làm việc đã dừng hoặc hủy bỏ.'): void {

@@ -95,6 +95,8 @@ const googleAIApi = {
     ipcRenderer.invoke('agy:send', payload),
   abortConversation: (conversationId: string): Promise<boolean> =>
     ipcRenderer.invoke('agy:abort', conversationId),
+  notifyDone: (title: string, body: string): Promise<boolean> =>
+    ipcRenderer.invoke('notify:done', title, body),
   onStreamEvent: (callback: (event: AgyStreamEvent) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, data: AgyStreamEvent): void => {
       callback(data)

@@ -32,6 +32,11 @@ import { computeTokenStats, formatCompactTokens } from '../../utils/tokenStats'
 import { AboutPage } from './AboutPage'
 import { McpConfigSection } from './McpConfigSection'
 import { DataProtectionSection } from './DataProtectionSection'
+import {
+  DEFAULT_AGENT_PROTOCOL,
+  DEFAULT_MAX_PARALLEL_CONVERSATIONS,
+  type AgentProtocol
+} from '@ehub/shared/types'
 
 export function SettingsView(): React.JSX.Element {
   const { t } = useTranslation()
@@ -743,6 +748,67 @@ export function SettingsView(): React.JSX.Element {
                 type="checkbox"
                 checked={settings.useSandbox}
                 onChange={(e) => void updateSettings({ useSandbox: e.target.checked })}
+                className="mt-1 h-4 w-4 accent-blue-600"
+              />
+            </label>
+
+            <div className="grid grid-cols-1 gap-4 pt-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium">Cách nói chuyện với lõi AI</label>
+                <select
+                  value={settings.agentProtocol ?? DEFAULT_AGENT_PROTOCOL}
+                  onChange={(e) =>
+                    void updateSettings({ agentProtocol: e.target.value as AgentProtocol })
+                  }
+                  className={`mt-1.5 w-full rounded-xl border px-3 py-2 text-xs outline-none ${
+                    isLight
+                      ? 'border-line bg-canvas text-ink'
+                      : 'border-line-strong bg-surface text-ink'
+                  }`}
+                >
+                  <option value="acp">ACP (hỏi quyền thật, mở lại phiên, Dừng nhanh)</option>
+                  <option value="stream-json">Luồng cũ (dự phòng, chạy từng lượt)</option>
+                </select>
+                <div className="mt-0.5 text-[11px] text-faint">
+                  Nếu ACP gặp sự cố, chọn Luồng cũ rồi gửi lại. Có hiệu lực từ lượt gửi kế tiếp.
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium">Số hội thoại chạy cùng lúc</label>
+                <select
+                  value={settings.maxParallelConversations ?? DEFAULT_MAX_PARALLEL_CONVERSATIONS}
+                  onChange={(e) =>
+                    void updateSettings({ maxParallelConversations: Number(e.target.value) })
+                  }
+                  className={`mt-1.5 w-full rounded-xl border px-3 py-2 text-xs outline-none ${
+                    isLight
+                      ? 'border-line bg-canvas text-ink'
+                      : 'border-line-strong bg-surface text-ink'
+                  }`}
+                >
+                  {[1, 2, 3, 4, 6, 8].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                <div className="mt-0.5 text-[11px] text-faint">
+                  Vượt số này, hội thoại mới tự xếp hàng chờ (chỉ áp dụng với ACP).
+                </div>
+              </div>
+            </div>
+
+            <label className="flex cursor-pointer items-start justify-between gap-4 pt-3">
+              <div>
+                <div className="text-xs font-medium">Thông báo khi hội thoại chạy nền hoàn thành</div>
+                <div className="mt-0.5 text-[11px] text-faint">
+                  Hiện thông báo Windows khi trợ lý xong lúc bạn đang xem hội thoại khác hoặc cửa sổ khác.
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.notifyOnDone !== false}
+                onChange={(e) => void updateSettings({ notifyOnDone: e.target.checked })}
                 className="mt-1 h-4 w-4 accent-blue-600"
               />
             </label>

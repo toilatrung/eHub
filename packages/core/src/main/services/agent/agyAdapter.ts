@@ -42,6 +42,11 @@ const execFileAsync = promisify(execFile)
 export interface ComposePromptOptions {
   /** Omit static session-level instructions already sent earlier in this persistent session. */
   omitSessionPreamble?: boolean
+  /**
+   * Lõi chạy qua ACP: lệnh và ghi tệp được hỏi người dùng từng lần (không bị chặn cứng như ở
+   * chế độ in), nên lời nhắc không được bảo mô hình "đừng chạy lệnh".
+   */
+  acp?: boolean
 }
 
 export function formatVietnameseDate(d: Date): string {
@@ -72,7 +77,10 @@ export function buildDraftingRules(todayLabel?: string): string {
   )
 }
 
-export function buildSessionPreamble(payload: SendPromptPayload): string[] {
+export function buildSessionPreamble(
+  payload: SendPromptPayload,
+  options?: Pick<ComposePromptOptions, 'acp'>
+): string[] {
   const sections: string[] = []
 
   if (payload.preferVietnameseReplies) {
@@ -93,7 +101,11 @@ export function buildSessionPreamble(payload: SendPromptPayload): string[] {
     '[Thanh Interactive Prompt hỏi ý kiến & phê duyệt: Khi cần người dùng phê duyệt kế hoạch, xác nhận thao tác quan trọng, chọn phương án hoặc bổ sung thông tin/hồ sơ còn thiếu giữa chừng, gọi công cụ MCP `desktop_ask_user` (máy chủ `' + DESKTOP_MCP_SERVER_NAME + '`) để hiện thanh Interactive Prompt ngay phía trên ô chat.]'
   )
 
-  if (!payload.unattended) {
+  if (!payload.unattended && options?.acp) {
+    sections.push(
+      '[Quyền trong trò chuyện: mọi lệnh chạy trên máy và việc ghi/sửa tệp đều hiện hộp xin phép để người dùng duyệt từng lần. Chỉ chạy lệnh hoặc ghi tệp khi người dùng yêu cầu hoặc thật sự cần để hoàn thành việc, và nói rõ mục đích bằng một câu. Nếu người dùng từ chối thì dừng thao tác đó và đề xuất cách khác, không tìm cách vòng qua. Liệt kê, tìm và đọc tệp bằng công cụ đọc của lõi.]'
+    )
+  } else if (!payload.unattended) {
     const writeRule =
       payload.mode === 'accept-edits'
         ? ''
@@ -142,7 +154,9 @@ export function buildComposedPrompt(
   payload: SendPromptPayload,
   options?: ComposePromptOptions
 ): string {
-  const sections: string[] = options?.omitSessionPreamble ? [] : buildSessionPreamble(payload)
+  const sections: string[] = options?.omitSessionPreamble
+    ? []
+    : buildSessionPreamble(payload, { acp: options?.acp })
 
   if (payload.activeSkill) {
     const codeTag = payload.activeSkill.code ? ` (Mã ${payload.activeSkill.code})` : ''

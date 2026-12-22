@@ -227,6 +227,8 @@ Thứ tự ưu tiên: lỗi người dùng thấy hằng ngày làm trước, th
 6. Đưa lệnh `/goal`, `/compact`, `/schedule` lên menu `/` trong ô chat.
 7. Kiểm thử: dựng một ACP server giả (NDJSON ghi sẵn) cho vitest, và một lần chạy với `agy` thật trước khi phát hành.
 
+**Trạng thái (22/12/2026):** mục 2, 3, 5 (hàng đợi, huy hiệu, thông báo) và 6 đã làm, mục 7 đã chạy thật với agy 1.5.31 (xem [acp-quan-sat-agy-1.5.31.md](acp-quan-sat-agy-1.5.31.md)). Mục 1 (đóng gói agy) và mục 4 (checklist kế hoạch, thẻ subagent) chưa làm; mục "Giao việc nền" của mục 5 chưa làm.
+
 ### Giai đoạn 5: Kiểm thử tổng thể và phát hành v0.3.0 (2 ngày)
 - Chạy lại đúng 6 kịch bản ở mục 1b làm kiểm thử chấp nhận. Mỗi lỗi B1–B11 phải được xác nhận đã hết trên giao diện và trong tệp Word.
 - Bộ kịch bản thử chạy với lõi thật (script `scripts/e2e-agy.mjs`): soạn công văn, tờ trình, báo cáo có bảng; tra cứu web; điền biểu mẫu web; 3 hội thoại chạy song song.
