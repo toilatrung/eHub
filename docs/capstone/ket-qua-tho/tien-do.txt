@@ -1,7 +1,0 @@
-xong B-event-draft-lan1
-xong B-event-clean-lan1
-xong C-full-draft-lan1
-xong A-single-clean-lan1
-xong S-incident-lan1
-xong A-single-draft-lan1-thu-lai
-TẤT CẢ XONG
