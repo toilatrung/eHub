@@ -116,12 +116,28 @@ const parsePayload = (value: unknown): JwtPayload => {
   return value as JwtPayload;
 };
 
+/** PEM trong biến môi trường (cho nền tảng không có đĩa, như Vercel); chấp nhận `\n` dạng chữ. */
+const readPemFromEnv = (name: string): string | undefined => {
+  const value = process.env[name]?.trim();
+  return value === undefined || value.length === 0 ? undefined : value.replace(/\\n/g, '\n');
+};
+
 export const loadPrivateKeyPem = (options: KeyLoadOptions = {}): string => {
+  const fromEnv =
+    options.keysDirectory === undefined ? readPemFromEnv('OIDC_PRIVATE_KEY_PEM') : undefined;
+  if (fromEnv !== undefined) {
+    return fromEnv;
+  }
   const keysDirectory = resolveKeysDirectory(options);
   return readPemFile(resolve(keysDirectory, PRIVATE_KEY_FILE_NAME), PRIVATE_KEY_FILE_NAME);
 };
 
 export const loadPublicKeyPem = (options: KeyLoadOptions = {}): string => {
+  const fromEnv =
+    options.keysDirectory === undefined ? readPemFromEnv('OIDC_PUBLIC_KEY_PEM') : undefined;
+  if (fromEnv !== undefined) {
+    return fromEnv;
+  }
   const keysDirectory = resolveKeysDirectory(options);
   return readPemFile(resolve(keysDirectory, PUBLIC_KEY_FILE_NAME), PUBLIC_KEY_FILE_NAME);
 };

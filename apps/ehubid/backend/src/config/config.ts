@@ -15,6 +15,8 @@ export interface AppConfig {
     isTest: boolean;
     isProduction: boolean;
     allowPublicRegistration: boolean;
+    corsOrigins: readonly string[];
+    cronSecret: string | undefined;
   };
   agy: {
     credentialKey: Buffer | undefined;
@@ -46,7 +48,7 @@ export interface AppConfig {
       ttlSeconds: number;
       cookieName: string;
       cookiePath: string;
-      cookieSameSite: 'lax';
+      cookieSameSite: 'lax' | 'none';
       cookieSecure: boolean;
       csrfCookieName: string;
       csrfCookiePath: string;
@@ -151,6 +153,18 @@ const resolvePublicUiBaseUrl = (clients: readonly OidcClient[]): string => {
 };
 
 const publicUiBaseUrl = resolvePublicUiBaseUrl(oidcClients);
+
+const parseCorsOrigins = (raw: string | undefined): string[] =>
+  (raw ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0)
+    .map((value) => {
+      if (!hasHttpProtocol(value)) {
+        throw new Error(`Invalid CORS_ORIGINS: "${value}" must start with http:// or https://.`);
+      }
+      return new URL(value).origin;
+    });
 const OIDC_INTERACTION_TTL_SECONDS = 10 * 60;
 const OIDC_INTERACTION_LOGIN_PATH = '/login';
 const OIDC_INTERACTION_CONSENT_PATH = '/oidc/consent';
@@ -170,6 +184,8 @@ export const config: Readonly<AppConfig> = Object.freeze({
     isTest: environment === 'test',
     isProduction: environment === 'production',
     allowPublicRegistration: validatedEnv.ALLOW_PUBLIC_REGISTRATION === 'true',
+    corsOrigins: Object.freeze(parseCorsOrigins(validatedEnv.CORS_ORIGINS)),
+    cronSecret: validatedEnv.CRON_SECRET,
   }),
   agy: Object.freeze({
     credentialKey: validatedEnv.GOOGLE_TOKEN_KEY
@@ -203,7 +219,7 @@ export const config: Readonly<AppConfig> = Object.freeze({
       ttlSeconds: OIDC_SESSION_TTL_SECONDS,
       cookieName: OIDC_SESSION_COOKIE_NAME,
       cookiePath: OIDC_SESSION_COOKIE_PATH,
-      cookieSameSite: 'lax',
+      cookieSameSite: validatedEnv.COOKIE_SAMESITE ?? 'lax',
       cookieSecure: environment === 'production',
       csrfCookieName: OIDC_CSRF_COOKIE_NAME,
       csrfCookiePath: OIDC_CSRF_COOKIE_PATH,

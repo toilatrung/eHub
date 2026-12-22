@@ -27,7 +27,7 @@ export interface OidcSessionCookieDescriptor {
   value: string;
   path: string;
   httpOnly: true;
-  sameSite: 'lax';
+  sameSite: 'lax' | 'none';
   secure: boolean;
   maxAgeMs: number;
 }
@@ -37,7 +37,7 @@ export interface OidcCsrfCookieDescriptor {
   value: string;
   path: string;
   httpOnly: false;
-  sameSite: 'lax';
+  sameSite: 'lax' | 'none';
   secure: boolean;
   maxAgeMs: number;
 }
@@ -99,7 +99,7 @@ export class OidcSessionService {
     private readonly cookiePath: string = config.oidc.session.cookiePath,
     private readonly csrfCookieName: string = config.oidc.session.csrfCookieName,
     private readonly csrfCookiePath: string = config.oidc.session.csrfCookiePath,
-    private readonly sameSite: 'lax' = config.oidc.session.cookieSameSite,
+    private readonly sameSite: 'lax' | 'none' = config.oidc.session.cookieSameSite,
     private readonly secureCookie: boolean = config.oidc.session.cookieSecure,
     private readonly getNow: () => Date = () => new Date(),
   ) {}

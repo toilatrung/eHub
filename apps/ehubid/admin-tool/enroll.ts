@@ -2,6 +2,8 @@ import type { CredentialStore } from '../../../packages/core/src/main/services/e
 
 export interface EnrollDeps {
   credentials: CredentialStore;
+  /** Mục khác của agy chặn việc đăng nhập mới (vd bản 'unified'): gỡ tạm trong lúc tạo phiên rồi trả lại. */
+  others?: CredentialStore[];
   /** Đăng nhập Google qua agy; trả về email agy báo, nếu có. */
   signIn: () => Promise<string | undefined>;
   /** Phiên vừa tạo có gọi được agy không. */
@@ -17,7 +19,11 @@ export interface EnrollDeps {
  */
 export async function enroll(deps: EnrollDeps, email: string, ticket: string): Promise<string> {
   const previous = await deps.credentials.read();
+  const kept = await Promise.all(
+    (deps.others ?? []).map(async (store) => ({ store, blob: await store.read() })),
+  );
   await deps.credentials.delete();
+  for (const { store } of kept) await store.delete();
   try {
     const signedIn = await deps.signIn();
     if (signedIn && signedIn.toLowerCase() !== email.toLowerCase()) {
@@ -34,5 +40,9 @@ export async function enroll(deps: EnrollDeps, email: string, ticket: string): P
   } finally {
     if (previous) await deps.credentials.write(previous);
     else await deps.credentials.delete();
+    for (const { store, blob } of kept) {
+      if (blob) await store.write(blob);
+      else await store.delete();
+    }
   }
 }

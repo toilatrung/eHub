@@ -53,6 +53,12 @@ export const envSchema = z.object({
       'GOOGLE_TOKEN_KEY must be 32 bytes, base64 encoded.',
     ),
   ALLOW_PUBLIC_REGISTRATION: z.string().trim().optional(),
+  /** Các origin được CORS cho phép thêm (ngăn cách bằng dấu phẩy), ngoài origin giao diện lấy từ OIDC_CLIENTS_JSON. */
+  CORS_ORIGINS: z.string().trim().optional(),
+  /** `none` khi giao diện và backend khác site (ví dụ hai project *.vercel.app). Cần HTTPS. */
+  COOKIE_SAMESITE: z.enum(['lax', 'none']).optional(),
+  /** Secret bảo vệ /internal/jobs/* (Vercel Cron gửi `Authorization: Bearer <CRON_SECRET>`). */
+  CRON_SECRET: z.string().trim().min(16, 'CRON_SECRET must be at least 16 characters.').optional(),
   OIDC_CLIENTS_JSON: z.string().trim().min(1, 'OIDC_CLIENTS_JSON is required.'),
   MAIL_HOST: z.string().trim().min(1, 'MAIL_HOST is required.'),
   MAIL_PORT: z.coerce

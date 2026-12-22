@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { join } from 'node:path';
 
+declare const __UI_HTML__: string | undefined;
+
 /** Việc công cụ đang chờ quản trị viên làm trên giao diện của chính nó. */
 export type Step = 'code' | 'confirm';
 export type Ask = (step: Step, signal?: AbortSignal) => Promise<string>;
@@ -34,7 +36,9 @@ async function readJson(request: IncomingMessage): Promise<Body> {
 }
 
 export function createAgentServer({ adminOrigin, run }: AgentOptions): Server {
-  const page = readFileSync(join(__dirname, 'ui.html'));
+  // Bản đóng gói nhúng sẵn giao diện (xem build.mjs); khi chạy từ mã nguồn thì đọc file bên cạnh.
+  const page =
+    typeof __UI_HTML__ === 'string' ? Buffer.from(__UI_HTML__) : readFileSync(join(__dirname, 'ui.html'));
   let job: Job = { email: null, phase: 'idle', message: '' };
   let pending: { step: Step; answer: (value: string) => void } | null = null;
 

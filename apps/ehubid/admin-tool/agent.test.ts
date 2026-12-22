@@ -96,3 +96,29 @@ test('the admin page answers what the tool is waiting for', async () => {
   assert.equal((await post('/input', { value: 'x' })).status, 409);
   server.close();
 });
+
+test('clears and restores other blocking entries around the sign-in', async () => {
+  let other: string | null = 'KHAC';
+  const t = setup({
+    others: [
+      {
+        read: async () => other,
+        write: async (value) => void (other = value),
+        delete: async () => void (other = null),
+      },
+    ],
+    signIn: async () => {
+      assert.equal(other, null);
+      return undefined;
+    },
+  });
+  // signIn ghi phiên mới trước khi kiểm tra
+  const original = t.deps.signIn;
+  t.deps.signIn = async () => {
+    await original();
+    await t.deps.credentials.write('MOI');
+    return 'g@x';
+  };
+  await enroll(t.deps, 'g@x', 'ticket');
+  assert.equal(other, 'KHAC');
+});

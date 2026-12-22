@@ -107,29 +107,21 @@ export const adminApi = {
    * xác nhận làm ở cửa sổ riêng của công cụ, không làm trên trang máy chủ.
    */
   enrollGoogleAccount: async (email: string) => {
-    // Mở cửa sổ ngay trong lúc bấm, nếu không trình duyệt sẽ chặn.
-    const tool = window.open('', 'ehub-agent', 'width=520,height=640');
-    const fail = (message: string) => {
-      tool?.close();
-      return new Error(message);
-    };
-    const missing = 'Chưa thấy công cụ tạo phiên trên máy này. Chạy apps/ehubid/admin-tool/start.cmd rồi thử lại.';
+    // Công cụ trên máy tự mở cửa sổ của nó khi nhận yêu cầu, nên trang không cần window.open (hay bị chặn).
+    const missing = 'Chưa thấy công cụ tạo phiên trên máy này. Mở ehubid-admin-tool.exe (hoặc apps/ehubid/admin-tool/start.cmd) rồi thử lại.';
     const health = await fetch(`${agent}/health`).catch(() => null);
-    if (!health?.ok) throw fail(missing);
-    if (!tool) throw new Error('Trình duyệt đã chặn cửa sổ công cụ. Cho phép cửa sổ bật lên rồi thử lại.');
+    if (!health?.ok) throw new Error(missing);
     const { data } = await apiClient.post<{ data: { ticket: string } }>(
       '/admin/google-accounts/enrollments',
       { email },
     ).catch(() => {
-      throw fail('Máy chủ chưa cấp được vé thêm tài khoản.');
+      throw new Error('Máy chủ chưa cấp được vé thêm tài khoản.');
     });
-    const request = fetch(`${agent}/enroll`, {
+    const response = await fetch(`${agent}/enroll`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, ticket: data.data.ticket }),
     });
-    tool.location.href = `${agent}/`;
-    const response = await request;
     if (!response.ok) throw new Error(((await response.json()) as { error: string }).error);
   },
 

@@ -3,6 +3,8 @@
  * gọi vào đây khi bấm "Thêm tài khoản Google".
  */
 import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import {
   checkAgyStatus,
@@ -15,12 +17,40 @@ import { enroll } from './enroll';
 import { createAgentServer, type Ask } from './server';
 
 const PORT = 47832;
-const serverUrl = normalizeServerUrl(process.env.EHUB_SERVER ?? 'http://localhost:3010');
-const adminOrigin = new URL(process.env.EHUB_ADMIN_ORIGIN ?? 'http://localhost:5173').origin;
+/**
+ * Địa chỉ máy chủ và trang quản trị, ưu tiên theo thứ tự: tham số dòng lệnh (--server, --admin-origin),
+ * biến môi trường (EHUB_SERVER, EHUB_ADMIN_ORIGIN), file ehubid-admin-tool.json cạnh công cụ, rồi mặc định local.
+ */
+const argValue = (name: string): string | undefined =>
+  process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+
+const fileConfig = ((): { server?: string; adminOrigin?: string } => {
+  const path = join(dirname(process.execPath.endsWith('node.exe') ? process.argv[1] ?? '' : process.execPath), 'ehubid-admin-tool.json');
+  try {
+    return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as object) : {};
+  } catch {
+    return {};
+  }
+})();
+
+const serverUrl = normalizeServerUrl(
+  argValue('server') ?? process.env.EHUB_SERVER ?? fileConfig.server ?? 'http://localhost:3010',
+);
+const adminOrigin = new URL(
+  argValue('admin-origin') ??
+    process.env.EHUB_ADMIN_ORIGIN ??
+    fileConfig.adminOrigin ??
+    'http://localhost:5173',
+).origin;
 
 const openBrowser = (url: string): void => {
   // Không qua cmd.exe: URL có ký tự & và đến từ đầu ra của agy.
   if (url.startsWith('https://')) spawn('rundll32', ['url.dll,FileProtocolHandler', url]);
+};
+
+/** Mở giao diện của chính công cụ (đăng nhập, dán mã, xác nhận) trong trình duyệt mặc định. */
+const openOwnUi = (): void => {
+  spawn('rundll32', ['url.dll,FileProtocolHandler', `http://127.0.0.1:${PORT}/`]);
 };
 
 async function signIn(ask: Ask): Promise<string | undefined> {
@@ -82,9 +112,14 @@ createAgentServer({
   adminOrigin,
   run: async (email, ticket, ask) => {
     console.log(`\nThêm tài khoản ${email}. Đăng nhập trên trình duyệt vừa mở.`);
+    openOwnUi();
     const saved = await enroll(
       {
         credentials: windowsCredentialStore(),
+        // agy 1.6.x: phiên từ `agy login` nằm ở mục 'unified' và làm `agy acp --login` từ chối đăng nhập mới.
+        others: [
+          windowsCredentialStore({ target: 'gemini:antigravity-unified', user: 'antigravity-unified' }),
+        ],
         signIn: () => signIn(ask),
         verify: async () => (await checkAgyStatus()).authenticated,
         confirm: async () => (await ask('confirm')) === 'yes',

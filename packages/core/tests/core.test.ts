@@ -5,6 +5,7 @@ import { join } from 'path'
 import { NdjsonLineBuffer, parseAgyNdjsonLine } from '../src/main/services/agent/ndjsonParser'
 import {
   extractOAuthUrl,
+  extractCompleteOAuthUrl,
   parseAgyModelsOutput,
   parseAgyQuotaJson
 } from '../src/main/services/agent/agyBinary'
@@ -177,6 +178,14 @@ gemini-3.8-flash-medium\tGemini 3.8 Flash (Medium)
     expect(extractOAuthUrl(raw)).toBe(
       'https://accounts.google.com/o/oauth2/v2/auth?client_id=123&scope=openid'
     )
+  })
+
+  it('waits for the whole OAuth URL before returning it, so the browser opens once', () => {
+    const full = 'https://accounts.google.com/o/oauth2/auth?client_id=1&state=abc'
+    const head = 'Open this link:\n\n  ' + full.slice(0, 40)
+    expect(extractCompleteOAuthUrl(head)).toBeNull()
+    expect(extractCompleteOAuthUrl('Open this link:\n\n  ' + full)).toBeNull()
+    expect(extractCompleteOAuthUrl('Open this link:\n\n  ' + full + '\n\nThen paste the code')).toBe(full)
   })
 
   it('parses official agy -p "/quota" --output-format json payload', () => {

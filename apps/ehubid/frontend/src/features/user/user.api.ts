@@ -13,9 +13,9 @@ export const userApi = {
     const response = await apiClient.get<{ data: UserProfile }>('/api/v1/users/me');
     const user = response.data.data;
     
-    // Foundation-only Admin Detection:
-    // Uses centralized configuration to determine administrative privileges.
-    user.isAdmin = ADMIN_CONFIG.checkAdminAccess(user.email);
+    // Quyền quản trị do backend quyết định (nhóm ehub:admin); danh sách email chỉ còn là dự phòng cho môi trường dev.
+    user.isAdmin =
+      user.groups?.includes('ehub:admin') === true || ADMIN_CONFIG.checkAdminAccess(user.email);
     
     return user;
   },

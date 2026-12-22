@@ -32,3 +32,7 @@ keys/*.pem
 
 # test artifacts
 *.lcov
+
+.vercel
+# Mật khẩu admin do script sinh
+.env.admin-local

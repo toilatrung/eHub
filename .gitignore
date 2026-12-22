@@ -10,3 +10,6 @@ coverage/
 .vercel
 *.tsbuildinfo
 .claude/
+
+# Mật khẩu MongoDB Atlas, không commit
+atlas-credentials.env

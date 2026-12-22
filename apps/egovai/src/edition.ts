@@ -10,6 +10,8 @@ const edition: Edition = {
   mcpServerName: 'egovai-desktop',
   mcpPort: 47821,
   requiresEhubId: true,
+  // Máy chủ eHub ID thử nghiệm (Vercel + MongoDB Atlas). Người dùng vẫn đổi được trong Cài đặt.
+  ehubIdUrl: 'https://ehubid-api.vercel.app',
   tagline: 'Trợ lý AI cho cán bộ, công chức',
   updateRepo: 'toilatrung/eHub',
   installerPrefix: 'eGovAI-Setup-',

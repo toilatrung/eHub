@@ -35,8 +35,13 @@ const withTimeout = async <T>(operation: Promise<T>, timeoutMs: number): Promise
   }
 };
 
+/** Bỏ thông tin đăng nhập khỏi URI trước khi ghi log. */
+const redactMongoUri = (uri: string): string => uri.replace(/\/\/[^@/]*@/, '//***@');
+
 export const connectDatabase = async (): Promise<Mongoose> => {
-  process.stdout.write(`Attempting to connect to MongoDB: ${config.infrastructure.mongodb.uri}\n`);
+  process.stdout.write(
+    `Attempting to connect to MongoDB: ${redactMongoUri(config.infrastructure.mongodb.uri)}\n`,
+  );
 
   if (mongoose.connection.readyState === 1) {
     process.stdout.write('Already connected to MongoDB.\n');

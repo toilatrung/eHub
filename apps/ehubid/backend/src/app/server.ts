@@ -71,8 +71,9 @@ import {
 } from '../modules/oidc/controllers/oidc.controller.js';
 import { healthHandler, readinessHandler } from '../modules/health/health.controller.js';
 import { userInfoHandler } from '../modules/oidc/controllers/userinfo.controller.js';
-import { oidcKeyService } from '../modules/oidc/services/key.service.js';
 import { BaseError } from '../shared/errors/index.js';
+import { ensureInfrastructure } from './bootstrap.js';
+import { createJobsRouter } from './jobs.routes.js';
 
 interface ErrorResponseBody {
   error: {
@@ -83,9 +84,12 @@ interface ErrorResponseBody {
 
 export const createServer = (): Express => {
   const app = express();
+  if (process.env['VERCEL'] !== undefined) {
+    app.set('trust proxy', 1);
+  }
   app.use(
     cors({
-      origin: uiOrigin(),
+      origin: [uiOrigin(), ...config.app.corsOrigins],
       credentials: true,
     }),
   );
@@ -94,6 +98,7 @@ export const createServer = (): Express => {
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
 
+  app.use('/internal/jobs', createJobsRouter());
   app.get('/health', healthHandler);
   app.get('/ready', readinessHandler);
   app.get('/metrics', requireAdmin, (_request: Request, response: Response<string>): void => {
@@ -218,14 +223,9 @@ export const createServer = (): Express => {
   return app;
 };
 
-import { connectDatabase } from '../infrastructure/database/index.js';
-import { getRedisClient } from '../infrastructure/redis/index.js';
-
 export const startServer = async () => {
   try {
-    await connectDatabase();
-    await getRedisClient();
-    await oidcKeyService.initializeActiveSigningKey();
+    await ensureInfrastructure();
 
     return createServer().listen(config.app.port, () => {
       process.stdout.write(`Server listening on port ${config.app.port}\n`);

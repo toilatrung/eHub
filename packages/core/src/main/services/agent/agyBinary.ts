@@ -31,6 +31,18 @@ export function extractOAuthUrl(rawText: string): string | null {
   return fallback ? fallback[0] : null
 }
 
+/**
+ * Như extractOAuthUrl nhưng chỉ trả về khi URL đã nhận đủ (phía sau còn ký tự ngăn cách). Đầu ra của agy
+ * đến theo từng đoạn; URL mới nhận một phần sẽ khác URL đầy đủ và làm trình duyệt mở hai lần.
+ */
+export function extractCompleteOAuthUrl(rawText: string): string | null {
+  // Giữ nguyên xuống dòng: agy in URL trên một dòng rồi mới tới lời nhắc; ghép dòng sẽ dính chữ "Then" vào URL.
+  const clean = stripAnsi(rawText).replace(/\r/g, '')
+  const match = clean.match(/https:\/\/(?:accounts\.google\.com|antigravity\.google)[^\s"'<>]+/i)
+  if (!match || match.index === undefined) return null
+  return match.index + match[0].length < clean.length ? match[0] : null
+}
+
 export function getBundledAgyCandidates(resourcesPathOverride?: string): string[] {
   const exeName = process.platform === 'win32' ? 'agy.exe' : 'agy'
   const candidates: string[] = []
