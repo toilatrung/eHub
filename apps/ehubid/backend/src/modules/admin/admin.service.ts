@@ -14,13 +14,14 @@ import {
   type UpdateClientRequest,
 } from '../oidc/services/client.service.js';
 import { oidcService, type OidcSessionView } from '../oidc/services/oidc.service.js';
+import { ORG_FIELDS } from '../users/org-fields.js';
 import {
   userService,
   type CreateAdminProvisionedUserInput,
   type ListAdminUsersInput,
   type PreviewUnverifiedUsersPurgeInput,
   type PreviewUnverifiedUsersPurgeResult,
-  type UpdateProfileInput,
+  type UpdateAdminProfileInput,
   type UpdateUserGroupsInput,
   type UserAdminView,
   type UserService,
@@ -110,7 +111,7 @@ const toAuditRequest = (
   return Object.keys(auditRequest).length === 0 ? undefined : auditRequest;
 };
 
-const changedProfileFields = (input: UpdateProfileInput): string[] => {
+const changedProfileFields = (input: UpdateAdminProfileInput): string[] => {
   const fields: string[] = [];
 
   if (input.name !== undefined) {
@@ -119,6 +120,12 @@ const changedProfileFields = (input: UpdateProfileInput): string[] => {
 
   if (input.avatar_url !== undefined) {
     fields.push('avatar_url');
+  }
+
+  for (const field of ORG_FIELDS) {
+    if (input[field] !== undefined) {
+      fields.push(field);
+    }
   }
 
   return fields;
@@ -196,7 +203,7 @@ export class AdminService {
 
   async updateProfile(
     sub: string,
-    input: UpdateProfileInput,
+    input: UpdateAdminProfileInput,
     context: AdminOperationContext,
   ): Promise<UserAdminView> {
     const user = await this.users.updateAdminProfileBySub(sub, input);

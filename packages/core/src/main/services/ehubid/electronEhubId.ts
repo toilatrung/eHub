@@ -54,6 +54,7 @@ export function createEhubIdService(options: {
   serverUrl: () => string
   parent: () => BrowserWindow | null
   onCredentialChanged: EhubIdDeps['onCredentialChanged']
+  onProfileChanged?: EhubIdDeps['onProfileChanged']
 }): EhubIdService {
   return new EhubIdService({
     serverUrl: () => process.env.EHUB_ID_URL || options.serverUrl(),
@@ -62,6 +63,7 @@ export function createEhubIdService(options: {
     saveSession,
     authorize: (url) => authorize(url, options.parent()),
     onCredentialChanged: options.onCredentialChanged,
+    onProfileChanged: options.onProfileChanged,
     fetch: (input, init) => net.fetch(input as string, init)
   })
 }

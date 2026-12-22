@@ -1,12 +1,14 @@
 import mongoose, { type Model } from 'mongoose';
 
+import { ORG_FIELD_MAX_LENGTH, ORG_FIELDS, type OrgProfile } from './org-fields.js';
+
 const { model, models, Schema, Types } = mongoose;
 
 export const USER_GROUPS = ['ehub:admin', 'ehub:teacher', 'ehub:reader'] as const;
 
 export type UserGroup = (typeof USER_GROUPS)[number];
 
-export interface UserDocument {
+export interface UserDocument extends OrgProfile {
   sub: string;
   email: string;
   password_hash: string;
@@ -65,6 +67,12 @@ const userSchema = new Schema<UserDocument>(
       type: String,
       trim: true,
     },
+    ...Object.fromEntries(
+      ORG_FIELDS.map((field) => [
+        field,
+        { type: String, trim: true, maxlength: ORG_FIELD_MAX_LENGTH },
+      ]),
+    ),
   },
   {
     timestamps: true,

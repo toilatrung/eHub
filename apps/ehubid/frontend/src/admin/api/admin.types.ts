@@ -1,6 +1,17 @@
 import type { UserStatus } from '../../features/user/user.types';
 
-export interface AdminUserView {
+/** Thông tin cơ quan của người dùng; ứng dụng đọc về qua claim OIDC để điền hồ sơ đơn vị. */
+export interface OrgFieldValues {
+  parent_agency?: string;
+  agency_name?: string;
+  department?: string;
+  location?: string;
+  job_title?: string;
+  signer_role?: string;
+  signer_name?: string;
+}
+
+export interface AdminUserView extends OrgFieldValues {
   id: string;
   sub: string;
   email: string;
@@ -12,7 +23,7 @@ export interface AdminUserView {
   updatedAt: string;
 }
 
-export interface AdminCreateUserInput {
+export interface AdminCreateUserInput extends OrgFieldValues {
   email: string;
   password?: string;
   name?: string;
@@ -20,7 +31,8 @@ export interface AdminCreateUserInput {
   email_verified?: boolean;
 }
 
-export interface AdminUpdateProfileInput {
+/** Với thông tin cơ quan, chuỗi rỗng nghĩa là xóa trường. */
+export interface AdminUpdateProfileInput extends OrgFieldValues {
   name?: string;
   avatar_url?: string;
 }

@@ -1,5 +1,6 @@
 import { config } from '../../../config/config.js';
 
+import { pickOrgFields } from '../../users/org-fields.js';
 import { mapOidcClaimsByScope } from '../mappers/claims.mapper.js';
 import { oidcKeyService } from '../services/key.service.js';
 import type {
@@ -38,6 +39,7 @@ export class JwtIdTokenProvider implements IdTokenProvider {
       ...(scopedClaims.name === undefined ? {} : { name: scopedClaims.name }),
       ...(scopedClaims.picture === undefined ? {} : { picture: scopedClaims.picture }),
       ...(scopedClaims.groups === undefined ? {} : { groups: scopedClaims.groups }),
+      ...pickOrgFields(scopedClaims),
     });
 
     return {

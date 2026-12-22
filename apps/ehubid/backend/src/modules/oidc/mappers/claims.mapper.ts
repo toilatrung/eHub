@@ -1,7 +1,8 @@
 import type { OidcClaims, OidcUserIdentity } from '../types/oidc.types.js';
+import { ORG_FIELDS, pickOrgFields, type OrgProfile } from '../../users/org-fields.js';
 import { USER_GROUPS } from '../../users/user.model.js';
 
-export interface UsersIdentityContractInput {
+export interface UsersIdentityContractInput extends OrgProfile {
   sub: string;
   email: string;
   email_verified: boolean;
@@ -19,14 +20,19 @@ const normalizeGroups = (groups: readonly string[]): string[] => [
   ...new Set(groups.filter((group) => allowedGroupSet.has(group))),
 ];
 
-export const toOidcUserIdentity = (input: UsersIdentityContractInput): OidcUserIdentity => ({
-  sub: input.sub,
-  email: input.email,
-  emailVerified: input.email_verified,
-  ...(input.name === undefined ? {} : { name: input.name }),
-  ...(input.avatar_url === undefined ? {} : { avatarUrl: input.avatar_url }),
-  groups: normalizeGroups(input.groups),
-});
+export const toOidcUserIdentity = (input: UsersIdentityContractInput): OidcUserIdentity => {
+  const org = pickOrgFields(input);
+
+  return {
+    sub: input.sub,
+    email: input.email,
+    emailVerified: input.email_verified,
+    ...(input.name === undefined ? {} : { name: input.name }),
+    ...(input.avatar_url === undefined ? {} : { avatarUrl: input.avatar_url }),
+    ...(Object.keys(org).length === 0 ? {} : { org }),
+    groups: normalizeGroups(input.groups),
+  };
+};
 
 export const mapOidcClaimsByScope = (user: OidcUserIdentity, scope: string): OidcClaims => {
   const scopeSet = toScopeSet(scope);
@@ -46,6 +52,13 @@ export const mapOidcClaimsByScope = (user: OidcUserIdentity, scope: string): Oid
 
     if (user.avatarUrl !== undefined) {
       claims.picture = user.avatarUrl;
+    }
+
+    for (const field of ORG_FIELDS) {
+      const value = user.org?.[field];
+      if (value !== undefined && value.length > 0) {
+        claims[field] = value;
+      }
     }
   }
 

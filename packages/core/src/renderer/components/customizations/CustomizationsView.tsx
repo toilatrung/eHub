@@ -22,6 +22,8 @@ import {
   mergeAgencyBlockIntoMarkdown
 } from '@ehub/shared/agencyProfile'
 import { useAppStore } from '../../stores/useAppStore'
+import { useEhubIdStore } from '../../stores/useEhubIdStore'
+import { fieldsFromClaims } from '@ehub/shared/ehubProfile'
 
 type PageTab = 'form' | 'raw_rules'
 
@@ -53,6 +55,8 @@ export function CustomizationsView(): React.JSX.Element {
     ...DEFAULT_AGENCY_PROFILE,
     ...(settings.agencyProfile ?? {})
   })
+  const ehubProfile = useEhubIdStore((s) => s.status?.profile)
+  const fromEhubId = fieldsFromClaims(ehubProfile, form)
   const [savingForm, setSavingForm] = useState(false)
   const [savedFormNotice, setSavedFormNotice] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -225,6 +229,9 @@ export function CustomizationsView(): React.JSX.Element {
                 <Building2 className="h-4 w-4 text-blue-500" />
                 <span>1. Thông tin cơ quan &amp; cán bộ soạn thảo</span>
               </div>
+              {fromEhubId.length > 0 && (
+                <p className="-mt-1 text-[11px] text-muted">Lấy từ tài khoản eHub ID</p>
+              )}
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>

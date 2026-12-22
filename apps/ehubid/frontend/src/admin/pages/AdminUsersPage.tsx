@@ -4,6 +4,15 @@ import { Pager, usePaged } from '../listing';
 import { adminApi } from '../api/admin.api';
 import type { AdminUserView } from '../api/admin.types';
 import { Plus, AlertCircle, Search, ShieldAlert } from 'lucide-react';
+import {
+  emptyOrgDraft,
+  orgChangesFor,
+  orgDraftFrom,
+  orgValuesForCreate,
+  type OrgDraft,
+  type OrgFieldKey,
+} from '../orgFields';
+import OrgFieldsForm from './OrgFieldsForm';
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<AdminUserView[]>([]);
@@ -12,6 +21,11 @@ const AdminUsersPage: React.FC = () => {
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newUserData, setNewUserData] = useState({ email: '', name: '', password: '', emailVerified: true });
+  const [newUserOrg, setNewUserOrg] = useState<OrgDraft>(emptyOrgDraft);
+
+  const [editing, setEditing] = useState<AdminUserView | null>(null);
+  const [editOrg, setEditOrg] = useState<OrgDraft>(emptyOrgDraft);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -60,12 +74,39 @@ const AdminUsersPage: React.FC = () => {
         email: newUserData.email,
         name: newUserData.name,
         password: newUserData.password,
-        email_verified: newUserData.emailVerified
+        email_verified: newUserData.emailVerified,
+        ...orgValuesForCreate(newUserOrg)
       });
       setShowCreateModal(false);
+      setNewUserOrg(emptyOrgDraft());
       refreshUsers();
     } catch {
       alert('Chưa thể cấp tài khoản. Vui lòng bảo đảm email chưa được sử dụng.');
+    }
+  };
+
+  const openOrgEditor = (user: AdminUserView) => {
+    setEditing(user);
+    setEditOrg(orgDraftFrom(user));
+  };
+
+  const handleSaveOrg = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const changes = orgChangesFor(editing, editOrg);
+    if (Object.keys(changes).length === 0) {
+      setEditing(null);
+      return;
+    }
+    setSaving(true);
+    try {
+      await adminApi.updateUserProfile(editing.sub, changes);
+      setEditing(null);
+      void refreshUsers();
+    } catch {
+      alert('Chưa thể lưu thông tin cơ quan. Vui lòng thử lại.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -199,6 +240,7 @@ const AdminUsersPage: React.FC = () => {
                 <tr>
                   <th>Họ và tên</th>
                   <th>Email</th>
+                  <th>Cơ quan</th>
                   <th>Xác thực</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
@@ -209,6 +251,9 @@ const AdminUsersPage: React.FC = () => {
                   <tr key={user.sub}>
                     <td title={user.sub}>{user.name || 'Chưa cập nhật'}</td>
                     <td>{user.email}</td>
+                    <td title={user.parent_agency}>
+                      {[user.agency_name, user.department].filter(Boolean).join(' · ') || 'Chưa khai báo'}
+                    </td>
                     <td>{user.email_verified ? 'Đã xác thực' : 'Chưa'}</td>
                     <td>
                       <span className={`adm-badge ${user.status === 'active' ? 'ok' : 'missing'}`}>
@@ -216,6 +261,9 @@ const AdminUsersPage: React.FC = () => {
                       </span>
                     </td>
                     <td>
+                      <button type="button" className="adm-action" onClick={() => openOrgEditor(user)}>
+                        Thông tin cơ quan
+                      </button>{' '}
                       <button
                         type="button"
                         className="adm-action"
@@ -228,7 +276,7 @@ const AdminUsersPage: React.FC = () => {
                 ))}
                 {paged.rows.length === 0 && (
                   <tr>
-                    <td colSpan={5}>Không có người dùng nào khớp.</td>
+                    <td colSpan={6}>Không có người dùng nào khớp.</td>
                   </tr>
                 )}
               </tbody>
@@ -241,7 +289,7 @@ const AdminUsersPage: React.FC = () => {
 
       {showCreateModal && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ backgroundColor: 'var(--color-surface)', width: '100%', maxWidth: '500px', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+          <div style={{ backgroundColor: 'var(--color-surface)', width: '100%', maxWidth: '640px', maxHeight: '92vh', overflowY: 'auto', borderRadius: 'var(--radius-md)' }}>
             <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>Cấp tài khoản phần mềm eHub</h2>
               <button onClick={() => setShowCreateModal(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
@@ -288,7 +336,38 @@ const AdminUsersPage: React.FC = () => {
                 placeholder="Mật khẩu tạm (ít nhất 12 ký tự)"
                 style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}
               />
+              <details>
+                <summary style={{ cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+                  Thông tin cơ quan (tùy chọn, ứng dụng sẽ tự điền vào hồ sơ đơn vị)
+                </summary>
+                <OrgFieldsForm value={newUserOrg} onChange={(key: OrgFieldKey, v) => setNewUserOrg({ ...newUserOrg, [key]: v })} />
+              </details>
               <button type="submit" style={{ marginTop: '0.5rem', padding: '0.875rem', backgroundColor: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: 'var(--radius-sm)', fontWeight: 600, cursor: 'pointer' }}>Cấp tài khoản</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editing && (
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
+          <div style={{ backgroundColor: 'var(--color-surface)', width: '100%', maxWidth: '640px', maxHeight: '92vh', overflowY: 'auto', borderRadius: 'var(--radius-md)' }}>
+            <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>Thông tin cơ quan</h2>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: 'var(--color-text-subtle)' }}>
+                  {editing.name || editing.email}
+                </p>
+              </div>
+              <button onClick={() => setEditing(null)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
+            </div>
+            <form onSubmit={handleSaveOrg} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--color-text-subtle)' }}>
+                Ứng dụng eGovAI đọc các thông tin này khi người dùng đăng nhập để điền hồ sơ đơn vị. Để trống một ô để xóa giá trị đó.
+              </p>
+              <OrgFieldsForm value={editOrg} onChange={(key: OrgFieldKey, v) => setEditOrg({ ...editOrg, [key]: v })} />
+              <button type="submit" disabled={saving} style={{ padding: '0.875rem', backgroundColor: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: 'var(--radius-sm)', fontWeight: 600, cursor: 'pointer', opacity: saving ? 0.7 : 1 }}>
+                {saving ? 'Đang lưu…' : 'Lưu thông tin'}
+              </button>
             </form>
           </div>
         </div>

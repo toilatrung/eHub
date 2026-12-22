@@ -1,3 +1,5 @@
+import type { OrgProfile } from '../../users/org-fields.js';
+
 export interface AccessTokenIssueResult {
   accessToken: string;
   tokenType: 'Bearer';
@@ -35,10 +37,12 @@ export interface OidcUserIdentity {
   emailVerified: boolean;
   name?: string;
   avatarUrl?: string;
+  /** Thông tin cơ quan do quản trị viên nhập; chỉ phát hành khi scope có `profile`. */
+  org?: OrgProfile;
   groups: string[];
 }
 
-export interface OidcClaims {
+export interface OidcClaims extends OrgProfile {
   sub: string;
   email?: string;
   email_verified?: boolean;

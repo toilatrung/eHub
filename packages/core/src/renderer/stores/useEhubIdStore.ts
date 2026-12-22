@@ -17,7 +17,11 @@ export const useEhubIdStore = create<EhubIdState>((set) => {
     try {
       const status = await action()
       set({ status, error: status.error ?? null })
-      if (status.enabled) void useAppStore.getState().refreshAgyStatus()
+      if (status.enabled) {
+        void useAppStore.getState().refreshAgyStatus()
+        // Thông tin cơ quan lấy từ eHub ID đã được main ghi vào cài đặt: nạp lại để form hiện ngay.
+        void useAppStore.getState().updateSettings({})
+      }
     } catch (error) {
       // Bỏ phần đầu "Error invoking remote method …" do Electron thêm vào.
       set({ error: String(error).replace(/^.*?Error: (?=[^:]*$)/, '') })

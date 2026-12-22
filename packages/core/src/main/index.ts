@@ -28,6 +28,8 @@ import type {
   ScheduledTask,
   SendPromptPayload
 } from '@ehub/shared/types'
+import { DEFAULT_AGENCY_PROFILE } from '@ehub/shared/types'
+import { profileFromClaims } from '@ehub/shared/ehubProfile'
 import { AgyCliAdapter } from './services/agent/agyAdapter'
 import {
   checkAgyStatus,
@@ -162,6 +164,15 @@ const ehubId = createEhubIdService({
     agyAdapter.abortAll()
     // Bản bắt buộc eHub ID không lưu hay hiển thị địa chỉ Google được cấp.
     storageService.updateSettings({ accountEmail: edition.requiresEhubId ? '' : googleEmail })
+  },
+  // Thông tin cơ quan, cán bộ do quản trị viên đặt trên eHub ID điền vào hồ sơ đơn vị.
+  onProfileChanged: (claims, previous) => {
+    const patch = profileFromClaims(claims, previous)
+    if (Object.keys(patch).length === 0) return
+    const current = storageService.getState().settings.agencyProfile
+    storageService.updateSettings({
+      agencyProfile: { ...DEFAULT_AGENCY_PROFILE, ...(current ?? {}), ...patch }
+    })
   }
 })
 

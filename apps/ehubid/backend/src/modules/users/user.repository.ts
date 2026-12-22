@@ -1,10 +1,11 @@
 import mongoose, { type HydratedDocument } from 'mongoose';
 
+import { ORG_FIELDS, type OrgProfile } from './org-fields.js';
 import { UserModel, type UserDocument, type UserGroup, type UserStatus } from './user.model.js';
 
 const { isValidObjectId } = mongoose;
 
-export interface UserEntity {
+export interface UserEntity extends OrgProfile {
   id: string;
   sub: string;
   email: string;
@@ -18,7 +19,7 @@ export interface UserEntity {
   updatedAt: Date;
 }
 
-export interface CreateUserRecordInput {
+export interface CreateUserRecordInput extends OrgProfile {
   email: string;
   password_hash: string;
   email_verified?: boolean;
@@ -35,6 +36,8 @@ export interface UpdateUserRecordInput {
   groups?: UserGroup[];
   name?: string;
   avatar_url?: string;
+  /** Chuỗi để đặt giá trị, null để xóa trường thông tin cơ quan. */
+  org?: Partial<Record<(typeof ORG_FIELDS)[number], string | null>>;
 }
 
 export type UserLookup = Readonly<{ id: string } | { sub: string }>;
@@ -96,6 +99,13 @@ const toUserEntity = (document: HydratedDocument<UserDocument>): UserEntity => {
     user.avatar_url = document.avatar_url;
   }
 
+  for (const field of ORG_FIELDS) {
+    const value = document[field];
+    if (typeof value === 'string' && value.length > 0) {
+      user[field] = value;
+    }
+  }
+
   return user;
 };
 
@@ -150,12 +160,29 @@ export class UserRepository {
       return null;
     }
 
+    const { org, ...plain } = patch;
+    const set: Record<string, unknown> = { ...plain };
+    const unset: Record<string, 1> = {};
+    for (const [field, value] of Object.entries(org ?? {})) {
+      if (value === null) {
+        unset[field] = 1;
+      } else if (value !== undefined) {
+        set[field] = value;
+      }
+    }
+    const update: Record<string, unknown> = {};
+    if (Object.keys(set).length > 0) {
+      update.$set = set;
+    }
+    if (Object.keys(unset).length > 0) {
+      update.$unset = unset;
+    }
+
     try {
-      const user = await UserModel.findOneAndUpdate(
-        mongoLookup,
-        { $set: patch },
-        { new: true, runValidators: true },
-      ).exec();
+      const user = await UserModel.findOneAndUpdate(mongoLookup, update, {
+        new: true,
+        runValidators: true,
+      }).exec();
 
       return user === null ? null : toUserEntity(user);
     } catch (error: unknown) {

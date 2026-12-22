@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto'
 import type { EhubIdStatus } from '@ehub/shared/types'
+import { profileFromClaims, readProfileClaims, sameProfileClaims, type EhubProfileClaims } from '@ehub/shared/ehubProfile'
 import type { CredentialStore } from './winCredential'
 
 export const CLIENT_ID = 'ehub-desktop'
@@ -12,6 +13,8 @@ export interface EhubSession {
   /** Tài khoản Google do eHub ID cấp đang nằm trên máy (nếu có). */
   googleEmail?: string
   credentialHash?: string
+  /** Thông tin cơ quan đã đồng bộ từ eHub ID lần gần nhất (để chỉ ghi lại khi quản trị viên đổi). */
+  profile?: EhubProfileClaims
 }
 
 export interface EhubIdDeps {
@@ -23,6 +26,8 @@ export interface EhubIdDeps {
   authorize: (url: string) => Promise<string | null>
   /** Phiên agy trên máy vừa đổi: dừng tiến trình agy cũ, cập nhật tài khoản hiển thị. */
   onCredentialChanged: (googleEmail: string) => void
+  /** Claim cơ quan/cán bộ khác lần đồng bộ trước. `previous` là bản đã đồng bộ trước đó. */
+  onProfileChanged?: (claims: EhubProfileClaims, previous: EhubProfileClaims) => void
   fetch: typeof fetch
 }
 
@@ -74,6 +79,7 @@ export class EhubIdService {
       try {
         const accessToken = await this.refresh(session)
         await this.syncCredential(session, accessToken)
+        await this.syncProfile(session, accessToken)
       } catch (error) {
         if (error instanceof SessionRejected) {
           await this.clear(session)
@@ -113,7 +119,7 @@ export class EhubIdService {
         redirect_uri: REDIRECT_URI,
         code_verifier: verifier
       })
-      const claims = await this.json<{ email?: string; name?: string }>(`${server}/userinfo`, {
+      const claims = await this.json<{ email?: string; name?: string } & Record<string, unknown>>(`${server}/userinfo`, {
         headers: { Authorization: `Bearer ${tokens.access_token}` }
       })
       const previous = this.deps.loadSession()
@@ -121,9 +127,12 @@ export class EhubIdService {
         server,
         refreshToken: tokens.refresh_token,
         user: { email: claims.email ?? '', name: claims.name ?? claims.email ?? '', isAdmin: false },
-        googleEmail: previous?.googleEmail
+        googleEmail: previous?.googleEmail,
+        // Cùng một người đăng nhập lại thì giữ bản đã đồng bộ, để chỗ sửa tay không bị ghi đè.
+        profile: previous?.user.email === (claims.email ?? '') ? previous?.profile : undefined
       }
       this.deps.saveSession(session)
+      this.applyProfile(session, readProfileClaims(claims))
       try {
         await this.syncCredential(session, tokens.access_token)
       } catch (error) {
@@ -151,6 +160,7 @@ export class EhubIdService {
       enabled: true,
       user: session.user,
       activated: Boolean(session.googleEmail),
+      ...(session.profile ? { profile: session.profile } : {}),
       ...(error ? { error: error instanceof Error ? error.message : String(error) } : {})
     }
   }
@@ -163,6 +173,28 @@ export class EhubIdService {
     session.refreshToken = tokens.refresh_token
     this.deps.saveSession(session)
     return tokens.access_token
+  }
+
+  /** Đọc lại claim cơ quan/cán bộ; mất mạng hay lỗi máy chủ thì bỏ qua, không làm hỏng việc làm mới phiên. */
+  private async syncProfile(session: EhubSession, accessToken: string): Promise<void> {
+    try {
+      const raw = await this.json<unknown>(`${session.server}/userinfo`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      })
+      this.applyProfile(session, readProfileClaims(raw))
+    } catch {
+      // giữ nguyên bản đã đồng bộ
+    }
+  }
+
+  private applyProfile(session: EhubSession, claims: EhubProfileClaims): void {
+    const previous = session.profile ?? {}
+    if (sameProfileClaims(claims, previous)) return
+    if (Object.keys(profileFromClaims(claims, previous)).length > 0) {
+      this.deps.onProfileChanged?.(claims, previous)
+    }
+    session.profile = claims
+    this.deps.saveSession(session)
   }
 
   private async syncCredential(session: EhubSession, accessToken: string): Promise<void> {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { BaseError } from '../../shared/errors/index.js';
+import { ORG_FIELD_MAX_LENGTH, ORG_FIELDS, type OrgField } from '../users/org-fields.js';
 import { USER_GROUPS, type UserGroup } from '../users/user.model.js';
 
 export interface AdminActorInput {
@@ -11,7 +12,9 @@ export interface AdminUserParams {
   sub: string;
 }
 
-export interface AdminCreateUserInput {
+export type AdminOrgFieldsInput = Partial<Record<OrgField, string | undefined>>;
+
+export interface AdminCreateUserInput extends AdminOrgFieldsInput {
   email: string;
   password: string;
   email_verified?: boolean | undefined;
@@ -20,7 +23,8 @@ export interface AdminCreateUserInput {
   groups?: UserGroup[] | undefined;
 }
 
-export interface AdminUpdateProfileInput {
+/** Với thông tin cơ quan, chuỗi rỗng nghĩa là xóa trường. */
+export interface AdminUpdateProfileInput extends AdminOrgFieldsInput {
   name?: string | undefined;
   avatar_url?: string | undefined;
 }
@@ -75,6 +79,13 @@ const optionalTrimmedString = z
   .refine((value) => value.length > 0)
   .optional();
 
+/** Thông tin cơ quan: tùy chọn, tối đa 200 ký tự, tự bỏ khoảng trắng đầu cuối; rỗng được phép. */
+const orgFieldSchema = z.string().trim().max(ORG_FIELD_MAX_LENGTH).optional();
+
+const orgFieldsShape = Object.fromEntries(
+  ORG_FIELDS.map((field) => [field, orgFieldSchema]),
+) as Record<OrgField, typeof orgFieldSchema>;
+
 const adminActorSchema = z
   .object({
     adminSub: trimmedRequiredString('adminSub'),
@@ -95,6 +106,7 @@ const adminCreateUserSchema = z
     name: optionalTrimmedString,
     avatar_url: optionalTrimmedString,
     groups: z.array(z.enum(USER_GROUPS)).optional(),
+    ...orgFieldsShape,
   })
   .strict();
 
@@ -102,9 +114,10 @@ const adminUpdateProfileSchema = z
   .object({
     name: optionalTrimmedString,
     avatar_url: optionalTrimmedString,
+    ...orgFieldsShape,
   })
   .strict()
-  .refine((value) => value.name !== undefined || value.avatar_url !== undefined);
+  .refine((value) => Object.values(value).some((field) => field !== undefined));
 
 const adminUpdateGroupsSchema = z
   .object({

@@ -285,6 +285,8 @@ export interface AppSettings {
 export interface EhubIdStatus {
   enabled: boolean
   user: { email: string; name: string; isAdmin: boolean } | null
+  /** Thông tin cơ quan, cán bộ đã đồng bộ từ eHub ID lần gần nhất. */
+  profile?: import('./ehubProfile').EhubProfileClaims
   /** Quản trị viên đã cấp dịch vụ AI cho tài khoản này. */
   activated: boolean
   error?: string

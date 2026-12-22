@@ -8,9 +8,16 @@ import {
   type UpdateUserRecordInput,
   type UserEntity,
 } from './user.repository.js';
+import {
+  ORG_FIELD_MAX_LENGTH,
+  ORG_FIELDS,
+  pickOrgFields,
+  type OrgField,
+  type OrgProfile,
+} from './org-fields.js';
 import { USER_GROUPS, type UserGroup, type UserStatus } from './user.model.js';
 
-export interface UserProfile {
+export interface UserProfile extends OrgProfile {
   sub: string;
   email: string;
   email_verified: boolean;
@@ -31,10 +38,16 @@ export interface CreateUserInput {
   avatar_url?: unknown;
 }
 
-export interface CreateAdminProvisionedUserInput extends CreateUserInput {
+/** Giá trị thô của các trường thông tin cơ quan, chưa kiểm tra. */
+export type OrgFieldsInput = Partial<Record<OrgField, unknown>>;
+
+export interface CreateAdminProvisionedUserInput extends CreateUserInput, OrgFieldsInput {
   email_verified?: unknown;
   groups?: unknown;
 }
+
+/** Hồ sơ do quản trị viên sửa: thêm thông tin cơ quan; chuỗi rỗng nghĩa là xóa trường. */
+export interface UpdateAdminProfileInput extends UpdateProfileInput, OrgFieldsInput {}
 
 export interface UpdateUserGroupsInput {
   groups: unknown;
@@ -45,7 +58,7 @@ export interface UpdateProfileInput {
   avatar_url?: unknown;
 }
 
-export interface UserAdminView {
+export interface UserAdminView extends OrgProfile {
   id: string;
   sub: string;
   email: string;
@@ -183,6 +196,48 @@ const optionalBoolean = (value: unknown, fieldName: string): boolean | undefined
   return value;
 };
 
+/** Thông tin cơ quan: bỏ khoảng trắng đầu cuối, tối đa ORG_FIELD_MAX_LENGTH ký tự. Chuỗi rỗng trả về ''. */
+const orgString = (value: unknown, fieldName: string): string | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value !== 'string') {
+    throw invalidInput(`${fieldName} must be a string.`);
+  }
+
+  const normalized = value.trim();
+  if (normalized.length > ORG_FIELD_MAX_LENGTH) {
+    throw invalidInput(`${fieldName} must be at most ${ORG_FIELD_MAX_LENGTH} characters.`);
+  }
+
+  return normalized;
+};
+
+/** Khi tạo: chỉ giữ trường có giá trị. */
+const orgFieldsForCreate = (input: OrgFieldsInput): OrgProfile => {
+  const values: OrgProfile = {};
+  for (const field of ORG_FIELDS) {
+    const value = orgString(input[field], field);
+    if (value !== undefined && value.length > 0) {
+      values[field] = value;
+    }
+  }
+  return values;
+};
+
+/** Khi sửa: chuỗi rỗng thành null (xóa trường), trường không gửi thì giữ nguyên. */
+const orgFieldsForUpdate = (input: OrgFieldsInput): Partial<Record<OrgField, string | null>> => {
+  const values: Partial<Record<OrgField, string | null>> = {};
+  for (const field of ORG_FIELDS) {
+    const value = orgString(input[field], field);
+    if (value !== undefined) {
+      values[field] = value.length === 0 ? null : value;
+    }
+  }
+  return values;
+};
+
 const normalizeEmail = (value: unknown): string => {
   const email = requiredString(value, 'email').toLowerCase();
 
@@ -233,6 +288,8 @@ const toUserProfile = (user: UserEntity): UserProfile => {
     profile.avatar_url = user.avatar_url;
   }
 
+  Object.assign(profile, pickOrgFields(user));
+
   return profile;
 };
 
@@ -255,6 +312,8 @@ const toUserAdminView = (user: UserEntity): UserAdminView => {
   if (user.avatar_url !== undefined) {
     view.avatar_url = user.avatar_url;
   }
+
+  Object.assign(view, pickOrgFields(user));
 
   return view;
 };
@@ -324,6 +383,7 @@ export class UserService {
       'avatar_url',
       'email_verified',
       'groups',
+      ...ORG_FIELDS,
     ]);
 
     const email = normalizeEmail(input.email);
@@ -332,6 +392,7 @@ export class UserService {
     const avatarUrl = optionalString(input.avatar_url, 'avatar_url');
     const emailVerified = optionalBoolean(input.email_verified, 'email_verified') ?? false;
     const groups = input.groups === undefined ? [] : normalizeGroups(input.groups);
+    const org = orgFieldsForCreate(input);
 
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser !== null) {
@@ -344,6 +405,7 @@ export class UserService {
       email_verified: emailVerified,
       status: 'active',
       groups,
+      ...org,
     };
 
     if (name !== undefined) {
@@ -469,9 +531,9 @@ export class UserService {
 
   async updateAdminProfileBySub(
     sub: string,
-    input: UpdateProfileInput = {},
+    input: UpdateAdminProfileInput = {},
   ): Promise<UserAdminView> {
-    assertKnownFields(input, ['name', 'avatar_url']);
+    assertKnownFields(input, ['name', 'avatar_url', ...ORG_FIELDS]);
 
     const normalizedSub = requiredString(sub, 'sub');
     const name = optionalString(input.name, 'name');
@@ -484,6 +546,11 @@ export class UserService {
 
     if (avatarUrl !== undefined) {
       patch.avatar_url = avatarUrl;
+    }
+
+    const org = orgFieldsForUpdate(input);
+    if (Object.keys(org).length > 0) {
+      patch.org = org;
     }
 
     if (Object.keys(patch).length === 0) {
