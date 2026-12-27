@@ -67,6 +67,8 @@ export interface DesktopWindowItem {
 
 export interface InteractionRequest {
   id: string
+  /** Hội thoại phát sinh yêu cầu (huy hiệu "Chờ duyệt" trên thanh bên). */
+  conversationId?: string
   kind: 'approval' | 'question'
   title: string
   message: string
@@ -197,6 +199,13 @@ export interface Conversation {
   modelId?: string
   pinned?: boolean
   /**
+   * Tiêu đề do lõi AI gợi ý (ACP `session_info_update`). Chỉ lưu, KHÔNG tự thay tiêu đề: lõi đặt
+   * tên theo toàn bộ lời nhắc đầu (kể cả phần hướng dẫn của ứng dụng) nên thường lệch nội dung.
+   */
+  aiTitle?: string
+  /** Mức dùng ngữ cảnh gần nhất do lõi báo (ACP `usage_update`). */
+  contextUsage?: { used: number; size: number }
+  /**
    * Văn bản trên tab Tài liệu khác bản AI đã biết (người dùng tự sửa, hoặc có chỗ sửa không
    * áp được) — lượt gửi kế tiếp kèm toàn văn hiện tại rồi xoá cờ.
    */
@@ -280,7 +289,21 @@ export interface AppSettings {
   autoUpdateCheck?: boolean
   /** Version the user chose "Bỏ qua phiên bản này" for — automatic checks stay silent for it. */
   skippedUpdateVersion?: string
+  /**
+   * Giao thức nói chuyện với lõi `agy`: `acp` (JSON-RPC, phê duyệt thật, mở lại phiên, huỷ) hoặc
+   * `stream-json` (dự phòng, chạy `agy --print`). Trống = mặc định của ứng dụng.
+   */
+  agentProtocol?: AgentProtocol
+  /** Số hội thoại chạy song song tối đa; vượt thì xếp hàng chờ (mặc định 4). */
+  maxParallelConversations?: number
+  /** Báo bằng thông báo Windows khi một hội thoại chạy nền hoàn thành (mặc định bật). */
+  notifyOnDone?: boolean
 }
+
+export type AgentProtocol = 'acp' | 'stream-json'
+/** Giao thức mặc định khi người dùng chưa chọn. */
+export const DEFAULT_AGENT_PROTOCOL: AgentProtocol = 'acp'
+export const DEFAULT_MAX_PARALLEL_CONVERSATIONS = 4
 
 export interface EhubIdStatus {
   enabled: boolean
@@ -452,6 +475,31 @@ export type AgyStreamEvent =
       resume?: boolean
       /** Ghi chú tạm (đang thử lại/đang chờ) — ẩn đi khi lượt hoàn tất. */
       transient?: boolean
+      /** Lượt đang xếp hàng chờ chỗ chạy (vượt số hội thoại song song tối đa). */
+      queued?: boolean
+    }
+  | {
+      /** Suy nghĩ của mô hình (ACP `agent_thought_chunk`), tách khỏi câu trả lời. */
+      type: 'thinking_delta'
+      conversationId: string
+      messageId: string
+      delta: string
+      stepIndex: number
+    }
+  | {
+      /** Tiêu đề hội thoại do lõi AI đặt (ACP `session_info_update`). */
+      type: 'session_title'
+      conversationId: string
+      messageId: string
+      title: string
+    }
+  | {
+      /** Mức dùng ngữ cảnh (ACP `usage_update`): `used` trên tổng `size` token. */
+      type: 'usage_update'
+      conversationId: string
+      messageId: string
+      used: number
+      size: number
     }
 
 // ---- Phase 4: Document, Excel, Diff, AI WorkDir, Terminal, Scheduler & Customizations ----
@@ -615,5 +663,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   resourcesReady: false,
   agencyProfile: { ...DEFAULT_AGENCY_PROFILE },
   historyRetentionDays: 90,
-  autoUpdateCheck: true
+  autoUpdateCheck: true,
+  maxParallelConversations: DEFAULT_MAX_PARALLEL_CONVERSATIONS,
+  notifyOnDone: true
 }

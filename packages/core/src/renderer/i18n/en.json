@@ -92,7 +92,10 @@
       "duyet": "Approve final output and run Skill 00 retrospective",
       "kiemtra": "Verify workspace skill discovery",
       "kynang": "Open Skills & Workflows Hub",
-      "moi": "Start a new conversation"
+      "moi": "Start a new conversation",
+      "goal": "Give the assistant a goal to pursue until fully done",
+      "compact": "Compact the conversation history to free up context",
+      "schedule": "Schedule an instruction to run on a timer or recurring"
     },
     "welcomeQuestion": "What are we drafting today?",
     "greeting": {

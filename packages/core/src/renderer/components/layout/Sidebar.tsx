@@ -87,6 +87,9 @@ export function Sidebar(): React.JSX.Element {
     conversations,
     activeConversationId,
     streamingConversationIds,
+    queuedConversationIds,
+    unseenDoneIds,
+    pendingInteractions,
     skills,
     activeView,
     scheduledTasks,
@@ -236,6 +239,17 @@ export function Sidebar(): React.JSX.Element {
   const renderConversation = ({ conversation: conv, snippet }: ConversationSearchHit): React.JSX.Element => {
     const isSelected = activeView === 'chat' && conv.id === activeConversationId
     const isStreaming = Boolean(streamingConversationIds[conv.id])
+    // Huy hiệu trạng thái cho việc chạy nền: Chờ lượt / Chờ duyệt / Đang chạy / Xong.
+    const awaitingApproval = pendingInteractions.some((i) => i.conversationId === conv.id)
+    const badge: { label: string; cls: string } | null = awaitingApproval
+      ? { label: 'Chờ duyệt', cls: 'bg-amber-500/15 text-amber-600' }
+      : isStreaming && queuedConversationIds[conv.id]
+        ? { label: 'Chờ lượt', cls: 'bg-sunken text-faint' }
+        : isStreaming
+          ? { label: 'Đang chạy', cls: 'bg-brand-soft text-brand' }
+          : unseenDoneIds[conv.id]
+            ? { label: 'Xong', cls: 'bg-emerald-500/15 text-emerald-600' }
+            : null
     const menuOpen = menuId === conv.id
 
     if (renamingId === conv.id) {
@@ -288,6 +302,14 @@ export function Sidebar(): React.JSX.Element {
         )}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate">{conv.title}</span>
+          {badge && (
+            <span
+              data-testid="conv-badge"
+              className={`mt-0.5 w-fit rounded-full px-1.5 py-px text-[10px] font-medium leading-4 ${badge.cls}`}
+            >
+              {badge.label}
+            </span>
+          )}
           {snippet && (
             <span className="line-clamp-2 text-[12px] font-normal leading-snug text-faint">
               {snippet.before}

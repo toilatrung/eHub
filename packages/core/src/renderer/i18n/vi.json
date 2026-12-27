@@ -92,7 +92,10 @@
       "duyet": "Xác nhận duyệt sản phẩm cuối và kích hoạt Skill 00 đúc kết",
       "kiemtra": "Kiểm tra nhận diện toàn bộ bộ kỹ năng trong dự án",
       "kynang": "Mở Kho Kỹ năng & Nghiệp vụ để chọn quy trình",
-      "moi": "Tạo một cuộc hội thoại mới"
+      "moi": "Tạo một cuộc hội thoại mới",
+      "goal": "Giao một mục tiêu để trợ lý làm liên tục đến khi hoàn tất",
+      "compact": "Nén lịch sử hội thoại để giải phóng ngữ cảnh",
+      "schedule": "Hẹn trợ lý chạy một việc theo lịch hoặc hẹn giờ một lần"
     },
     "welcomeQuestion": "Hôm nay soạn gì?",
     "greeting": {
