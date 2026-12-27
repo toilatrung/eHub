@@ -3,14 +3,15 @@
  *
  * - Checks https://api.github.com/repos/toilatrung/eHub/releases/latest (no auth) on startup
  *   (after ~10s) and every 6h when `autoUpdateCheck` is on, plus on demand.
- * - Download → SHA-256 vs the release's SHA256SUMS.txt → Authenticode check → detached helper
- *   PowerShell that waits for this process to exit, runs `eGovAI-Setup-<v>.exe /S /dir=<install dir>`
- *   and relaunches eGovAI.exe (Installer.cs does not relaunch after /S and would kill a running app).
+ * - Download → SHA-256 vs the release's SHA256SUMS.txt → Authenticode check → chạy thẳng
+ *   `eGovAI-Setup-<v>.exe /update …`; bộ cài tự chờ ứng dụng thoát, cài rồi mở lại eGovAI.exe.
+ *   Không dùng PowerShell trung gian: powershell.exe chạy với `detached` thoát ngay (mã 0) mà không
+ *   thực hiện script, và script ẩn trong %TEMP% dễ bị phần mềm diệt virus chặn.
  * - Installing is only allowed in packaged builds; dev builds only check.
  */
 import { app, net } from 'electron'
 import { execFile, spawn } from 'child_process'
-import { createHash, randomUUID } from 'crypto'
+import { createHash } from 'crypto'
 import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import type { AppSettings, UpdateErrorCode, UpdateState } from '@ehub/shared/types'
@@ -20,8 +21,7 @@ import {
   AUTO_CHECK_INTERVAL_MS,
   RELEASES_LATEST_URL,
   UPDATES_ENABLED,
-  buildInstallerArgs,
-  buildUpdateHelperScript,
+  buildUpdateArgs,
   evaluateSignature,
   isNewerVersion,
   parseSha256Sums,
@@ -49,7 +49,6 @@ interface PendingUpdate {
   fromVersion: string
   toVersion: string
   resultFile: string
-  logFile: string
   startedAt: string
 }
 
@@ -253,9 +252,9 @@ export class UpdateService {
       }
       if (verdict.unsigned) log(`cảnh báo: bộ cài ${rel.version} chưa được ký số (Authenticode) — vẫn cho phép`)
 
-      // 4. Hand over to the detached helper, then quit.
+      // 4. Hand over to the installer, then quit (only once it is really running).
       this.setState({ status: 'installing' })
-      this.launchInstaller(installerPath, workDir, rel, actual, sig.status, sig.subject)
+      await this.launchInstaller(installerPath, workDir, rel, actual, sig.status, sig.subject)
       setTimeout(() => app.quit(), 400)
     } catch (err) {
       const e = toUpdateError(err, 'download')
@@ -266,66 +265,54 @@ export class UpdateService {
     return this.state
   }
 
-  private launchInstaller(
+  private async launchInstaller(
     installerPath: string,
     workDir: string,
     rel: ResolvedRelease,
     sha256: string,
     signature: string,
     signer: string
-  ): void {
+  ): Promise<void> {
     const installDir = dirname(process.execPath)
-    const appExe = process.execPath
     const desktopLnk = join(app.getPath('desktop'), 'eGovAI.lnk')
     const startLnk = join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'eGovAI.lnk')
-    const installerArgs = buildInstallerArgs(installDir, {
+    const resultFile = join(workDir, 'result.json')
+    const args = buildUpdateArgs({
+      installDir,
+      appPid: process.pid,
+      resultFile,
       desktopShortcut: existsSync(desktopLnk),
       startMenuShortcut: existsSync(startLnk)
     })
-    const elevate = !canWriteDir(installDir)
-    const logFile = join(workDir, 'update.log')
-    const resultFile = join(workDir, 'result.json')
-    const scriptPath = join(workDir, 'run-update.ps1')
-    const script = buildUpdateHelperScript({
-      appPid: process.pid,
-      installerPath,
-      installerArgs,
-      installDir,
-      appExe,
-      logFile,
-      resultFile,
-      elevate
-    })
+    const pendingPath = join(app.getPath('userData'), PENDING_FILE)
     try {
-      // UTF-8 with BOM so Windows PowerShell 5.1 reads non-ASCII paths correctly.
-      writeFileSync(scriptPath, '﻿' + script, 'utf8')
       const pending: PendingUpdate = {
         fromVersion: this.state.currentVersion,
         toVersion: rel.version,
         resultFile,
-        logFile,
         startedAt: new Date().toISOString()
       }
-      writeFileSync(join(app.getPath('userData'), PENDING_FILE), JSON.stringify(pending), 'utf8')
-      const child = spawn(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath],
-        { detached: true, stdio: 'ignore', windowsHide: true, cwd: workDir }
-      )
-      child.unref()
+      writeFileSync(pendingPath, JSON.stringify(pending), 'utf8')
+      await new Promise<void>((resolve, reject) => {
+        const child = spawn(installerPath, args, { detached: true, stdio: 'ignore', cwd: workDir })
+        child.once('error', reject)
+        child.once('spawn', () => {
+          child.unref()
+          resolve()
+        })
+      })
     } catch (err) {
-      safeUnlink(join(app.getPath('userData'), PENDING_FILE))
-      throw new UpdateError('launch', err instanceof Error ? err.message : String(err))
+      safeUnlink(pendingPath)
+      throw new UpdateError('launch', errMessage(err))
     }
     this.audit(`Bắt đầu cập nhật ${this.state.currentVersion} → ${rel.version}`, {
       version: rel.version,
       sha256,
       signature,
       ...(signer ? { signer } : {}),
-      elevate,
       installDir
     })
-    log(`đã chạy trình trợ giúp cập nhật (${scriptPath}), thoát ứng dụng`)
+    log(`đã chạy bộ cài (${installerPath}), thoát ứng dụng`)
   }
 
   /** Called on startup: log the result of an update the previous session handed over. */
@@ -361,13 +348,13 @@ export class UpdateService {
     }
     this.audit(`Cập nhật lên ${pending.toVersion} không thành công`, {
       version: pending.toVersion,
-      exitCode: exitCode ?? -1,
-      log: pending.logFile
+      exitCode: exitCode ?? -1
     })
     this.setState({
       status: 'error',
+      lastInstallFailed: true,
       errorCode: 'installFailed',
-      errorDetail: `Mã thoát ${exitCode ?? 'không rõ'}. Nhật ký: ${pending.logFile}; %TEMP%\\eGovAI-Setup.log`
+      errorDetail: `Mã thoát ${exitCode ?? 'không rõ'}. Nhật ký: %TEMP%\\eGovAI-Setup.log`
     })
   }
 
@@ -472,28 +459,19 @@ function safeUnlink(p: string): void {
   }
 }
 
-function canWriteDir(dir: string): boolean {
-  const probe = join(dir, `.egovai-write-test-${randomUUID()}`)
-  try {
-    writeFileSync(probe, 'ok')
-    unlinkSync(probe)
-    return true
-  } catch {
-    return false
-  }
-}
-
 /** Authenticode status via Windows PowerShell `Get-AuthenticodeSignature` (path passed via env). */
 function getAuthenticodeStatus(filePath: string): Promise<{ status: string; message: string; subject: string }> {
   const command =
-    '$ErrorActionPreference="Stop"; [Console]::OutputEncoding=[Text.Encoding]::UTF8; ' +
+    '$ErrorActionPreference="Stop"; ' +
+    'Import-Module (Join-Path $PSHOME "Modules\\Microsoft.PowerShell.Security\\Microsoft.PowerShell.Security.psd1"); ' +
+    '[Console]::OutputEncoding=[Text.Encoding]::UTF8; ' +
     '$s = Get-AuthenticodeSignature -LiteralPath $env:EGOVAI_SIG_PATH; ' +
     '@{ status = $s.Status.ToString(); message = [string]$s.StatusMessage; ' +
     'subject = $(if ($s.SignerCertificate) { $s.SignerCertificate.Subject } else { "" }) } | ConvertTo-Json -Compress'
   return new Promise((resolve, reject) => {
     execFile(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command],
+      join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      ['-NoProfile', '-NonInteractive', '-Command', command],
       { env: { ...process.env, EGOVAI_SIG_PATH: filePath }, windowsHide: true, timeout: 30_000 },
       (err, stdout) => {
         if (err) {

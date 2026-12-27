@@ -88,7 +88,7 @@ export function TitleBar(): React.JSX.Element {
                 <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-ok ring-2 ring-surface" />
               </span>
               <span className="max-w-[190px] truncate">
-                {account.email || account.displayName || t('app.connected')}
+                {account.displayName || account.email || t('app.connected')}
               </span>
             </>
           ) : (

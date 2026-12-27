@@ -231,7 +231,7 @@
       "checksum": "The downloaded installer does not match its SHA-256 checksum and was discarded.",
       "signature": "The installer has an invalid digital signature and was rejected.",
       "signatureCheck": "Could not verify the installer digital signature.",
-      "launch": "Could not start the installer.",
+      "launch": "Could not start the installer. Windows or antivirus software may have blocked it; download the installer from the release page.",
       "installFailed": "The last update did not complete; eGovAI is still on the old version.",
       "notPackaged": "Only the installed app can update itself."
     }

@@ -363,6 +363,8 @@ export interface UpdateState {
   progress?: { received: number; total: number }
   errorCode?: UpdateErrorCode
   errorDetail?: string
+  /** Lần cập nhật ở phiên trước hỏng: không tự cài lại ngay, tránh vòng lặp đóng/mở ứng dụng. */
+  lastInstallFailed?: boolean
   lastCheckedAt?: number
 }
 

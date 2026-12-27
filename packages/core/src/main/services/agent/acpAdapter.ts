@@ -1,11 +1,12 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process'
-import { delimiter } from 'path'
 import type { AgyStreamEvent, SendPromptPayload } from '@ehub/shared/types'
 import { DEFAULT_MAX_PARALLEL_CONVERSATIONS } from '@ehub/shared/types'
 import { resolveAgentDesktopBinary } from '../desktop/computerUseService'
 import { buildComposedPrompt, computeSessionPreambleKey } from './agyAdapter'
 import { getAgyBinaryPath } from './agyBinary'
 import { NdjsonLineBuffer } from './ndjsonParser'
+import { describeSpawnError } from './spawnError'
+import { buildToolPath } from './toolPath'
 import { friendlyOverloadError, isOverloadError } from './overloadFallback'
 import {
   acpThoughtLevel,
@@ -268,8 +269,7 @@ export class AcpAgyAdapter {
 
   private spawnSession(binaryPath: string, payload: SendPromptPayload, sessionKey: string): AcpSession {
     const { binDir } = resolveAgentDesktopBinary()
-    const currentPath = process.env.PATH ?? process.env.Path ?? ''
-    const mergedPath = binDir ? `${binDir}${delimiter}${currentPath}` : currentPath
+    const mergedPath = buildToolPath(binDir)
     const child = this.spawnFn(binaryPath, buildAcpArgs(payload), {
       cwd: payload.projectPath,
       windowsHide: true,
@@ -310,7 +310,7 @@ export class AcpAgyAdapter {
       session.stderrText = (session.stderrText + chunk).slice(-4000)
     })
     child.on('error', (err) => {
-      this.failSession(session, `Không thể khởi chạy lõi AI: ${err.message}`)
+      this.failSession(session, describeSpawnError(err, binaryPath, payload.projectPath))
     })
     child.on('close', (code, signal) => {
       for (const line of buffer.flush()) this.handleLine(session, line)

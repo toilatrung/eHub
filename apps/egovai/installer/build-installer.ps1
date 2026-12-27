@@ -91,6 +91,26 @@ if (-not $SkipApp) {
   Rename-Item (Join-Path $stage 'electron.exe') 'eGovAI.exe'
   Remove-Item (Join-Path $stage 'resources\default_app.asar') -ErrorAction SilentlyContinue
   Move-Item $app (Join-Path $stage 'resources\app')
+
+  Step 'Kèm Python và thư viện Visual C++ (máy cán bộ thường không có)'
+  # Gói NuGet chính thức của python.org: đủ thư viện chuẩn và pip, chạy không cần cài đặt hay quyền quản trị.
+  $pyVersion = '3.13.17'
+  $pySha256 = 'dce409744b088f94c6e37ba41f8100c384c27e029e843237364c602d30d475e5'
+  $pyZip = Join-Path $build "python-$pyVersion.zip"
+  if (-not (Test-Path $pyZip) -or (Get-FileHash $pyZip -Algorithm SHA256).Hash -ne $pySha256) {
+    Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/python/$pyVersion/python.$pyVersion.nupkg" -OutFile $pyZip -UseBasicParsing
+    if ((Get-FileHash $pyZip -Algorithm SHA256).Hash -ne $pySha256) { throw 'Gói Python tải về không khớp SHA-256.' }
+  }
+  $pyTemp = Join-Path $stageRoot 'python-nuget'
+  Expand-Archive $pyZip $pyTemp
+  $python = Join-Path $stage 'resources\python'
+  Move-Item (Join-Path $pyTemp 'tools') $python
+  Remove-Item $pyTemp -Recurse -Force
+  Remove-Item (Join-Path $python 'include'), (Join-Path $python 'libs') -Recurse -Force
+  # agent-desktop cần vcruntime140.dll; bản Windows mới cài không có sẵn. Đặt cạnh tệp .exe là đủ.
+  $desktopBin = Join-Path $stage 'resources\app\node_modules\agent-desktop\bin'
+  Copy-Item (Join-Path $python 'vcruntime140.dll') $desktopBin
+  Get-ChildItem $desktopBin -File | Where-Object Name -match 'darwin|linux' | Remove-Item -Force
 }
 if (-not (Test-Path (Join-Path $stage 'eGovAI.exe'))) { throw "Chưa có ứng dụng tại $stage. Chạy lại không kèm -SkipApp." }
 if (Get-ChildItem -LiteralPath $stage -Recurse -File -Filter agy.exe | Select-Object -First 1) {

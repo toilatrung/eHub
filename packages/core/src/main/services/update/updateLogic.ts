@@ -185,101 +185,30 @@ export function evaluateSignature(
   return { allow: false, unsigned: false }
 }
 
-/** Quote a value for a Windows command line (CommandLineToArgvW rules). */
-export function quoteWindowsArg(value: string): string {
-  if (value !== '' && !/[\s"]/.test(value)) return value
-  let out = '"'
-  let backslashes = 0
-  for (const ch of value) {
-    if (ch === '\\') {
-      backslashes++
-    } else if (ch === '"') {
-      out += '\\'.repeat(backslashes * 2 + 1) + '"'
-      backslashes = 0
-    } else {
-      out += '\\'.repeat(backslashes) + ch
-      backslashes = 0
-    }
-  }
-  return out + '\\'.repeat(backslashes * 2) + '"'
-}
-
-/**
- * Argument string for a silent upgrade with Installer.cs: `/S "/dir=<dir>"` plus
- * `/nodesktop` / `/nostartmenu` when the user had removed those shortcuts (silent mode
- * would otherwise recreate them).
- */
-export function buildInstallerArgs(
-  installDir: string,
-  opts: { desktopShortcut: boolean; startMenuShortcut: boolean }
-): string {
-  const dir = installDir.replace(/[\\/]+$/, '')
-  const parts = ['/S', quoteWindowsArg(`/dir=${dir}`)]
-  if (!opts.desktopShortcut) parts.push('/nodesktop')
-  if (!opts.startMenuShortcut) parts.push('/nostartmenu')
-  return parts.join(' ')
-}
-
-/** PowerShell single-quoted literal (no variable expansion; `'` doubled). */
-export function psLiteral(value: string): string {
-  return `'${value.replace(/'/g, "''")}'`
-}
-
-export interface UpdateHelperScriptInput {
-  appPid: number
-  installerPath: string
-  installerArgs: string
+export interface InstallerUpdateInput {
   installDir: string
-  appExe: string
-  logFile: string
+  /** Bộ cài chờ tiến trình này thoát rồi mới chép tệp. */
+  appPid: number
+  /** Bộ cài ghi mã thoát vào đây trước khi mở lại ứng dụng. */
   resultFile: string
-  /** Run the installer through UAC (install dir not writable by the current user). */
-  elevate: boolean
+  desktopShortcut: boolean
+  startMenuShortcut: boolean
 }
 
 /**
- * Helper run detached by the app right before it quits. Installer.cs in /S mode does NOT relaunch
- * the app (launchAfter=false) and force-kills any eGovAI.exe still running from the install dir,
- * so the helper waits for this process to exit cleanly first, runs the installer silently,
- * records its exit code, then starts eGovAI.exe again (as the normal, non-elevated user).
- * All values are embedded as single-quoted literals — nothing is passed on the command line.
+ * Tham số để Installer.cs tự làm trọn việc cập nhật: chờ ứng dụng thoát, xin quyền quản trị nếu cần,
+ * cài, ghi kết quả, mở lại ứng dụng. Lối tắt người dùng đã xóa thì không tạo lại.
  */
-export function buildUpdateHelperScript(i: UpdateHelperScriptInput): string {
-  return [
-    '# eGovAI update helper (tạo tự động — có thể xoá)',
-    "$ErrorActionPreference = 'Continue'",
-    `$appPid = ${Math.trunc(i.appPid)}`,
-    `$installer = ${psLiteral(i.installerPath)}`,
-    `$installArgs = ${psLiteral(i.installerArgs)}`,
-    `$installDir = ${psLiteral(i.installDir)}`,
-    `$appExe = ${psLiteral(i.appExe)}`,
-    `$log = ${psLiteral(i.logFile)}`,
-    `$resultFile = ${psLiteral(i.resultFile)}`,
-    `$elevate = $${i.elevate ? 'true' : 'false'}`,
-    'function Write-UpdateLog([string]$m) { try { Add-Content -LiteralPath $log -Value ((Get-Date -Format s) + \'  \' + $m) -Encoding UTF8 } catch {} }',
-    'Write-UpdateLog ("Cho eGovAI (PID " + $appPid + ") thoat")',
-    'try {',
-    '  $p = Get-Process -Id $appPid -ErrorAction Stop',
-    '  if (-not $p.WaitForExit(60000)) {',
-    "    Write-UpdateLog 'Qua 60 giay, buoc dung tien trinh'",
-    '    Stop-Process -Id $appPid -Force -ErrorAction SilentlyContinue',
-    '    Start-Sleep -Seconds 2',
-    '  }',
-    '} catch { }',
-    'Start-Sleep -Seconds 1',
-    '$code = -1',
-    'try {',
-    '  $sp = @{ FilePath = $installer; ArgumentList = $installArgs; PassThru = $true; Wait = $true }',
-    "  if ($elevate) { $sp.Verb = 'RunAs' }",
-    '  Write-UpdateLog ("Chay bo cai: " + $installer + " " + $installArgs)',
-    '  $proc = Start-Process @sp',
-    '  $code = $proc.ExitCode',
-    '  Write-UpdateLog ("Bo cai ket thuc, ma thoat " + $code)',
-    '} catch { Write-UpdateLog ("Khong chay duoc bo cai: " + $_.Exception.Message) }',
-    'try { Set-Content -LiteralPath $resultFile -Value (@{ exitCode = $code; finishedAt = (Get-Date).ToString(\'o\') } | ConvertTo-Json -Compress) -Encoding UTF8 } catch {}',
-    "if (Test-Path -LiteralPath $appExe) { Start-Process -FilePath $appExe -WorkingDirectory $installDir } else { Write-UpdateLog 'Khong thay eGovAI.exe de mo lai' }",
-    ''
-  ].join('\r\n')
+export function buildUpdateArgs(i: InstallerUpdateInput): string[] {
+  const args = [
+    '/update',
+    `/dir=${i.installDir.replace(/[\\/]+$/, '')}`,
+    `/waitpid=${Math.trunc(i.appPid)}`,
+    `/result=${i.resultFile}`
+  ]
+  if (!i.desktopShortcut) args.push('/nodesktop')
+  if (!i.startMenuShortcut) args.push('/nostartmenu')
+  return args
 }
 
 export const AUTO_CHECK_DELAY_MS = 10_000

@@ -32,7 +32,7 @@ export function ResourceSetup(): React.JSX.Element | null {
       // Lỗi kiểm tra/cập nhật ứng dụng (mất mạng, chưa có bản phát hành) không chặn bước cài lõi AI.
       try {
         const state = await window.googleAI.checkForUpdates()
-        if (state?.status === 'available' && state.canInstall && !state.skipped) {
+        if (state?.status === 'available' && state.canInstall && !state.skipped && !state.lastInstallFailed) {
           const result = await window.googleAI.installUpdate()
           if (result?.status === 'installing') return // ứng dụng sẽ tự thoát và mở lại
         }

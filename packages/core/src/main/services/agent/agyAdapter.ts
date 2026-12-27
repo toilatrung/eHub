@@ -1,6 +1,5 @@
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'child_process'
 import edition from '@ehub/edition'
-import { delimiter } from 'path'
 import { promisify } from 'util'
 import type { AgyStreamEvent, SendPromptPayload } from '@ehub/shared/types'
 import { formatAgencyProfileSummary } from '@ehub/shared/agencyProfile'
@@ -15,6 +14,8 @@ import {
 } from '@ehub/eoffice/eofficeConnector'
 import { getAgyBinaryPath, parseAgyModelsOutput } from './agyBinary'
 import { NdjsonLineBuffer, parseAgyNdjsonLine } from './ndjsonParser'
+import { describeSpawnError } from './spawnError'
+import { buildToolPath } from './toolPath'
 import {
   agyTranscriptPath,
   backoffDelayMs,
@@ -873,8 +874,7 @@ export class AgyCliAdapter {
     const args = buildAgyCliArgs(payload)
 
     const { binDir } = resolveAgentDesktopBinary()
-    const currentPath = process.env.PATH ?? process.env.Path ?? ''
-    const mergedPath = binDir ? `${binDir}${delimiter}${currentPath}` : currentPath
+    const mergedPath = buildToolPath(binDir)
 
     const child = this.spawnFn(binaryPath, args, {
       cwd: payload.projectPath,
@@ -1006,7 +1006,7 @@ export class AgyCliAdapter {
           type: 'error',
           conversationId: payload.conversationId,
           messageId: turn.messageId,
-          error: `Không thể khởi chạy lõi AI: ${err.message}`
+          error: describeSpawnError(err, binaryPath, payload.projectPath)
         })
       }
     })

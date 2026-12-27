@@ -1,5 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process'
 import type { TerminalOutputEvent } from '@ehub/shared/types'
+import { buildToolPath } from '../agent/toolPath'
 
 export class TerminalService {
   private activeCmd: ChildProcessWithoutNullStreams | null = null
@@ -13,6 +14,7 @@ export class TerminalService {
     this.killActive()
 
     const wrapped = `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8; ${command}`
+    const toolPath = buildToolPath()
     const child = spawn(
       'powershell.exe',
       ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', wrapped],
@@ -21,6 +23,8 @@ export class TerminalService {
         windowsHide: true,
         env: {
           ...process.env,
+          PATH: toolPath,
+          Path: toolPath,
           PYTHONIOENCODING: 'utf-8'
         }
       }

@@ -37,6 +37,7 @@ namespace EGovAISetup
         }
 
         internal static bool Quiet;
+        internal static Action<int> OnQuietCrash;
 
         internal static void LogCrash(Exception ex)
         {
@@ -44,7 +45,7 @@ namespace EGovAISetup
             {
                 string log = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eGovAI-Setup.log");
                 File.AppendAllText(log, DateTime.Now.ToString("s") + "  " + ex + Environment.NewLine);
-                if (Quiet) { Environment.Exit(3); return; }
+                if (Quiet) { if (OnQuietCrash != null) OnQuietCrash(3); Environment.Exit(3); return; }
                 MessageBox.Show("Trình cài đặt gặp lỗi:\n" + (ex != null ? ex.Message : "?") + "\n\nChi tiết: " + log, "Cài đặt eGovAI", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch { }
@@ -124,6 +125,8 @@ namespace EGovAISetup
         private bool licenseAccepted;
         private bool launchAfter = true;
         private bool silent;
+        private bool updating;
+        private string resultFile;
 
         public SetupController(Window w, string[] args)
         {
@@ -158,6 +161,23 @@ namespace EGovAISetup
                 win.Left = -20000; win.Top = -20000; win.ShowActivated = false; win.ShowInTaskbar = false;
                 GoTo(Page.License);
                 win.ContentRendered += delegate { RunSnapshots(snap); };
+                return;
+            }
+
+            // Tự cập nhật (eGovAI gọi rồi thoát): /update /dir=... /waitpid=<pid> /result=<tệp>
+            // Chờ ứng dụng đóng, cài đặt có hiện tiến trình, ghi kết quả rồi mở lại ứng dụng.
+            if (HasArg(args, "/update") && !string.IsNullOrEmpty(argDir))
+            {
+                Program.Quiet = true;
+                silent = true;
+                updating = true;
+                licenseAccepted = true;
+                launchAfter = false;
+                installDir = System.IO.Path.GetFullPath(argDir);
+                resultFile = GetArg(args, "/result=");
+                Program.OnQuietCrash = FinishUpdate;
+                GoTo(Page.Installing);
+                win.ContentRendered += delegate { BeginUpdate(args); };
                 return;
             }
 
@@ -422,6 +442,7 @@ namespace EGovAISetup
         private bool allowClose;
         private void OnCloseRequested()
         {
+            if (updating) return;
             if (page == Page.Installing && (state == InstallState.Running || state == InstallState.Paused))
             {
                 if (state == InstallState.Running) Pause();
@@ -435,6 +456,7 @@ namespace EGovAISetup
         private void OnWindowClosing(object sender, CancelEventArgs e)
         {
             if (allowClose) return;
+            if (updating) { e.Cancel = true; return; }
             if (page == Page.Installing && (state == InstallState.Running || state == InstallState.Paused || state == InstallState.Cancelling))
             {
                 e.Cancel = true;
@@ -589,6 +611,92 @@ namespace EGovAISetup
             catch { return false; }
         }
 
+        // ───────────────────────── Tự cập nhật ─────────────────────────
+        private void BeginUpdate(string[] args)
+        {
+            SetButtons(false, "Tiếp tục", false, "Hủy", false);
+            progLabel.Text = "Đang chờ eGovAI đóng…";
+            int pid;
+            int.TryParse(GetArg(args, "/waitpid=") ?? "", out pid);
+            var t = new Thread(() =>
+            {
+                try
+                {
+                    var p = Process.GetProcessById(pid);
+                    if (string.Equals(p.ProcessName, AppName, StringComparison.OrdinalIgnoreCase)) p.WaitForExit(60000);
+                }
+                catch { } // đã thoát
+                win.Dispatcher.BeginInvoke(new Action(() => StartUpdate(args)));
+            }) { IsBackground = true, Name = "eGovAI-wait" };
+            t.Start();
+        }
+
+        private void StartUpdate(string[] args)
+        {
+            if (!elevated && !CanWrite(installDir))
+            {
+                try
+                {
+                    string a = string.Join(" ", args.Select(x => "\"" + x + "\""));
+                    Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, a) { UseShellExecute = true, Verb = "runas" });
+                    allowClose = true;
+                    win.Close();
+                }
+                catch (Win32Exception ex)
+                {
+                    LogFailure("Không được cấp quyền quản trị: " + ex.Message);
+                    FinishUpdate(5);
+                    Environment.Exit(5);
+                }
+                return;
+            }
+            StartInstall();
+        }
+
+        // Ghi kết quả trước khi mở lại, để ứng dụng đọc được ngay lúc khởi động.
+        private void FinishUpdate(int code)
+        {
+            try { if (!string.IsNullOrEmpty(resultFile)) File.WriteAllText(resultFile, "{\"exitCode\":" + code + "}"); } catch { }
+            try
+            {
+                string exe = System.IO.Path.Combine(installDir, ExeName);
+                // Qua explorer để ứng dụng chạy với quyền người dùng thường kể cả khi bộ cài đã nâng quyền.
+                if (File.Exists(exe)) Process.Start(new ProcessStartInfo("explorer.exe", "\"" + exe + "\"") { UseShellExecute = false, WorkingDirectory = installDir });
+            }
+            catch (Exception ex) { LogFailure("Không mở lại được eGovAI: " + ex.Message); }
+        }
+
+        private static void LogFailure(string message)
+        {
+            try { File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eGovAI-Setup.log"), DateTime.Now.ToString("s") + "  " + message + Environment.NewLine); } catch { }
+        }
+
+        // Phần mềm diệt virus hay giữ tệp trong giây lát để quét; thử lại vài lần trước khi báo lỗi.
+        private static void Retry(Action action)
+        {
+            for (int i = 0; ; i++)
+            {
+                try { action(); return; }
+                catch (Exception ex)
+                {
+                    if (i >= 9 || !(ex is IOException || ex is UnauthorizedAccessException)) throw;
+                    Thread.Sleep(500);
+                }
+            }
+        }
+
+        private void RestoreOldApp()
+        {
+            string oldApp = System.IO.Path.Combine(installDir, "resources", "app"), backup = oldApp + ".old";
+            if (!Directory.Exists(backup)) return;
+            try
+            {
+                Retry(() => { if (Directory.Exists(oldApp)) Directory.Delete(oldApp, true); });
+                Retry(() => Directory.Move(backup, oldApp));
+            }
+            catch (Exception ex) { LogFailure("Không khôi phục được bản cũ: " + ex.Message); }
+        }
+
         // ───────────────────────── Cài đặt ─────────────────────────
         private void StartInstall()
         {
@@ -602,7 +710,7 @@ namespace EGovAISetup
             curLabel = "Đang chuẩn bị…"; curPath = installDir;
             pauseGate.Set();
             state = InstallState.Running;
-            SetButtons(false, "Tiếp tục", false, "Hủy", true);
+            SetButtons(false, "Tiếp tục", false, "Hủy", !updating);
             doneNote.Visibility = Visibility.Collapsed;
             progPath.Visibility = Visibility.Visible;
             SetFill(0);
@@ -660,6 +768,7 @@ namespace EGovAISetup
         {
             string r = rel.Replace('\\', '/').ToLowerInvariant();
             if (r.StartsWith("resources/bin/agy")) return "Đang cài đặt lõi AI (Antigravity CLI)…";
+            if (r.StartsWith("resources/python")) return "Đang cài Python đi kèm…";
             if (r.StartsWith("resources/app/out/renderer")) return "Đang chép giao diện tiếng Việt…";
             if (r.StartsWith("resources/app/node_modules/agent-desktop") || r.StartsWith("resources/app/node_modules/playwright"))
                 return "Đang cài bộ công cụ điều khiển máy tính…";
@@ -672,12 +781,13 @@ namespace EGovAISetup
             try
             {
                 Directory.CreateDirectory(installDir);
-                // Xóa mã ứng dụng cũ (nếu có) để tránh lẫn tệp giữa các phiên bản.
-                string oldApp = System.IO.Path.Combine(installDir, "resources", "app");
+                // Cất mã ứng dụng cũ (nếu có) để tránh lẫn tệp giữa các phiên bản; cài hỏng thì trả lại.
+                string oldApp = System.IO.Path.Combine(installDir, "resources", "app"), backup = oldApp + ".old";
                 if (Directory.Exists(oldApp))
                 {
                     curLabel = "Đang gỡ phiên bản cũ…"; curPath = oldApp;
-                    Directory.Delete(oldApp, true);
+                    Retry(() => { if (Directory.Exists(backup)) Directory.Delete(backup, true); });
+                    Retry(() => Directory.Move(oldApp, backup));
                 }
 
                 using (var zip = OpenPayload())
@@ -696,8 +806,10 @@ namespace EGovAISetup
                         curLabel = PhaseFor(rel);
                         curPath = dest;
                         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dest));
+                        FileStream dst = null;
+                        Retry(() => dst = new FileStream(dest, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16));
+                        using (dst)
                         using (var src = entry.Open())
-                        using (var dst = new FileStream(dest, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
                         {
                             int n;
                             while ((n = src.Read(buf, 0, buf.Length)) > 0)
@@ -729,16 +841,19 @@ namespace EGovAISetup
                 curPath = (elevated ? "HKLM\\" : "HKCU\\") + UninstallKey;
                 WriteUninstallInfo(uninst, ico);
 
+                try { if (Directory.Exists(backup)) Directory.Delete(backup, true); } catch { }
                 Interlocked.Exchange(ref bytesDone, Interlocked.Read(ref bytesTotal));
                 win.Dispatcher.BeginInvoke(new Action(OnInstallDone));
             }
             catch (OperationCanceledException)
             {
+                RestoreOldApp();
                 win.Dispatcher.BeginInvoke(new Action(OnInstallCancelled));
             }
             catch (Exception ex)
             {
                 failMessage = ex.Message;
+                RestoreOldApp();
                 win.Dispatcher.BeginInvoke(new Action(OnInstallFailed));
             }
         }
@@ -779,6 +894,7 @@ namespace EGovAISetup
         {
             uiTimer.Stop();
             state = InstallState.Done;
+            if (updating) FinishUpdate(0);
             if (silent) { allowClose = true; win.Close(); return; }
             GoTo(Page.Finished);
         }
@@ -804,7 +920,8 @@ namespace EGovAISetup
             state = InstallState.Failed;
             if (silent)
             {
-                try { File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "eGovAI-Setup.log"), DateTime.Now.ToString("s") + "  Cài đặt thất bại: " + failMessage + Environment.NewLine); } catch { }
+                LogFailure("Cài đặt thất bại: " + failMessage);
+                if (updating) FinishUpdate(4);
                 Environment.Exit(4);
             }
             progLabel.Text = "Cài đặt không thành công.";

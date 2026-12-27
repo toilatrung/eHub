@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildInstallerArgs,
-  buildUpdateHelperScript,
+  buildUpdateArgs,
   compareVersions,
   evaluateSignature,
   isNewerVersion,
   parseSha256Sums,
   parseVersion,
-  psLiteral,
-  quoteWindowsArg,
   resolveRelease,
   type GitHubRelease
 } from '../src/main/services/update/updateLogic'
@@ -136,40 +133,19 @@ describe('evaluateSignature', () => {
 })
 
 describe('installer command line', () => {
-  it('quotes per Windows rules', () => {
-    expect(quoteWindowsArg('/S')).toBe('/S')
-    expect(quoteWindowsArg('/dir=C:\\Program Files\\eGovAI')).toBe('"/dir=C:\\Program Files\\eGovAI"')
-    expect(quoteWindowsArg('a"b')).toBe('"a\\"b"')
-    expect(quoteWindowsArg('C:\\x y\\')).toBe('"C:\\x y\\\\"')
+  const base = { installDir: 'C:\\Users\\Tên Người\\Programs\\eGovAI\\', appPid: 4242, resultFile: 'C:\\Temp\\result.json' }
+  it('hands the whole update to the installer', () => {
+    expect(buildUpdateArgs({ ...base, desktopShortcut: true, startMenuShortcut: true })).toEqual([
+      '/update',
+      '/dir=C:\\Users\\Tên Người\\Programs\\eGovAI',
+      '/waitpid=4242',
+      '/result=C:\\Temp\\result.json'
+    ])
   })
-  it('builds /S /dir and keeps removed shortcuts removed', () => {
-    expect(
-      buildInstallerArgs('C:\\Users\\Tên Người\\AppData\\Local\\Programs\\eGovAI\\', {
-        desktopShortcut: true,
-        startMenuShortcut: true
-      })
-    ).toBe('/S "/dir=C:\\Users\\Tên Người\\AppData\\Local\\Programs\\eGovAI"')
-    expect(buildInstallerArgs('D:\\eGovAI', { desktopShortcut: false, startMenuShortcut: false })).toBe(
-      '/S /dir=D:\\eGovAI /nodesktop /nostartmenu'
-    )
-  })
-  it('embeds values as PowerShell literals in the helper script', () => {
-    expect(psLiteral("O'Brien $env:X")).toBe("'O''Brien $env:X'")
-    const script = buildUpdateHelperScript({
-      appPid: 4242,
-      installerPath: "C:\\Temp\\it's\\eGovAI-Setup-0.2.0.exe",
-      installerArgs: '/S "/dir=C:\\eGovAI"',
-      installDir: 'C:\\eGovAI',
-      appExe: 'C:\\eGovAI\\eGovAI.exe',
-      logFile: 'C:\\Temp\\update.log',
-      resultFile: 'C:\\Temp\\result.json',
-      elevate: true
-    })
-    expect(script).toContain('$appPid = 4242')
-    expect(script).toContain("$installer = 'C:\\Temp\\it''s\\eGovAI-Setup-0.2.0.exe'")
-    expect(script).toContain('$installArgs = \'/S "/dir=C:\\eGovAI"\'')
-    expect(script).toContain('$elevate = $true')
-    expect(script).toContain('WaitForExit(60000)')
-    expect(script).toContain('Start-Process -FilePath $appExe')
+  it('keeps removed shortcuts removed', () => {
+    expect(buildUpdateArgs({ ...base, desktopShortcut: false, startMenuShortcut: false }).slice(-2)).toEqual([
+      '/nodesktop',
+      '/nostartmenu'
+    ])
   })
 })

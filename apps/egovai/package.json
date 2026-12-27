@@ -1,7 +1,7 @@
 {
   "name": "@ehub/egovai",
   "productName": "eGovAI",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "private": true,
   "description": "eGovAI — Giao diện desktop Tiếng Việt cho Google Antigravity chính thức, dành cho cán bộ, công chức",
   "main": "./out/main/index.js",
@@ -25,6 +25,7 @@
     "@ehub/shared": "workspace:*",
     "agent-desktop": "^1.3.1",
     "docx": "^9.16.0",
+    "koffi": "3.5.1",
     "mammoth": "^1.13.0",
     "playwright-core": "^1.65.1",
     "react": "^19.1.0",

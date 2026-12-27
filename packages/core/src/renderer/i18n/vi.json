@@ -236,7 +236,7 @@
       "checksum": "Bộ cài tải về không khớp mã SHA-256 nên đã bị huỷ.",
       "signature": "Chữ ký số của bộ cài không hợp lệ nên đã bị từ chối.",
       "signatureCheck": "Không kiểm tra được chữ ký số của bộ cài.",
-      "launch": "Không khởi chạy được trình cài đặt.",
+      "launch": "Không khởi chạy được trình cài đặt. Windows hoặc phần mềm diệt virus có thể đã chặn; hãy tải bộ cài từ trang phát hành.",
       "installFailed": "Lần cập nhật trước chưa thành công, eGovAI vẫn ở phiên bản cũ.",
       "notPackaged": "Chỉ bản đã cài đặt mới tự cập nhật được."
     }

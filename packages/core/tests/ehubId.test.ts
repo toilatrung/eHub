@@ -93,6 +93,15 @@ describe('eHub ID', () => {
       expect(status.profile).toEqual(claims)
     })
 
+    it('phiên cũ lưu email làm tên: thay bằng họ tên thật từ claim', async () => {
+      const t = setup(routes(() => reply(200, { sub: 's', ...claims })), {
+        user: { email: 'u@x', name: 'u@x', isAdmin: false },
+        profile: claims
+      })
+      expect((await t.service.status()).user?.name).toBe('Nguyễn Văn A')
+      expect(t.session()?.user.name).toBe('Nguyễn Văn A')
+    })
+
     it('claim không đổi: không gọi lại', async () => {
       const t = setup(routes(() => reply(200, { sub: 's', ...claims })), { profile: claims })
       await t.service.status()

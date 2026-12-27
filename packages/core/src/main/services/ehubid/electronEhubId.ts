@@ -2,7 +2,7 @@ import { app, BrowserWindow, net, safeStorage, session as electronSession } from
 import { readFileSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { EhubIdService, REDIRECT_URI, type EhubSession, type EhubIdDeps } from './ehubIdService'
-import { windowsCredentialStore } from './winCredential'
+import { nativeCredentialStore } from './nativeCredential'
 
 const sessionFile = (): string => join(app.getPath('userData'), 'ehubid-session.bin')
 
@@ -58,7 +58,7 @@ export function createEhubIdService(options: {
 }): EhubIdService {
   return new EhubIdService({
     serverUrl: () => process.env.EHUB_ID_URL || options.serverUrl(),
-    credentials: windowsCredentialStore(),
+    credentials: nativeCredentialStore(),
     loadSession,
     saveSession,
     authorize: (url) => authorize(url, options.parent()),

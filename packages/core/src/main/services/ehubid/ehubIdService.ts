@@ -188,6 +188,11 @@ export class EhubIdService {
   }
 
   private applyProfile(session: EhubSession, claims: EhubProfileClaims): void {
+    // Phiên đã lưu có thể còn tên cũ (hoặc email) dù quản trị viên đã đổi họ tên.
+    if (claims.name && claims.name !== session.user.name) {
+      session.user.name = claims.name
+      this.deps.saveSession(session)
+    }
     const previous = session.profile ?? {}
     if (sameProfileClaims(claims, previous)) return
     if (Object.keys(profileFromClaims(claims, previous)).length > 0) {
