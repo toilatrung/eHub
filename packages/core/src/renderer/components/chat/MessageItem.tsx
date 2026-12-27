@@ -364,7 +364,7 @@ export function MessageItem({ message, isLight, isLast = false, editPermission }
             )}
           </span>
         )}
-        {!isStreaming && message.thinkingSeconds && message.thinkingSeconds > 0.2 && (
+        {!isStreaming && message.thinkingSeconds !== undefined && message.thinkingSeconds > 0.2 && (
           <span className="tabular inline-flex items-center gap-1.5 text-[13px] text-faint">
             <span>{t('chat.thoughtFor', { seconds: message.thinkingSeconds.toFixed(1) })}</span>
           </span>
