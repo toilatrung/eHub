@@ -71,6 +71,13 @@
   --color-faint: var(--egov-faint);
   --color-brand: var(--egov-brand);
   --color-brand-soft: var(--egov-brand-soft);
+  --color-brand-fill: var(--egov-brand-fill);
+  --color-brand-fill-hover: var(--egov-brand-fill-hover);
+  --color-control: var(--egov-control);
+  --color-danger: var(--egov-danger);
+  --color-danger-soft: var(--egov-danger-soft);
+  --color-warn: var(--egov-warn);
+  --color-mark: var(--egov-mark);
   --color-ok: var(--egov-ok);
   --color-ok-soft: var(--egov-ok-soft);
   --shadow-card: var(--egov-shadow);
@@ -85,11 +92,18 @@
   --egov-line: rgba(20, 30, 60, 0.07);
   --egov-line-strong: rgba(20, 30, 60, 0.13);
   --egov-ink: #161b26;
-  --egov-muted: #5d6678;
-  --egov-faint: #8a92a3;
+  --egov-muted: #525b6c;
+  --egov-faint: #667085;
   --egov-brand: #b3121b;
   --egov-brand-soft: rgba(179, 18, 27, 0.08);
-  --egov-ok: #1f8a5b;
+  --egov-brand-fill: #b3121b;
+  --egov-brand-fill-hover: #960f17;
+  --egov-control: #8b93a3;
+  --egov-danger: #b42318;
+  --egov-danger-soft: rgba(180, 35, 24, 0.09);
+  --egov-warn: #8a5a00;
+  --egov-mark: #fde68a;
+  --egov-ok: #197a50;
   --egov-ok-soft: rgba(31, 138, 91, 0.11);
   --egov-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 16px -6px rgba(16, 24, 40, 0.1);
   --egov-shadow-lg: 0 1px 2px rgba(16, 24, 40, 0.06), 0 12px 32px -10px rgba(16, 24, 40, 0.18);
@@ -103,10 +117,17 @@
   --egov-line: rgba(220, 225, 240, 0.07);
   --egov-line-strong: rgba(220, 225, 240, 0.13);
   --egov-ink: #eceef3;
-  --egov-muted: #a0a7b6;
-  --egov-faint: #6f7787;
+  --egov-muted: #aab1bf;
+  --egov-faint: #8f97a7;
   --egov-brand: #e5545a;
   --egov-brand-soft: rgba(229, 84, 90, 0.13);
+  --egov-brand-fill: #b3121b;
+  --egov-brand-fill-hover: #c41d25;
+  --egov-control: #6f7787;
+  --egov-danger: #f2888b;
+  --egov-danger-soft: rgba(242, 136, 139, 0.13);
+  --egov-warn: #e3b341;
+  --egov-mark: rgba(245, 158, 11, 0.35);
   --egov-ok: #4cc38a;
   --egov-ok-soft: rgba(76, 195, 138, 0.14);
   --egov-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px -6px rgba(0, 0, 0, 0.5);
@@ -137,6 +158,106 @@
   :focus-visible {
     outline: 2px solid var(--egov-brand);
     outline-offset: 2px;
+  }
+}
+
+/* Một nét cho mọi biểu tượng. */
+.lucide {
+  stroke-width: 1.6;
+}
+
+/* Ô nhập dùng chung: cao bằng nút đứng cạnh, trạng thái đổi màu chứ không đổi độ dày viền. */
+@layer components {
+  .pane-input {
+    height: 32px;
+    width: 100%;
+    border: 1px solid var(--egov-control);
+    border-radius: 6px;
+    background: var(--egov-surface);
+    color: var(--egov-ink);
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  textarea.pane-input {
+    height: auto;
+    padding: 8px 10px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .pane-input::placeholder {
+    color: var(--egov-faint);
+  }
+  .pane-input:focus-visible {
+    outline: 2px solid var(--egov-brand);
+    outline-offset: -1px;
+  }
+  .pane-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Ô đánh dấu (checkbox) và ô chọn một (radio). */
+  .choice {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-bottom: 0;
+    border: 1.5px solid var(--egov-control);
+    border-radius: 4px;
+    background: var(--egov-surface);
+    cursor: inherit;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+  .choice[type='radio'] {
+    border-radius: 50%;
+  }
+  .choice::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 120ms ease,
+      transform 120ms var(--ease-out-strong);
+  }
+  .choice[type='checkbox']::before {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 4.9 8.7 9.5 3.6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  .choice[type='radio']::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .choice:checked {
+    border-color: var(--egov-brand-fill);
+    background: var(--egov-brand-fill);
+  }
+  .choice:checked::before {
+    opacity: 1;
+    transform: none;
+  }
+  label:hover > .choice:not(:checked, :disabled) {
+    border-color: var(--egov-muted);
+  }
+  .choice:focus-visible {
+    outline: 2px solid var(--egov-brand);
+    outline-offset: 2px;
+  }
+  .choice:disabled {
+    opacity: 0.5;
+  }
+  @media (forced-colors: active) {
+    .choice {
+      appearance: auto;
+    }
   }
 }
 
@@ -205,6 +326,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Vòng quay báo đang chạy vẫn giữ, chỉ chậm lại; mọi dịch chuyển khác đổi tức thì. */
+  .animate-spin {
+    animation-duration: 3s;
+  }
+
+  .transition-transform,
+  .transition-\[width\] {
+    transition-duration: 0.01ms;
+  }
+
   .press:active:not(:disabled) {
     transform: none;
   }
@@ -551,13 +682,10 @@
   font-weight: 400;
 }
 .egov-paper mark.egov-placeholder {
-  background: #fde68a;
+  background: var(--egov-mark);
   color: inherit;
   border-radius: 2px;
   padding: 0 1px;
-}
-.dark-theme .egov-paper mark.egov-placeholder {
-  background: rgba(245, 158, 11, 0.35);
 }
 .egov-paper mark.egov-placeholder {
   cursor: pointer;
@@ -568,15 +696,6 @@
   color: #111;
   outline: 2px solid #b45309;
   outline-offset: 1px;
-  animation: egov-ph-pulse 1.2s ease-out 1;
-}
-@keyframes egov-ph-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
-  }
-  100% {
-    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
-  }
 }
 .egov-paper .egov-sign-table th:first-child,
 .egov-paper .egov-sign-table td:first-child {

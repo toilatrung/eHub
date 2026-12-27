@@ -15,7 +15,7 @@ function getInitials(name?: string, email?: string): string {
 }
 
 const iconBtn =
-  'press flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg text-muted hover:bg-sunken hover:text-ink'
+  'press flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink'
 
 export function TitleBar(): React.JSX.Element {
   const { t } = useTranslation()
@@ -25,11 +25,14 @@ export function TitleBar(): React.JSX.Element {
     projects,
     activeProjectId,
     auxOpen,
+    activeView,
     toggleSidebar,
     toggleAuxPane,
     setActiveView
   } = useAppStore()
 
+  // Trang toàn màn hình không có hai khung bên nên không cần nút ẩn, hiện chúng.
+  const inChat = activeView === 'chat'
   const activeProject = projects.find((p) => p.id === activeProjectId)
   const ready = Boolean(agyStatus?.installed && agyStatus?.authenticated)
   const ehubUser = useEhubIdStore((s) => s.status?.user)
@@ -41,9 +44,11 @@ export function TitleBar(): React.JSX.Element {
   return (
     <header className="app-drag flex h-11 shrink-0 select-none items-center gap-2.5 border-b border-line bg-surface px-3 pr-36 text-ink">
       <div className="app-no-drag flex min-w-0 items-center gap-2.5">
-        <button onClick={toggleSidebar} title="Ẩn hoặc hiện thanh bên" className={iconBtn}>
-          <PanelLeft className="h-4 w-4" />
-        </button>
+        {inChat && (
+          <button onClick={toggleSidebar} title="Ẩn hoặc hiện thanh bên" className={iconBtn}>
+            <PanelLeft className="h-4 w-4" />
+          </button>
+        )}
 
         <div className="flex items-center gap-2">
           <EgovMark size={22} />
@@ -65,15 +70,15 @@ export function TitleBar(): React.JSX.Element {
           onClick={() => setActiveView('settings')}
           title={
             ready
-              ? `${accountTitle} · ${agyStatus?.models.length ?? 0} mô hình`
+              ? `${accountTitle}, ${agyStatus?.models.length ?? 0} mô hình`
               : undefined
           }
-          className={`press flex items-center gap-2 rounded-full py-1 text-[12px] font-medium ${
+          className={`press flex h-8 items-center gap-2 rounded-md text-[13px] ${
             checkingStatus
-              ? 'bg-sunken px-2.5 text-muted'
+              ? 'px-2 text-muted'
               : ready
-                ? 'bg-ok-soft pl-1 pr-2.5 text-ok hover:brightness-95'
-                : 'bg-amber-50 px-2.5 text-amber-700 hover:bg-amber-100'
+                ? 'px-2 text-muted hover:bg-sunken hover:text-ink'
+                : 'px-2 text-warn hover:bg-sunken'
           }`}
         >
           {checkingStatus ? (
@@ -83,7 +88,7 @@ export function TitleBar(): React.JSX.Element {
             </>
           ) : ready ? (
             <>
-              <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
+              <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line-strong bg-sunken text-[10px] font-medium text-ink">
                 {getInitials(account.displayName, account.email)}
                 <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-ok ring-2 ring-surface" />
               </span>
@@ -103,17 +108,19 @@ export function TitleBar(): React.JSX.Element {
           )}
         </button>
 
-        <button
-          onClick={toggleAuxPane}
-          title="Ẩn hoặc hiện bảng Tài liệu & Trình duyệt"
-          aria-pressed={auxOpen}
-          className={`press flex h-[30px] items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium ${
-            auxOpen ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-sunken hover:text-ink'
-          }`}
-        >
-          <PanelRight className="h-4 w-4" />
-          <span className="hidden lg:inline">Tài liệu &amp; Excel</span>
-        </button>
+        {inChat && (
+          <button
+            onClick={toggleAuxPane}
+            title="Ẩn hoặc hiện bảng Tài liệu"
+            aria-pressed={auxOpen}
+            className={`press flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] ${
+              auxOpen ? 'bg-sunken text-ink' : 'text-muted hover:bg-sunken hover:text-ink'
+            }`}
+          >
+            <PanelRight className="h-4 w-4" />
+            <span className="hidden lg:inline">Tài liệu</span>
+          </button>
+        )}
       </div>
     </header>
   )

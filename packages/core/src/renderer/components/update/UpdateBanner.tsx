@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { AlertTriangle, Download, ExternalLink, Loader2, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, Download, ExternalLink, Loader2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { UpdateState } from '@ehub/shared/types'
 import { formatBytes, useUpdateStore } from '../../stores/useUpdateStore'
@@ -11,7 +11,7 @@ import { classifyImageSrc, markdownUrlTransform } from '../../utils/markdownSafe
 export function ReleaseNotes({ markdown }: { markdown: string }): React.JSX.Element {
   const { t } = useTranslation()
   if (!markdown.trim()) {
-    return <p className="text-[12.5px] text-muted">{t('update.noNotes')}</p>
+    return <p className="text-[13px] text-muted">{t('update.noNotes')}</p>
   }
   return (
     <div className="markdown-body text-[13px] text-ink">
@@ -97,15 +97,15 @@ export function UpdateBanner(): React.JSX.Element | null {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface p-4 text-xs text-ink shadow-xl"
+      className="fixed bottom-4 right-4 z-40 w-[380px] max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-4 text-[13px] text-ink shadow-float"
     >
       <div className="flex items-start gap-2.5">
         {showError ? (
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         ) : busy ? (
-          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-blue-600" />
+          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-brand" />
         ) : (
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+          <Download className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
         )}
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-semibold">
@@ -141,7 +141,7 @@ export function UpdateBanner(): React.JSX.Element | null {
 
       {update.status === 'downloading' && (
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-sunken">
-          <div className="h-full rounded-full bg-blue-600 transition-[width]" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-brand-fill transition-[width]" style={{ width: `${pct}%` }} />
         </div>
       )}
 
@@ -156,7 +156,7 @@ export function UpdateBanner(): React.JSX.Element | null {
           {update.canInstall ? (
             <button
               onClick={() => void install()}
-              className="press flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white transition hover:bg-blue-500"
+              className="press flex items-center gap-1.5 rounded-lg bg-brand-fill px-3 py-1.5 font-medium text-white transition-colors hover:bg-brand-fill-hover"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{showError ? t('update.retry') : t('update.installNow')}</span>
@@ -164,7 +164,7 @@ export function UpdateBanner(): React.JSX.Element | null {
           ) : (
             <button
               onClick={() => void window.googleAI.openExternalUrl(latest.htmlUrl)}
-              className="press flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white transition hover:bg-blue-500"
+              className="press flex items-center gap-1.5 rounded-lg bg-brand-fill px-3 py-1.5 font-medium text-white transition-colors hover:bg-brand-fill-hover"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>{t('update.openReleasePage')}</span>
@@ -195,7 +195,7 @@ export function UpdateBanner(): React.JSX.Element | null {
         </div>
       )}
       {showAvailable && update.canInstall && (
-        <p className="mt-2 text-[11px] text-faint">{t('update.restartNote')}</p>
+        <p className="mt-2 text-[12px] text-faint">{t('update.restartNote')}</p>
       )}
     </div>
   )

@@ -74,8 +74,8 @@ function rowAction(visible: boolean): string {
 }
 
 function navItem(active: boolean): string {
-  return `press flex w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13.5px] ${
-    active ? 'bg-sunken font-medium text-ink' : 'text-muted hover:bg-sunken/60 hover:text-ink'
+  return `press flex w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] ${
+    active ? 'bg-sunken font-medium text-ink' : 'text-muted hover:bg-sunken hover:text-ink'
   }`
 }
 
@@ -242,20 +242,20 @@ export function Sidebar(): React.JSX.Element {
     // Huy hiệu trạng thái cho việc chạy nền: Chờ lượt / Chờ duyệt / Đang chạy / Xong.
     const awaitingApproval = pendingInteractions.some((i) => i.conversationId === conv.id)
     const badge: { label: string; cls: string } | null = awaitingApproval
-      ? { label: 'Chờ duyệt', cls: 'bg-amber-500/15 text-amber-600' }
+      ? { label: 'Chờ duyệt', cls: 'bg-sunken text-warn' }
       : isStreaming && queuedConversationIds[conv.id]
         ? { label: 'Chờ lượt', cls: 'bg-sunken text-faint' }
         : isStreaming
           ? { label: 'Đang chạy', cls: 'bg-brand-soft text-brand' }
           : unseenDoneIds[conv.id]
-            ? { label: 'Xong', cls: 'bg-emerald-500/15 text-emerald-600' }
+            ? { label: 'Xong', cls: 'bg-ok-soft text-ok' }
             : null
     const menuOpen = menuId === conv.id
 
     if (renamingId === conv.id) {
       return (
         <div key={conv.id} className="flex items-center gap-2.5 rounded-md bg-sunken px-2.5 py-1">
-          <Pencil className="h-[13px] w-[13px] shrink-0 text-faint" />
+          <Pencil className="h-4 w-4 shrink-0 text-faint" />
           <input
             autoFocus
             value={renameDraft}
@@ -292,20 +292,20 @@ export function Sidebar(): React.JSX.Element {
           if (e.key === 'Enter') selectConversation(conv.id)
           else if (e.key === 'F2') startRename(conv)
         }}
-        title={`${conv.title} — bấm đúp để đổi tên`}
+        title={`${conv.title}. Bấm đúp để đổi tên`}
         className={`group cursor-pointer ${navItem(isSelected)} ${snippet ? 'items-start' : ''}`}
       >
         {isStreaming ? (
-          <Loader2 className={`h-[15px] w-[15px] shrink-0 animate-spin text-brand ${snippet ? 'mt-0.5' : ''}`} />
+          <Loader2 className={`h-4 w-4 shrink-0 animate-spin text-brand ${snippet ? 'mt-0.5' : ''}`} />
         ) : (
-          <MessageSquare className={`h-[15px] w-[15px] shrink-0 opacity-75 ${snippet ? 'mt-0.5' : ''}`} />
+          <MessageSquare className={`h-4 w-4 shrink-0 ${snippet ? 'mt-0.5' : ''}`} />
         )}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate">{conv.title}</span>
           {badge && (
             <span
               data-testid="conv-badge"
-              className={`mt-0.5 w-fit rounded-full px-1.5 py-px text-[10px] font-medium leading-4 ${badge.cls}`}
+              className={`text-[12px] font-normal leading-4 ${badge.cls}`}
             >
               {badge.label}
             </span>
@@ -313,7 +313,7 @@ export function Sidebar(): React.JSX.Element {
           {snippet && (
             <span className="line-clamp-2 text-[12px] font-normal leading-snug text-faint">
               {snippet.before}
-              <mark className="rounded-[3px] bg-brand-soft px-0.5 text-brand">{snippet.match}</mark>
+              <mark className="rounded-[2px] bg-mark px-0.5 text-ink">{snippet.match}</mark>
               {snippet.after}
             </span>
           )}
@@ -348,9 +348,9 @@ export function Sidebar(): React.JSX.Element {
             ? t('sidebar.newConversationIn', { name: activeProject.name })
             : t('sidebar.newConversationNeedsProject')
         }
-        className="press flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13.5px] font-medium hover:bg-sunken disabled:opacity-45"
+        className="press flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] font-medium hover:bg-sunken disabled:opacity-45"
       >
-        <Plus className="h-4 w-4 text-brand" />
+        <Plus className="h-4 w-4 text-muted" />
         <span>{t('sidebar.newConversation')}</span>
       </button>
 
@@ -373,7 +373,7 @@ export function Sidebar(): React.JSX.Element {
             onClick={() => void pickAndAddProject()}
             className="press flex items-center gap-2.5 rounded-lg border border-dashed border-line-strong px-2.5 py-2 text-[13px] text-muted hover:border-brand hover:text-brand"
           >
-            <FolderPlus className="h-[15px] w-[15px] shrink-0" />
+            <FolderPlus className="h-4 w-4 shrink-0" />
             <span>{t('sidebar.addProject')}</span>
           </button>
         ) : (
@@ -397,9 +397,9 @@ export function Sidebar(): React.JSX.Element {
                 className="w-full min-w-0 bg-transparent text-[13px] text-ink outline-none placeholder:text-faint"
               />
               {searching ? (
-                <span className="tabular shrink-0 text-[11.5px] text-faint">{hitCount}</span>
+                <span className="tabular shrink-0 text-[12px] text-faint">{hitCount}</span>
               ) : (
-                <kbd className="hidden shrink-0 rounded bg-sunken px-1 font-mono text-[10.5px] text-faint lg:block">
+                <kbd className="hidden shrink-0 rounded bg-sunken px-1 font-mono text-[12px] text-faint lg:block">
                   Ctrl K
                 </kbd>
               )}
@@ -407,7 +407,7 @@ export function Sidebar(): React.JSX.Element {
 
             <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-1 [scrollbar-gutter:stable]">
               {visibleProjects.length === 0 && (
-                <div className="px-2 py-6 text-center text-[12.5px] text-faint">{t('sidebar.noSearchResults')}</div>
+                <div className="px-2 py-6 text-center text-[13px] text-faint">{t('sidebar.noSearchResults')}</div>
               )}
               {visibleProjects.map((proj) => {
                 const isActive = proj.id === activeProjectId
@@ -435,15 +435,12 @@ export function Sidebar(): React.JSX.Element {
                         }
                       }}
                       title={isActive ? `${proj.path}\n${t('sidebar.activeProject')}` : proj.path}
-                      className={`press group relative flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md py-1.5 pl-1 pr-2.5 text-left text-[13.5px] ${
+                      className={`press group relative flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md py-1.5 pl-1 pr-2.5 text-left text-[13px] ${
                         isActive
-                          ? 'bg-brand-soft font-semibold text-ink'
-                          : 'text-muted hover:bg-sunken/60 hover:text-ink'
+                          ? 'font-medium text-ink hover:bg-sunken'
+                          : 'text-muted hover:bg-sunken hover:text-ink'
                       }`}
                     >
-                      {isActive && (
-                        <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand" />
-                      )}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -464,7 +461,7 @@ export function Sidebar(): React.JSX.Element {
                         />
                       </button>
                       <FolderIcon
-                        className={`h-[15px] w-[15px] shrink-0 ${isActive ? 'text-brand' : 'opacity-75'}`}
+                        className={`h-4 w-4 shrink-0 ${isActive ? 'text-ink' : ''}`}
                       />
                       <span className="min-w-0 flex-1 truncate">{proj.name}</span>
                       {(proj.skillCount ?? 0) > 0 && (
@@ -510,11 +507,11 @@ export function Sidebar(): React.JSX.Element {
                           <button
                             type="button"
                             onClick={() => startConversationIn(proj.id)}
-                            className="flex items-center gap-2 rounded-md px-2.5 py-1 text-left text-[12.5px] text-faint hover:bg-sunken/60 hover:text-ink"
+                            className="flex items-center gap-2 rounded-md px-2.5 py-1 text-left text-[13px] text-faint hover:bg-sunken/60 hover:text-ink"
                           >
                             <Plus className="h-3 w-3 shrink-0" />
                             <span className="truncate">
-                              {t('sidebar.noConversationsInProject')} · {t('sidebar.newConversation')}
+                              {t('sidebar.noConversationsInProject')}. {t('sidebar.newConversation')}
                             </span>
                           </button>
                         ) : (
@@ -533,21 +530,21 @@ export function Sidebar(): React.JSX.Element {
       {/* Footer navigation */}
       <nav className="flex flex-col gap-px border-t border-line pt-3">
         <button onClick={() => setActiveView('skills')} className={navItem(activeView === 'skills')}>
-          <BookOpen className="h-[15px] w-[15px] shrink-0 opacity-80" />
+          <BookOpen className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate">{t('sidebar.skillsHub')}</span>
-          {skills.length > 0 && <span className="tabular text-[11.5px] text-faint">{skills.length}</span>}
+          {skills.length > 0 && <span className="tabular text-[12px] text-faint">{skills.length}</span>}
         </button>
         <button onClick={() => setActiveView('customizations')} className={navItem(activeView === 'customizations')}>
-          <Sliders className="h-[15px] w-[15px] shrink-0 opacity-80" />
+          <Sliders className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate">Quy tắc &amp; Cấu hình</span>
         </button>
         <button onClick={() => setAuxTab('tasks')} className={navItem(false)}>
-          <Clock className="h-[15px] w-[15px] shrink-0 opacity-80" />
+          <Clock className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate">Tác vụ định kỳ</span>
-          {activeTasks > 0 && <span className="tabular text-[11.5px] text-faint">{activeTasks}</span>}
+          {activeTasks > 0 && <span className="tabular text-[12px] text-faint">{activeTasks}</span>}
         </button>
         <button onClick={() => setActiveView('settings')} className={navItem(activeView === 'settings')}>
-          <Settings className="h-[15px] w-[15px] shrink-0 opacity-80" />
+          <Settings className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate">{t('sidebar.settings')}</span>
         </button>
       </nav>
@@ -573,7 +570,7 @@ export function Sidebar(): React.JSX.Element {
                       <div className="mt-2.5 flex justify-end gap-1.5">
                         <button
                           onClick={() => setConfirmDeleteProject(false)}
-                          className="press h-7 rounded-md px-2.5 text-[12.5px] text-muted hover:bg-sunken hover:text-ink"
+                          className="press h-7 rounded-md px-2.5 text-[13px] text-muted hover:bg-sunken hover:text-ink"
                         >
                           {t('sidebar.cancel')}
                         </button>
@@ -584,7 +581,7 @@ export function Sidebar(): React.JSX.Element {
                               window.alert(t('sidebar.deleteProjectFailed', { name: proj.name }))
                             })
                           }}
-                          className="press h-7 rounded-md bg-red-600 px-2.5 text-[12.5px] font-medium text-white hover:bg-red-700"
+                          className="press h-7 rounded-md bg-danger-fill px-2.5 text-[13px] font-medium text-white hover:brightness-95"
                         >
                           {t('sidebar.delete')}
                         </button>
@@ -613,7 +610,7 @@ export function Sidebar(): React.JSX.Element {
                     <button
                       role="menuitem"
                       onClick={() => setConfirmDeleteProject(true)}
-                      className={`${menuItem} text-red-600 hover:bg-red-50`}
+                      className={`${menuItem} text-danger hover:bg-danger-soft`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>{t('sidebar.deleteProject')}</span>
@@ -641,7 +638,7 @@ export function Sidebar(): React.JSX.Element {
                         setMenu(null)
                         void deleteConversation(conv.id)
                       }}
-                      className={`${menuItem} text-red-600 hover:bg-red-50`}
+                      className={`${menuItem} text-danger hover:bg-danger-soft`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>{t('sidebar.deleteConversation')}</span>

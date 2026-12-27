@@ -67,9 +67,9 @@ export function ResourceSetup(): React.JSX.Element | null {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas p-6 text-ink">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-xs shadow-xl">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Download className="h-4 w-4 text-blue-500" />
+      <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 text-[13px] shadow-float">
+        <div className="flex items-center gap-2 text-[15px] font-semibold">
+          <Download className="h-4 w-4 text-brand" />
           <span>{t('setup.title')}</span>
         </div>
         <p className="mt-2 text-faint">{t('setup.desc')}</p>
@@ -78,9 +78,9 @@ export function ResourceSetup(): React.JSX.Element | null {
           {steps.map((step) => (
             <li key={step.label} className="flex items-center gap-2">
               {step.done ? (
-                <Check className="h-4 w-4 text-emerald-500" />
+                <Check className="h-4 w-4 text-ok" />
               ) : step.active ? (
-                <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+                <Loader2 className="h-4 w-4 animate-spin text-brand" />
               ) : (
                 <span className="h-4 w-4 rounded-full border border-line-strong" />
               )}
@@ -95,9 +95,9 @@ export function ResourceSetup(): React.JSX.Element | null {
             {bytes.total > 0 && ` / ${formatBytes(bytes.total)}`}
           </div>
         )}
-        {stage === 'error' && <p className="mt-3 break-words text-amber-500">{error}</p>}
+        {stage === 'error' && <p className="mt-3 break-words text-warn">{error}</p>}
 
-        <p className="mt-4 text-[11px] text-faint">{t('setup.terms')}</p>
+        <p className="mt-4 text-[12px] text-faint">{t('setup.terms')}</p>
 
         <div className="mt-4 flex justify-end gap-2">
           <button onClick={dismissSetup} className="press rounded-lg px-3 py-1.5 text-faint hover:bg-sunken">
@@ -106,7 +106,7 @@ export function ResourceSetup(): React.JSX.Element | null {
           {stage === 'error' && (
             <button
               onClick={() => void run()}
-              className="press rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-500"
+              className="press rounded-lg bg-brand-fill px-3 py-1.5 font-medium text-white hover:bg-brand-fill-hover"
             >
               {t('setup.retry')}
             </button>

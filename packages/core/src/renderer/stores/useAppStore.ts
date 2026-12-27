@@ -43,7 +43,7 @@ import { mirrorWebToolCall } from '../utils/webMirror'
 import { useBrowserStore } from './useBrowserStore'
 
 export type ActiveView = 'chat' | 'skills' | 'customizations' | 'settings'
-export type AuxTab = 'doc' | 'plan' | 'browser' | 'files' | 'terminal' | 'tasks'
+export type AuxTab = 'doc' | 'review' | 'plan' | 'browser' | 'files' | 'terminal' | 'tasks'
 
 export interface LiveDraftState {
   conversationId: string
@@ -515,7 +515,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   auxOpen: true,
   auxTab: 'doc',
-  auxWidth: 500,
+  auxWidth: 560,
   browserUrl: '',
   browserActivity: null,
   liveDraft: null,

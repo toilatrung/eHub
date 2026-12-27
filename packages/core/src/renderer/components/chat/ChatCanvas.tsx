@@ -8,7 +8,6 @@ import {
   Square,
   Paperclip,
   X,
-  BookOpen,
   FolderOpen,
   CheckCircle,
   Bookmark,
@@ -29,6 +28,8 @@ import type {
 import { useAppStore } from '../../stores/useAppStore'
 import { usePlanStore } from '../../stores/usePlanStore'
 import { MessageItem } from './MessageItem'
+import { EditPermissionCard } from './EditPermissionCard'
+import { EDIT_APPROVED_TEXT, editApprovedPrompt, editPermissionNeeded } from '../../utils/editPermission'
 import { describeFacts, isProfileBlank } from '@ehub/shared/profileFacts'
 import { ChipSelect } from './ChipSelect'
 import { EditionMark } from '../brand/EditionMark'
@@ -120,6 +121,8 @@ export function ChatCanvas(): React.JSX.Element {
   const [composerMode, setComposerMode] = useState<ComposerMode>(settings.mode)
   const mode: ExecutionMode = composerMode === 'workflow' ? 'default' : composerMode
   const setMode = (m: ExecutionMode): void => setComposerMode(m)
+  /** Các câu trả lời mà người dùng đã chọn không cho sửa tệp. */
+  const [editDeclined, setEditDeclined] = useState<ReadonlySet<string>>(new Set())
   const [isDragging, setIsDragging] = useState(false)
 
   // Slash & Mention Menus
@@ -159,6 +162,7 @@ export function ChatCanvas(): React.JSX.Element {
     const messages = messagesRef.current
     followingLatest.current = true
     setShowJumpToLatest(false)
+    if (viewport && !messages) viewport.scrollTop = 0 // Trang mời bắt đầu từ đầu, không giữ chỗ cuộn của hội thoại trước.
     if (!viewport || !messages) return
 
     // Chỉ thôi bám theo khi NGƯỜI DÙNG cuộn lên. Trước đây mọi sự kiện cuộn cách đáy > 2px đều
@@ -306,7 +310,8 @@ export function ChatCanvas(): React.JSX.Element {
           })
         }
       },
-      // Lệnh của lõi AI: chỉ chạy được qua giao thức ACP.
+      // Lệnh của lõi AI: chỉ chạy được qua giao thức ACP. /goal và /schedule tự làm việc, có thể ghi tệp,
+      // nên chỉ hiện khi đã chọn Tự sửa tệp.
       ...(agentProtocol === 'acp'
         ? [
             {
@@ -339,7 +344,7 @@ export function ChatCanvas(): React.JSX.Element {
                 textareaRef.current?.focus()
               }
             }
-          ]
+          ].filter((c) => c.id === 'cmd-compact' || mode === 'accept-edits')
         : []),
       {
         id: 'cmd-moi',
@@ -482,6 +487,24 @@ export function ChatCanvas(): React.JSX.Element {
     })
   }
 
+  // Lượt vừa xong bị chặn ghi tệp ở chế độ Trò chuyện: xin phép chuyển sang Tự sửa tệp.
+  const lastMessage = activeConversation?.messages.at(-1)
+  const editRequest =
+    composerMode === 'default' && lastMessage && !editDeclined.has(lastMessage.id)
+      ? editPermissionNeeded(lastMessage)
+      : null
+  const allowEdits = async (files: string[]): Promise<void> => {
+    setComposerMode('accept-edits')
+    jumpToLatest()
+    await sendMessage({
+      text: EDIT_APPROVED_TEXT,
+      promptText: editApprovedPrompt(files),
+      modelId: modelId || undefined,
+      effort,
+      mode: 'accept-edits'
+    })
+  }
+
   const menuOpen =
     (slashQuery !== null && slashItems.length > 0) ||
     (mentionQuery !== null && mentionEntries.length > 0)
@@ -564,16 +587,6 @@ export function ChatCanvas(): React.JSX.Element {
     Boolean(input.trim()) &&
     Boolean(agyStatus?.installed && agyStatus?.authenticated)
 
-  const hour = new Date().getHours()
-  const greeting =
-    hour < 11
-      ? t('chat.greeting.morning')
-      : hour < 14
-        ? t('chat.greeting.noon')
-        : hour < 18
-          ? t('chat.greeting.afternoon')
-          : t('chat.greeting.evening')
-
   const quickPrompts = [
     {
       id: 'workdir',
@@ -604,8 +617,8 @@ export function ChatCanvas(): React.JSX.Element {
     >
       {/* Drag overlay */}
       {isDragging && (
-        <div className="pointer-events-none absolute inset-3 z-30 flex items-center justify-center rounded-2xl border-2 border-dashed border-brand bg-brand-soft">
-          <div className="rounded-xl bg-surface px-5 py-3 text-sm font-medium text-ink shadow-float">
+        <div className="pointer-events-none absolute inset-3 z-30 flex items-center justify-center rounded-lg border-2 border-dashed border-brand bg-brand-soft">
+          <div className="rounded-lg bg-surface px-5 py-3 text-[15px] font-medium text-ink shadow-float">
             Thả tệp hoặc hồ sơ vào đây để đính kèm vào yêu cầu
           </div>
         </div>
@@ -616,13 +629,13 @@ export function ChatCanvas(): React.JSX.Element {
         {!activeProject ? (
           <div className="mx-auto flex h-full max-w-[520px] flex-col items-center justify-center px-5 text-center">
             <EditionMark size={64} className="egov-enter mb-5" />
-            <h1 className="egov-enter egov-enter-1 font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-balance">
+            <h1 className="egov-enter egov-enter-1 font-display text-[28px] font-semibold leading-tight text-balance">
               {t('chat.welcomeTitle')}
             </h1>
             <p className="egov-enter egov-enter-1 mt-2 text-[15px] text-muted">{t('chat.selectProjectFirst')}</p>
             <button
               onClick={() => void pickAndAddProject()}
-              className="press egov-enter egov-enter-2 mt-6 flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white hover:brightness-110"
+              className="press egov-enter egov-enter-2 mt-6 flex items-center gap-2 rounded-lg bg-brand-fill px-5 py-2.5 text-[15px] font-medium text-white hover:bg-brand-fill-hover"
             >
               <FolderOpen className="h-4 w-4" />
               <span>{t('sidebar.addProject')}</span>
@@ -632,33 +645,33 @@ export function ChatCanvas(): React.JSX.Element {
           <div className="mx-auto flex max-w-[680px] flex-col gap-8 px-5 pb-6 pt-[clamp(28px,7vh,72px)]">
             <section className="egov-enter">
               <p
-                className="mb-3 flex min-w-0 items-center gap-1.5 text-[12.5px] text-faint"
+                className="mb-3 flex min-w-0 items-center gap-1.5 text-[13px] text-faint"
                 title={activeProject.path}
               >
-                <Folder className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                <Folder className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="shrink-0">{t('chat.inProject')}</span>
                 <span className="min-w-0 truncate font-medium text-muted">{activeProject.name}</span>
               </p>
-              <h1 className="mb-2.5 font-display text-[clamp(26px,3.2vw,34px)] font-semibold leading-[1.12] tracking-[-0.02em] text-balance">
-                {greeting} <span className="text-faint">{t('chat.welcomeQuestion')}</span>
+              <h1 className="mb-2.5 font-display text-[clamp(24px,2.6vw,30px)] font-semibold leading-[1.2] text-balance">
+                {t('chat.welcomeQuestion')}
               </h1>
               <p className="max-w-[56ch] text-[15px] text-muted text-pretty">{t('chat.welcomeSubtitle')}</p>
             </section>
 
             {activeProject.hasIndexRouter && (
-              <section className="egov-enter egov-enter-1 grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-label="Gợi ý nhanh">
+              <section className="egov-enter egov-enter-1 grid grid-cols-1 border-y border-line sm:grid-cols-2 sm:gap-x-8" aria-label="Gợi ý nhanh">
                 {quickPrompts.map((qp) => (
                   <button
                     key={qp.id}
                     onClick={() =>
                       void sendMessage({ text: qp.text, modelId: modelId || undefined, effort, mode })
                     }
-                    className="press group flex items-start gap-3 rounded-xl border border-line bg-surface p-3.5 text-left hover:border-line-strong hover:bg-canvas"
+                    className="press group flex items-start gap-3 rounded-md px-2 py-3 text-left hover:bg-sunken"
                   >
-                    <qp.icon className="mt-0.5 h-4 w-4 shrink-0 text-muted group-hover:text-brand" />
+                    <qp.icon className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
                     <span className="min-w-0">
-                      <b className="mb-0.5 block text-[13.5px] font-medium">{qp.title}</b>
-                      <small className="block text-[12.5px] leading-snug text-faint">{qp.hint}</small>
+                      <b className="mb-0.5 block text-[13px] font-medium">{qp.title}</b>
+                      <small className="block text-[13px] leading-snug text-faint">{qp.hint}</small>
                     </span>
                   </button>
                 ))}
@@ -671,12 +684,12 @@ export function ChatCanvas(): React.JSX.Element {
                   <h2 className="text-[13px] font-semibold">{t('chat.featuredSkills')}</h2>
                   <button
                     onClick={() => setActiveView('skills')}
-                    className="text-[12.5px] text-brand hover:underline"
+                    className="text-[13px] text-brand hover:underline"
                   >
                     {t('chat.viewAllSkills', { count: skills.length })}
                   </button>
                 </div>
-                <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                <div className="border-t border-line">
                   {featuredSkills.map((sk, i) => {
                     const isPicked = selectedSkill?.id === sk.id
                     return (
@@ -684,31 +697,25 @@ export function ChatCanvas(): React.JSX.Element {
                         key={sk.id}
                         onClick={() => handlePickSkillCard(sk)}
                         aria-pressed={isPicked}
-                        className={`group grid w-full grid-cols-[44px_1fr_auto] items-center gap-3 px-3.5 py-3 text-left transition-colors duration-150 ${
+                        className={`group grid w-full grid-cols-[24px_1fr_auto] items-center gap-3 px-2 py-2.5 text-left transition-colors duration-150 ${
                           i > 0 ? 'border-t border-line' : ''
-                        } ${isPicked ? 'bg-brand-soft' : 'hover:bg-canvas'}`}
+                        } ${isPicked ? 'bg-sunken' : 'hover:bg-sunken'}`}
                       >
-                        <span
-                          className={`rounded-md py-1 text-center font-mono text-[12px] font-medium ${
-                            isPicked ? 'bg-brand text-white' : 'bg-sunken text-muted'
-                          }`}
-                        >
-                          {sk.code ?? '—'}
-                        </span>
+                        <span className="tabular text-[13px] text-muted">{sk.code ?? ''}</span>
                         <span className="min-w-0">
-                          <b className="block truncate text-[13.5px] font-medium">{sk.title}</b>
+                          <b className="block truncate text-[13px] font-medium">{sk.title}</b>
                           <small className="block truncate text-[12px] text-faint">
                             {sk.category || sk.description}
                           </small>
                         </span>
                         <span
-                          className={`text-[12.5px] text-brand transition-[opacity,transform] duration-200 ease-[var(--ease-out-strong)] ${
+                          className={`text-[13px] text-brand transition-[opacity,transform] duration-200 ease-[var(--ease-out-strong)] ${
                             isPicked
                               ? 'opacity-100'
                               : 'translate-x-[-4px] opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100'
                           }`}
                         >
-                          {isPicked ? 'Đang chọn' : 'Dùng →'}
+                          {isPicked ? 'Đang chọn' : 'Dùng'}
                         </span>
                       </button>
                     )
@@ -725,6 +732,16 @@ export function ChatCanvas(): React.JSX.Element {
                 message={msg}
                 isLight={isLight}
                 isLast={i === all.length - 1}
+                editPermission={
+                  editRequest && i === all.length - 1 ? (
+                    <EditPermissionCard
+                      files={editRequest.files}
+                      disabled={isStreaming}
+                      onAllow={() => void allowEdits(editRequest.files)}
+                      onDecline={() => setEditDeclined((prev) => new Set(prev).add(msg.id))}
+                    />
+                  ) : undefined
+                }
               />
             ))}
           </div>
@@ -747,19 +764,19 @@ export function ChatCanvas(): React.JSX.Element {
           <InteractivePromptBar />
 
           {activeConversation && queuedForActive.length > 0 && (
-            <div className="mb-2 space-y-1.5 rounded-xl border border-line bg-canvas/70 px-3 py-2">
-              <div className="flex items-center justify-between gap-2 text-[11.5px] text-muted">
+            <div className="mb-2 space-y-1.5 rounded-lg border border-line bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 text-[12px] text-muted">
                 <span className="font-semibold">
                   {isStreaming
-                    ? `Đang chờ gửi (${queuedForActive.length}) — tự gửi khi AI trả lời xong`
-                    : `Tin chưa gửi (${queuedForActive.length})`}
+                    ? `${queuedForActive.length} tin chờ gửi, tự gửi khi AI trả lời xong`
+                    : `${queuedForActive.length} tin chưa gửi`}
                 </span>
                 <button
                   onClick={() =>
                     void flushQueuedMessages(activeConversation.id, { interrupt: true })
                   }
                   title={isStreaming ? 'Dừng câu trả lời hiện tại và gửi ngay' : 'Gửi ngay'}
-                  className="press rounded-md border border-line px-2 py-0.5 text-[11.5px] font-medium text-brand hover:bg-sunken"
+                  className="press rounded-md border border-line px-2 py-0.5 text-[12px] font-medium text-brand hover:bg-sunken"
                 >
                   Gửi ngay
                 </button>
@@ -767,12 +784,12 @@ export function ChatCanvas(): React.JSX.Element {
               {queuedForActive.map((q) => (
                 <div
                   key={q.id}
-                  className="flex items-start gap-2 rounded-lg bg-surface px-2.5 py-1.5 text-[12.5px] text-ink"
+                  className="flex items-start gap-2 rounded-lg bg-surface px-2.5 py-1.5 text-[13px] text-ink"
                 >
                   <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
                     {q.text}
                     {q.attachments && q.attachments.length > 0 && (
-                      <span className="ml-1.5 text-[11px] text-faint">
+                      <span className="ml-1.5 text-[12px] text-faint">
                         (+{q.attachments.length} tệp)
                       </span>
                     )}
@@ -796,9 +813,8 @@ export function ChatCanvas(): React.JSX.Element {
               <div className="mb-2 flex flex-wrap items-center justify-end gap-2">
                 <button
                   onClick={() => setActiveView('skills')}
-                  className="press flex h-7 items-center gap-1.5 rounded-md border border-line px-3 text-[12px] text-muted hover:bg-sunken hover:text-ink"
+                  className="press flex h-8 items-center rounded-md px-2.5 text-[13px] text-muted hover:bg-sunken hover:text-ink"
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
                   <span>Chọn nghiệp vụ khác</span>
                 </button>
                 <button
@@ -811,9 +827,8 @@ export function ChatCanvas(): React.JSX.Element {
                       mode
                     })
                   }
-                  className="press flex h-7 items-center gap-1.5 rounded-md bg-ok-soft px-3 text-[12px] font-medium text-ok hover:brightness-95"
+                  className="press flex h-8 items-center rounded-md border border-line-strong bg-surface px-3 text-[13px] text-ink hover:bg-sunken"
                 >
-                  <CheckCircle className="h-3.5 w-3.5" />
                   <span>{t('chat.approveFinalOutput')}</span>
                 </button>
               </div>
@@ -824,9 +839,9 @@ export function ChatCanvas(): React.JSX.Element {
             <div
               role="listbox"
               aria-label="Lệnh nhanh"
-              className="egov-pop absolute bottom-full left-2 z-20 mb-2 max-h-72 w-[min(420px,calc(100%-16px))] overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 text-ink "
+              className="egov-pop absolute bottom-full left-2 z-20 mb-2 max-h-72 w-[min(420px,calc(100%-16px))] overflow-y-auto rounded-lg border border-line-strong bg-surface p-1.5 text-ink "
             >
-              <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold text-faint">
+              <div className="px-2.5 pb-1 pt-1.5 text-[12px] font-semibold text-faint">
                 Lệnh nhanh
               </div>
               {slashItems.map((item, i) => (
@@ -840,7 +855,7 @@ export function ChatCanvas(): React.JSX.Element {
                     i === menuIndex ? 'bg-sunken' : ''
                   }`}
                 >
-                  <span className="max-w-[45%] shrink-0 truncate font-mono text-[11.5px] text-brand">{item.label}</span>
+                  <span className="max-w-[45%] shrink-0 truncate font-mono text-[12px] text-brand">{item.label}</span>
                   <span className={`min-w-0 truncate ${i === menuIndex ? 'text-ink' : 'text-muted'}`}>
                     {item.desc}
                   </span>
@@ -854,7 +869,7 @@ export function ChatCanvas(): React.JSX.Element {
             <div
               role="listbox"
               aria-label="Tệp trong dự án"
-              className="egov-pop absolute bottom-full left-2 z-20 mb-2 max-h-72 w-[min(480px,calc(100%-16px))] overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 text-ink "
+              className="egov-pop absolute bottom-full left-2 z-20 mb-2 max-h-72 w-[min(480px,calc(100%-16px))] overflow-y-auto rounded-lg border border-line-strong bg-surface p-1.5 text-ink "
             >
               {mentionEntries.map((entry, i) => (
                 <button
@@ -873,14 +888,14 @@ export function ChatCanvas(): React.JSX.Element {
                     <File className="h-3.5 w-3.5 shrink-0 text-muted" />
                   )}
                   <span className="truncate font-medium">{entry.name}</span>
-                  <span className="ml-auto min-w-0 truncate text-[11.5px] text-faint">{entry.relativePath}</span>
+                  <span className="ml-auto min-w-0 truncate text-[12px] text-faint">{entry.relativePath}</span>
                 </button>
               ))}
             </div>
           )}
 
           {/* Thanh thư mục làm việc nằm ngang ngay phía trên khung chat */}
-          <div className="mb-1.5 flex items-center gap-2 rounded-xl border border-line bg-surface/80 px-2 py-1">
+          <div className="mb-1 flex items-center gap-1 px-1">
             <ChipSelect
               label={t('chat.project')}
               icon={Folder}
@@ -905,7 +920,7 @@ export function ChatCanvas(): React.JSX.Element {
             {activeProject?.path && (
               <span
                 title={activeProject.path}
-                className="min-w-0 flex-1 truncate text-[11.5px] text-faint"
+                className="min-w-0 flex-1 truncate text-[12px] text-faint"
               >
                 {activeProject.path}
               </span>
@@ -913,14 +928,14 @@ export function ChatCanvas(): React.JSX.Element {
           </div>
 
           {/* Composer card */}
-          <div className="rounded-2xl border border-line-strong bg-surface transition-[box-shadow,border-color] duration-200 ease-[var(--ease-out-strong)] focus-within:border-brand/45 focus-within:shadow-[0_0_0_3px_var(--egov-brand-soft)]">
+          <div className="rounded-lg border border-line-strong bg-surface transition-[box-shadow,border-color] duration-200 ease-[var(--ease-out-strong)] focus-within:border-control">
             {(selectedSkill || attachments.length > 0) && (
               <div className="flex flex-wrap gap-1.5 px-3 pt-3">
                 {selectedSkill && (
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-soft py-1 pl-2.5 pr-1 text-[12px] font-medium text-brand">
                     <Bookmark className="h-3 w-3" />
                     <span className="max-w-[320px] truncate">
-                      {selectedSkill.code ? `${selectedSkill.code} · ` : ''}
+                      {selectedSkill.code ? `${selectedSkill.code}. ` : ''}
                       {selectedSkill.title}
                     </span>
                     <button
@@ -967,7 +982,7 @@ export function ChatCanvas(): React.JSX.Element {
                     </span>
                     <button
                       onClick={() => void applyProfileSuggestion()}
-                      className="rounded-md bg-brand px-2 py-1 text-white"
+                      className="rounded-md bg-brand-fill px-2 py-1 text-white"
                     >
                       Lưu
                     </button>
@@ -985,7 +1000,7 @@ export function ChatCanvas(): React.JSX.Element {
                     </span>
                     <button
                       onClick={() => setActiveView('customizations')}
-                      className="rounded-md bg-brand px-2 py-1 text-white"
+                      className="rounded-md bg-brand-fill px-2 py-1 text-white"
                     >
                       Điền hồ sơ
                     </button>
@@ -1098,7 +1113,7 @@ export function ChatCanvas(): React.JSX.Element {
                           : 'Gửi thêm ngữ cảnh — tự gửi tiếp ngay khi AI trả lời xong'
                       }
                       aria-label="Gửi thêm ngữ cảnh"
-                      className="press flex h-8 w-8 items-center justify-center rounded-md bg-brand text-white hover:brightness-110 disabled:bg-sunken disabled:text-faint"
+                      className="press flex h-8 w-8 items-center justify-center rounded-md bg-brand-fill text-white hover:bg-brand-fill-hover disabled:bg-sunken disabled:text-faint"
                     >
                       <ArrowUp className="h-4 w-4" />
                     </button>
@@ -1106,7 +1121,7 @@ export function ChatCanvas(): React.JSX.Element {
                   <button
                     onClick={() => void abortCurrentConversation()}
                     title={t('chat.stop')}
-                    className="press flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-[12.5px] font-medium text-surface hover:opacity-90"
+                    className="press flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-[13px] font-medium text-surface hover:opacity-90"
                   >
                     <Square className="h-3 w-3 fill-current" />
                     <span>{t('chat.stop')}</span>
@@ -1118,7 +1133,7 @@ export function ChatCanvas(): React.JSX.Element {
                   disabled={!canSend}
                   title={activeProject ? t('chat.send') : t('chat.needProjectToSend')}
                   aria-label={activeProject ? t('chat.send') : t('chat.needProjectToSend')}
-                  className="press ml-auto flex h-8 w-8 items-center justify-center rounded-md bg-brand text-white hover:brightness-110 disabled:bg-sunken disabled:text-faint"
+                  className="press ml-auto flex h-8 w-8 items-center justify-center rounded-md bg-brand-fill text-white hover:bg-brand-fill-hover disabled:bg-sunken disabled:text-faint"
                 >
                   <ArrowUp className="h-4 w-4" />
                 </button>
@@ -1126,17 +1141,15 @@ export function ChatCanvas(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="mt-2 hidden flex-wrap justify-center gap-3.5 text-[11.5px] text-faint md:flex">
+          <div className="mt-2 hidden flex-wrap justify-center gap-3.5 text-[12px] text-faint md:flex">
             {[
               ['Enter', 'gửi'],
               ['Shift Enter', 'xuống dòng'],
               ['/', 'lệnh nhanh'],
-              ['@', 'đính kèm tệp'],
-              ['Ctrl N', 'hội thoại mới'],
-              ['Ctrl K', 'tìm hội thoại']
+              ['@', 'đính kèm tệp']
             ].map(([k, label]) => (
               <span key={k}>
-                <kbd className="rounded bg-sunken px-1.5 py-px font-mono text-[11px] text-muted">{k}</kbd> {label}
+                <kbd className="rounded bg-sunken px-1.5 py-px font-mono text-[12px] text-muted">{k}</kbd> {label}
               </span>
             ))}
           </div>

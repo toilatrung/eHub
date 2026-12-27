@@ -72,6 +72,12 @@ export function App(): React.JSX.Element {
     }
   }, [bootstrap, handleStreamEvent, handleOAuthEvent, enqueueInteraction, setScheduledTasks, openInAppBrowser])
 
+  // Kho kỹ năng, Quy tắc, Cài đặt mở toàn màn hình. Hai khung bên chỉ ẩn đi, không gỡ,
+  // để cửa sổ lệnh, trình duyệt và văn bản đang sửa còn nguyên khi quay lại.
+  const fullPage = activeView !== 'chat'
+  const sidePane = fullPage ? 'hidden' : 'contents'
+  const hasPendingInteraction = useAppStore((s) => s.pendingInteractions.length > 0)
+
   return (
     <div
       className={`flex h-screen w-screen flex-col overflow-hidden ${
@@ -83,7 +89,11 @@ export function App(): React.JSX.Element {
       <TitleBar />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {sidebarOpen && <Sidebar />}
+        {sidebarOpen && (
+          <div className={sidePane}>
+            <Sidebar />
+          </div>
+        )}
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <OnboardingBanner />
@@ -94,7 +104,7 @@ export function App(): React.JSX.Element {
           {activeView === 'settings' && <SettingsView />}
 
           {/* If user is on another view when an Interactive Prompt arrives, dock it cleanly at the bottom without a blocking popup */}
-          {activeView !== 'chat' && (
+          {fullPage && hasPendingInteraction && (
             <div className="shrink-0 px-6 pb-3">
               <div className="mx-auto max-w-3xl">
                 <InteractivePromptBar />
@@ -103,7 +113,11 @@ export function App(): React.JSX.Element {
           )}
         </main>
 
-        {auxOpen && <AuxiliaryPane />}
+        {auxOpen && (
+          <div className={sidePane}>
+            <AuxiliaryPane />
+          </div>
+        )}
       </div>
 
       {!edition.requiresEhubId && <GoogleOAuthModal />}

@@ -49,10 +49,9 @@ function ToolStep({ toolCall }: { toolCall: ToolCallBlock }): React.JSX.Element 
       <span
         aria-hidden
         className={`absolute left-[3px] top-[9px] h-[9px] w-[9px] rounded-full ring-[3px] ring-surface ${
-          active ? 'bg-brand' : failed ? 'bg-red-500' : 'bg-faint'
+          active ? 'bg-brand' : failed ? 'bg-danger' : 'bg-faint'
         }`}
       >
-        {active && <span className="absolute inset-0 animate-ping rounded-full bg-brand/40 motion-reduce:hidden" />}
       </span>
 
       <button
@@ -65,7 +64,7 @@ function ToolStep({ toolCall }: { toolCall: ToolCallBlock }): React.JSX.Element 
       >
         <span
           className={`shrink-0 text-[13px] font-medium ${
-            failed ? 'text-red-600' : active ? 'text-ink' : 'text-muted group-hover:text-ink'
+            failed ? 'text-danger' : active ? 'text-ink' : 'text-muted group-hover:text-ink'
           }`}
         >
           {name}
@@ -148,11 +147,11 @@ export function ToolTimeline({
           className={`h-3.5 w-3.5 transition-transform duration-200 ease-[var(--ease-out-strong)] ${open ? 'rotate-90' : ''}`}
         />
         {isStreaming ? (
-          <span>Đang thực hiện · bước {n}</span>
+          <span>Đang thực hiện bước {n}</span>
         ) : (
           <span className="tabular">
-            Đã thực hiện {n} bước{total > 0 ? ` · ${formatSeconds(total)}` : ''}
-            {errors > 0 && <span className="text-red-600"> · {errors} lỗi</span>}
+            Đã thực hiện {n} bước{total > 0 ? ` trong ${formatSeconds(total)}` : ''}
+            {errors > 0 && <span className="text-danger">, {errors} lỗi</span>}
           </span>
         )}
       </button>

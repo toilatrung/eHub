@@ -1,17 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  FileDown,
-  Loader2,
-  PenLine,
-  Save,
-  ShieldCheck,
-  Sparkles
-} from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react'
 import { useAppStore, type LiveDraftState } from '../../stores/useAppStore'
 import { DocVersionPanel } from './DocVersionPanel'
 import { PLACEHOLDER_FOCUS_EVENT, countVietnameseWords } from '../../utils/liveDraft'
@@ -26,32 +16,31 @@ import {
   type PlaceholderOccurrence
 } from '@ehub/shared/draftMarkdown'
 import { useReviewStore } from '../../stores/useReviewStore'
-import { ReviewModePicker } from './ReviewModePicker'
-import { ReviewPanel } from './ReviewPanel'
+import {
+  ActionMenu,
+  BarButton,
+  BarMeta,
+  IconButton,
+  PaneBar,
+  PaneNotice,
+  PrimaryButton,
+  popoverClass,
+  useDismiss
+} from '../ui/controls'
 
-/**
- * Chữ ngắn cho từng nút chỗ cần điền: vài từ đứng trước (bỏ các chỗ trống khác) + chính chỗ
- * trống; các nút trùng chữ (VD nhiều ô cùng hàng bảng) được đánh số (1), (2)… để phân biệt.
- */
-function occurrenceLabels(occs: PlaceholderOccurrence[]): string[] {
-  const base = occs.map((occ) => {
-    const words = occ.before
-      .replace(/\[[^\]\n]*\]|\.{3,}|…+/g, ' ')
-      .split(/\s+/)
-      .filter(Boolean)
-    const lead = words.slice(-3).join(' ')
-    const ph = occ.text.length > 24 ? `${occ.text.slice(0, 23)}…` : occ.text
-    return lead ? `…${lead.length > 26 ? lead.slice(-26) : lead} ${ph}` : ph
-  })
-  const total = new Map<string, number>()
-  for (const l of base) total.set(l, (total.get(l) ?? 0) + 1)
-  const seen = new Map<string, number>()
-  return base.map((l) => {
-    if ((total.get(l) ?? 0) < 2) return l
-    const k = (seen.get(l) ?? 0) + 1
-    seen.set(l, k)
-    return `${l} (${k})`
-  })
+/** Vài từ đứng trước và sau chỗ cần điền, đủ để nhận ra vị trí trong văn bản. */
+function PlaceholderContext({ occ }: { occ: PlaceholderOccurrence }): React.JSX.Element {
+  const lead = occ.before.split(/\s+/).filter(Boolean).slice(-6).join(' ')
+  const tail = occ.after.split(/\s+/).filter(Boolean).slice(0, 5).join(' ')
+  return (
+    <>
+      {lead && `…${lead} `}
+      <mark className="rounded-[2px] bg-mark px-0.5 text-ink">
+        {occ.text.length > 32 ? `${occ.text.slice(0, 31)}…` : occ.text}
+      </mark>
+      {tail && ` ${tail}…`}
+    </>
+  )
 }
 
 /** Chỗ trống chỉ là dấu (…, ..., [ … ]) — mỗi chỗ thường mang nội dung khác nhau. */
@@ -82,7 +71,6 @@ function markForOccurrence(
 
 interface LiveDraftViewProps {
   draft: LiveDraftState
-  isLight: boolean
 }
 
 function suggestDocxFilename(title: string): string {
@@ -187,14 +175,13 @@ const paperComponents: Components = {
   hr: () => null
 }
 
-export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX.Element {
+export function LiveDraftView({ draft }: LiveDraftViewProps): React.JSX.Element {
   const { projects, activeProjectId, openFileInStudio, updateLiveDraftContent } = useAppStore()
   const activeProject = projects.find((p) => p.id === activeProjectId)
 
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const stickToBottomRef = useRef(true)
-  const [copied, setCopied] = useState(false)
-  const [busy, setBusy] = useState<null | 'save' | 'word' | 'export'>(null)
+    const [busy, setBusy] = useState<null | 'save' | 'word' | 'export'>(null)
   const [note, setNote] = useState<string | null>(null)
   const [savedPath, setSavedPath] = useState<string | null>(null)
   /** Chỗ cần điền đang chọn (theo thứ tự vị trí trong văn bản). */
@@ -203,22 +190,15 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
   const [fillValue, setFillValue] = useState('')
   /** Sửa trực tiếp toàn văn (AI sẽ nhận bản này ở lượt gửi kế tiếp). */
   const [editText, setEditText] = useState<string | null>(null)
-  /** Đang chọn mức thẩm định. */
-  const [choosingReview, setChoosingReview] = useState(false)
+  /** Danh sách mọi chỗ cần điền đang mở. */
+  const [showBlanks, setShowBlanks] = useState(false)
+  const blanksRef = useDismiss(showBlanks, () => setShowBlanks(false))
   const [showVersions, setShowVersions] = useState(false)
   const versionCount = useAppStore(
     (st) => st.conversations.find((c) => c.id === draft.conversationId)?.docVersions?.length ?? 0
   )
-  const reviewRun = useReviewStore((s) => s.run)
-  const startReview = useReviewStore((s) => s.start)
   const restoreReview = useReviewStore((s) => s.restore)
-  const review =
-    reviewRun &&
-    reviewRun.conversationId === draft.conversationId &&
-    reviewRun.messageId === draft.messageId &&
-    reviewRun.docIndex === draft.docIndex
-      ? reviewRun
-      : null
+  const setAuxTab = useAppStore((s) => s.setAuxTab)
 
   const content = useMemo(() => normalizeDraftMarkdown(draft.content), [draft.content])
   const placeholders = useMemo(
@@ -226,7 +206,6 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     [content, draft.streaming]
   )
   const fillTarget = fillIdx !== null ? (placeholders[fillIdx] ?? null) : null
-  const placeholderLabels = useMemo(() => occurrenceLabels(placeholders), [placeholders])
   const sameTextCount = fillTarget
     ? placeholders.filter((o) => o.text === fillTarget.text).length
     : 0
@@ -237,7 +216,7 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     setNote(null)
     setFillIdx(null)
     setEditText(null)
-    setChoosingReview(false)
+    setShowBlanks(false)
   }, [draft.messageId, draft.docIndex])
 
   // Mở lại kết quả thẩm định đã lưu của hội thoại khi mở đúng bản nháp đó.
@@ -259,8 +238,8 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
 
   const handleCopy = (): void => {
     void navigator.clipboard.writeText(markdownToPlainText(content))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+    setNote('Đã chép văn bản.')
+    setTimeout(() => setNote((n) => (n === 'Đã chép văn bản.' ? null : n)), 1800)
   }
 
   /** Lưu .docx vào <dự án>/Van-ban/ (không hỏi nơi lưu). */
@@ -332,6 +311,7 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     scrollPendingRef.current = true
     setFillIdx(n)
     setFillValue('')
+    setShowBlanks(false)
   }
 
   // Bấm chip "[…]" trong chat: nhảy tới chỗ cần điền đầu tiên khớp chữ.
@@ -375,115 +355,103 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
     setFillValue('')
   }
 
-  const pillBtn =
-    'press inline-flex h-7 items-center gap-1 rounded-md border border-line bg-canvas px-2 text-[11.5px] font-medium text-muted hover:text-ink disabled:opacity-45'
+  const empty = !draft.content.trim()
+  const step = (delta: number): void => {
+    if (fillIdx === null || placeholders.length === 0) return
+    focusPlaceholder((fillIdx + delta + placeholders.length) % placeholders.length)
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div
-        className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2 ${
-          isLight ? 'bg-surface' : 'bg-surface/60'
-        }`}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          {draft.streaming ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-medium text-brand">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" />
-              <span>Đang soạn…</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-              <Sparkles className="h-3 w-3" />
-              <span>{draft.edited ? 'Đã chỉnh sửa' : 'Đã soạn xong'}</span>
-            </span>
-          )}
-          <span className="tabular text-[11px] text-faint">{wordCount.toLocaleString('vi-VN')} từ</span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {editText === null ? (
-            <button
-              type="button"
-              disabled={draft.streaming || Boolean(draft.filePath)}
-              onClick={() => setEditText(draft.content)}
-              title="Sửa trực tiếp văn bản; lần nhắn tiếp theo AI sẽ sửa trên bản của bạn"
-              className={pillBtn}
+      {editText !== null ? (
+        <PaneBar label="Đang sửa văn bản">
+          <BarMeta>Đang sửa trực tiếp. Lần nhắn sau AI sẽ sửa trên bản này.</BarMeta>
+          <span className="flex-1" />
+          <BarButton onClick={() => setEditText(null)}>Hủy</BarButton>
+          <PrimaryButton onClick={commitEdit}>Xong</PrimaryButton>
+        </PaneBar>
+      ) : (
+        <PaneBar label="Công cụ văn bản">
+          {versionCount > 0 && !draft.streaming && (
+            <BarButton
+              aria-expanded={showVersions}
+              onClick={() => setShowVersions((v) => !v)}
+              title="Xem các bản trước, so sánh và quay lại"
+              className="-ml-2.5"
             >
-              <PenLine className="h-3 w-3" />
-              <span>Sửa trực tiếp</span>
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={commitEdit}
-                className="press inline-flex h-7 items-center gap-1 rounded-md bg-brand px-2.5 text-[11.5px] font-medium text-white hover:opacity-90"
-              >
-                <Check className="h-3 w-3" />
-                <span>Xong</span>
-              </button>
-              <button type="button" onClick={() => setEditText(null)} className={pillBtn}>
-                <span>Hủy</span>
-              </button>
-            </>
+              Bản {versionCount + 1}
+              <ChevronDown className="h-4 w-4" />
+            </BarButton>
           )}
-          <button
-            type="button"
-            disabled={draft.streaming || editText !== null || !draft.content.trim() || review?.status === 'running'}
-            onClick={() => setChoosingReview((v) => !v)}
+          {draft.streaming ? (
+            <BarMeta className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand" />
+              Đang soạn, {wordCount.toLocaleString('vi-VN')} từ
+            </BarMeta>
+          ) : (
+            <BarMeta className="@max-[420px]:hidden">
+              {wordCount.toLocaleString('vi-VN')} từ{draft.edited ? ', đã sửa tay' : ''}
+            </BarMeta>
+          )}
+          <span className="flex-1" />
+          <BarButton
+            disabled={draft.streaming || Boolean(draft.filePath)}
+            onClick={() => setEditText(draft.content)}
+            title="Sửa trực tiếp văn bản; lần nhắn tiếp theo AI sẽ sửa trên bản của bạn"
+          >
+            Sửa
+          </BarButton>
+          <BarButton
+            disabled={draft.streaming || empty}
+            onClick={() => setAuxTab('review')}
             title="Nhiều tác nhân AI cùng rà văn bản và góp ý"
-            className={pillBtn}
           >
-            <ShieldCheck className="h-3 w-3" />
-            <span>Thẩm định</span>
-          </button>
-          <button
-            type="button"
-            disabled={draft.streaming || versionCount === 0}
-            onClick={() => setShowVersions((v) => !v)}
-            title="Xem các bản trước, so sánh và quay lại"
-            className={pillBtn}
-          >
-            <span>Phiên bản ({versionCount + 1})</span>
-          </button>
-          <button type="button" onClick={handleCopy} disabled={draft.streaming} className={pillBtn}>
-            {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-            <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={draft.streaming || busy !== null}
-            onClick={() => void run('export')}
-            title="Chọn nơi lưu tệp Word"
-            className={pillBtn}
-          >
-            {busy === 'export' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-            <span>Lưu ở nơi khác…</span>
-          </button>
-          <button
-            type="button"
-            disabled={draft.streaming || busy !== null}
-            onClick={() => void run('word')}
-            title="Lưu vào thư mục Van-ban của dự án rồi mở bằng Microsoft Word để chỉnh sửa"
-            className={pillBtn}
-          >
-            {busy === 'word' ? <Loader2 className="h-3 w-3 animate-spin" /> : <ExternalLink className="h-3 w-3" />}
-            <span>Mở bằng Word</span>
-          </button>
-          <button
-            type="button"
-            disabled={draft.streaming || busy !== null || !draft.content.trim()}
-            onClick={() => void run('save')}
-            title="Lưu thành tệp Word (.docx) trong thư mục Van-ban của dự án"
-            className="press inline-flex h-7 items-center gap-1 rounded-md bg-brand px-2.5 text-[11.5px] font-medium text-white hover:opacity-90 disabled:opacity-45"
-          >
-            {busy === 'save' ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />}
-            <span>{savedPath ? 'Lưu lại Word' : 'Lưu Word'}</span>
-          </button>
-        </div>
-      </div>
+            Thẩm định
+          </BarButton>
+          <div className="ml-1 flex shrink-0">
+            <PrimaryButton
+              disabled={draft.streaming || busy !== null || empty}
+              onClick={() => void run('save')}
+              title="Lưu thành tệp Word (.docx) trong thư mục Van-ban của dự án"
+              className="rounded-r-none"
+            >
+              {busy !== null && <Loader2 className="h-4 w-4 animate-spin" />}
+              {savedPath ? 'Lưu lại' : 'Lưu Word'}
+            </PrimaryButton>
+            <ActionMenu
+              split
+              label="Cách lưu khác"
+              disabled={draft.streaming || busy !== null}
+              items={[
+                {
+                  label: 'Lưu và mở bằng Word',
+                  hint: 'Lưu vào thư mục Van-ban của dự án rồi mở bằng Microsoft Word để chỉnh sửa',
+                  disabled: empty,
+                  onSelect: () => void run('word')
+                },
+                { label: 'Lưu ở nơi khác…', disabled: empty, onSelect: () => void run('export') },
+                { label: 'Sao chép văn bản', disabled: empty, onSelect: handleCopy }
+              ]}
+            />
+          </div>
+        </PaneBar>
+      )}
 
-      {showVersions && (
+      {note && (
+        <PaneNotice>
+          <span className="min-w-0 flex-1 break-words">{note}</span>
+          <button
+            type="button"
+            aria-label="Ẩn thông báo"
+            onClick={() => setNote(null)}
+            className="shrink-0 rounded-[4px] hover:text-ink"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </PaneNotice>
+      )}
+
+      {showVersions && editText === null && (
         <DocVersionPanel
           conversationId={draft.conversationId}
           current={draft.content}
@@ -491,99 +459,11 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
         />
       )}
 
-      {choosingReview && (
-        <ReviewModePicker
-          buttonClass={pillBtn}
-          onCancel={() => setChoosingReview(false)}
-          onStart={(depth, incidents) => {
-            setChoosingReview(false)
-            void startReview(depth, incidents)
-          }}
-        />
-      )}
-
-      {review && <ReviewPanel run={review} />}
-
-      {placeholders.length > 0 && editText === null && (
-        <div className="shrink-0 border-b border-amber-300/50 bg-amber-50 px-3 py-2 text-[12px] text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <PenLine className="h-3.5 w-3.5 shrink-0" />
-            <span className="font-medium">Còn {placeholders.length} chỗ cần điền:</span>
-            {placeholders.slice(0, 40).map((ph) => (
-              <button
-                key={ph.index}
-                type="button"
-                onClick={() => focusPlaceholder(ph.n)}
-                className={`press rounded-md border px-1.5 py-0.5 text-[11.5px] ${
-                  fillIdx === ph.n
-                    ? 'border-amber-500 bg-amber-200/70 dark:bg-amber-500/30'
-                    : 'border-amber-300 bg-white/70 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-transparent'
-                }`}
-                title={`Chỗ ${ph.n + 1}: …${ph.before.slice(-60)} ${ph.text} ${ph.after.slice(0, 40)}… — bấm để nhảy tới và điền`}
-              >
-                {placeholderLabels[ph.n]}
-              </button>
-            ))}
-            {placeholders.length > 40 && <span>+{placeholders.length - 40} chỗ nữa</span>}
-          </div>
-          {fillTarget && (
-            <form
-              className="mt-2 flex items-center gap-1.5"
-              onSubmit={(e) => {
-                e.preventDefault()
-                applyFill()
-              }}
-            >
-              <span className="shrink-0">
-                Chỗ {fillTarget.n + 1}/{placeholders.length} “
-                {fillTarget.text.length > 24 ? `${fillTarget.text.slice(0, 23)}…` : fillTarget.text}” thay bằng:
-              </span>
-              <input
-                autoFocus
-                value={fillValue}
-                onChange={(e) => setFillValue(e.target.value)}
-                className="h-7 min-w-0 flex-1 rounded-md border border-amber-300 bg-white px-2 text-[12.5px] text-ink outline-none focus:border-amber-500 dark:bg-canvas"
-                placeholder="Nhập nội dung…"
-              />
-              <button
-                type="submit"
-                className="press h-7 shrink-0 rounded-md bg-amber-600 px-2.5 text-[11.5px] font-medium text-white hover:brightness-110"
-              >
-                Điền
-              </button>
-              {sameTextCount > 1 && !isAnonymousBlank(fillTarget.text) && (
-                <button
-                  type="button"
-                  onClick={() => applyFill(true)}
-                  title={`Điền cùng nội dung vào cả ${sameTextCount} chỗ “${fillTarget.text}”`}
-                  className="press h-7 shrink-0 rounded-md border border-amber-500 px-2 text-[11.5px] hover:bg-amber-100 dark:hover:bg-amber-500/20"
-                >
-                  Điền cả {sameTextCount} chỗ
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setFillIdx(null)}
-                className="press h-7 shrink-0 rounded-md px-2 text-[11.5px] hover:bg-amber-100 dark:hover:bg-amber-500/20"
-              >
-                Hủy
-              </button>
-            </form>
-          )}
-        </div>
-      )}
-
-      {note && (
-        <div className="shrink-0 break-all border-b border-line bg-sunken px-3 py-1.5 text-[11px] text-muted">
-          {note}
-        </div>
-      )}
-
       {/* Trang văn bản kiểu A4 theo thể thức NĐ 30 */}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 ${isLight ? 'bg-sunken/60' : 'bg-canvas'}`}
+        className="min-h-0 flex-1 overflow-y-auto bg-sunken px-4 py-5"
       >
         {editText !== null ? (
           <textarea
@@ -592,13 +472,13 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
             onChange={(e) => setEditText(e.target.value)}
             spellCheck={false}
             aria-label="Sửa trực tiếp văn bản"
-            className="mx-auto block h-full min-h-[60vh] w-full max-w-[760px] resize-none rounded-md border border-line bg-surface p-4 font-mono text-[13px] leading-relaxed text-ink outline-none focus:border-brand"
+            className="mx-auto block h-full min-h-[60vh] w-full max-w-[760px] resize-none rounded-[3px] border border-line-strong bg-surface p-6 font-mono text-[13px] leading-relaxed text-ink outline-none focus-visible:border-brand"
           />
         ) : (
         <div
           ref={paperRef}
           onClick={handlePaperClick}
-          className="egov-paper mx-auto min-h-full max-w-[760px] rounded-md border border-line shadow-xs"
+          className="egov-paper mx-auto min-h-full max-w-[760px] rounded-[2px] shadow-card"
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -610,12 +490,118 @@ export function LiveDraftView({ draft, isLight }: LiveDraftViewProps): React.JSX
           {draft.streaming && (
             <span
               aria-hidden="true"
-              className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-xs bg-brand align-middle"
+              className="ml-0.5 inline-block h-4 w-0.5 bg-brand align-middle"
             />
           )}
         </div>
         )}
       </div>
+
+      {/* Việc còn lại trên văn bản: đi lần lượt qua từng chỗ cần điền. */}
+      {placeholders.length > 0 && editText === null && (
+        <div ref={blanksRef} className="relative shrink-0 border-t border-line bg-surface px-3 py-2 text-[13px]">
+          {showBlanks && (
+            <div
+              role="listbox"
+              aria-label="Các chỗ cần điền"
+              className={`${popoverClass} inset-x-3 bottom-full mb-1 max-h-72 overflow-y-auto p-1`}
+            >
+              {placeholders.map((ph) => (
+                <button
+                  key={ph.index}
+                  type="button"
+                  role="option"
+                  aria-selected={fillIdx === ph.n}
+                  onClick={() => focusPlaceholder(ph.n)}
+                  className={`flex w-full items-baseline gap-2 rounded-[4px] px-2 py-1.5 text-left hover:bg-sunken focus-visible:bg-sunken ${
+                    fillIdx === ph.n ? 'bg-sunken' : ''
+                  }`}
+                >
+                  <span className="tabular w-6 shrink-0 text-right text-[12px] text-muted">{ph.n + 1}</span>
+                  <span className="min-w-0 truncate text-muted">
+                    <PlaceholderContext occ={ph} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex h-8 items-center gap-1">
+            {fillTarget ? (
+              <>
+                <IconButton label="Chỗ trước" onClick={() => step(-1)} className="-ml-2">
+                  <ChevronLeft className="h-4 w-4" />
+                </IconButton>
+                <button
+                  type="button"
+                  data-popover-trigger
+                  aria-expanded={showBlanks}
+                  onClick={() => setShowBlanks((v) => !v)}
+                  title="Xem tất cả chỗ cần điền"
+                  className="tabular shrink-0 rounded-[4px] px-1 text-ink hover:bg-sunken"
+                >
+                  {fillTarget.n + 1}/{placeholders.length}
+                </button>
+                <IconButton label="Chỗ sau" onClick={() => step(1)}>
+                  <ChevronRight className="h-4 w-4" />
+                </IconButton>
+                <span className="min-w-0 flex-1 truncate text-muted">
+                  <PlaceholderContext occ={fillTarget} />
+                </span>
+                <IconButton label="Thôi điền" onClick={() => setFillIdx(null)} className="-mr-2">
+                  <X className="h-4 w-4" />
+                </IconButton>
+              </>
+            ) : (
+              <>
+                <span className="min-w-0 flex-1 truncate text-ink">
+                  Còn <mark className="tabular rounded-[2px] bg-mark px-1 text-ink">{placeholders.length}</mark> chỗ cần điền
+                </span>
+                <BarButton data-popover-trigger aria-expanded={showBlanks} onClick={() => setShowBlanks((v) => !v)}>
+                  Xem danh sách
+                </BarButton>
+                <BarButton onClick={() => focusPlaceholder(0)} className="bg-sunken text-ink">
+                  Điền lần lượt
+                </BarButton>
+              </>
+            )}
+          </div>
+
+          {fillTarget && (
+            <form
+              className="mt-2 flex items-center gap-1"
+              onSubmit={(e) => {
+                e.preventDefault()
+                applyFill()
+              }}
+            >
+              <input
+                key={fillTarget.index}
+                autoFocus
+                value={fillValue}
+                onChange={(e) => setFillValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setFillIdx(null)
+                }}
+                aria-label={`Nội dung thay cho ${fillTarget.text}`}
+                className="pane-input min-w-0 flex-1"
+              />
+              {sameTextCount > 1 && !isAnonymousBlank(fillTarget.text) && (
+                <BarButton
+                  disabled={!fillValue.trim()}
+                  onClick={() => applyFill(true)}
+                  title={`Điền cùng nội dung vào cả ${sameTextCount} chỗ “${fillTarget.text}”`}
+                >
+                  Điền cả {sameTextCount} chỗ
+                </BarButton>
+              )}
+              <BarButton type="submit" disabled={!fillValue.trim()} className="bg-sunken text-ink">
+                Điền
+              </BarButton>
+            </form>
+          )}
+        </div>
+      )}
     </div>
   )
 }

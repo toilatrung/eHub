@@ -2,10 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../stores/useAppStore'
 import { useEhubIdStore } from '../../stores/useEhubIdStore'
-
-const input = 'min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink'
-const button =
-  'press shrink-0 rounded-lg border border-line-strong px-3 py-1.5 text-xs font-medium hover:bg-sunken disabled:opacity-60'
+import { OutlineButton, PageSection, SettingRow } from '../ui/controls'
 
 export function EhubServerField(): React.JSX.Element {
   const { t } = useTranslation()
@@ -14,7 +11,7 @@ export function EhubServerField(): React.JSX.Element {
 
   return (
     <form
-      className="w-full space-y-1 text-left"
+      className="w-full max-w-md text-left text-[13px]"
       onSubmit={(e) => {
         e.preventDefault()
         void updateSettings({ ehubIdUrl: value.trim() })
@@ -23,44 +20,40 @@ export function EhubServerField(): React.JSX.Element {
       <div className="flex gap-2">
         <input
           aria-label={t('ehubid.server')}
-          className={input}
+          className="pane-input min-w-0 flex-1"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="https://id.coquan.gov.vn"
         />
-        <button type="submit" className={button}>
-          {t('ehubid.save')}
-        </button>
+        <OutlineButton type="submit">{t('ehubid.save')}</OutlineButton>
       </div>
-      <p className="text-[11px] text-muted">{t('ehubid.serverHint')}</p>
+      <p className="mt-1 text-[12px] text-muted">{t('ehubid.serverHint')}</p>
     </form>
   )
 }
 
-export function EhubIdSection({ cardClass }: { cardClass: string }): React.JSX.Element {
+export function EhubIdSection({ id }: { id: string }): React.JSX.Element {
   const { t } = useTranslation()
   const { status, busy, error, logout } = useEhubIdStore()
 
   return (
-    <section className={cardClass}>
-      <h3 className="text-sm font-semibold">{t('ehubid.title')}</h3>
-      <div className="mt-3 space-y-3">
-        {status?.user ? (
-          <div className="flex items-center justify-between gap-3 text-xs">
-            <div>
-              <div className="font-medium">
-                {status.user.name} · {status.user.email}
-              </div>
-            </div>
-            <button className={button} disabled={busy} onClick={() => void logout()}>
-              {t('ehubid.logout')}
-            </button>
-          </div>
-        ) : (
-          <EhubServerField />
-        )}
-        {error && <p className="text-xs text-blue-600">{error}</p>}
-      </div>
-    </section>
+    <PageSection id={id} title={t('ehubid.title')}>
+      {status?.user ? (
+        <div>
+          <SettingRow title={status.user.name} description={status.user.email}>
+          <OutlineButton disabled={busy} onClick={() => void logout()}>
+            {t('ehubid.logout')}
+          </OutlineButton>
+        </SettingRow>
+        </div>
+      ) : (
+        <EhubServerField />
+      )}
+      {error && (
+        <p role="alert" className="mt-2 text-[12px] text-danger">
+          {error}
+        </p>
+      )}
+    </PageSection>
   )
 }

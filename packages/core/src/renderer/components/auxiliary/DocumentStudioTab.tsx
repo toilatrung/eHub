@@ -1,19 +1,6 @@
 import edition from '@ehub/edition'
 import { lazy, Suspense, useState } from 'react'
-import {
-  FileText,
-  FileSpreadsheet,
-  FileCode2,
-  FolderOpen,
-  Plus,
-  X,
-  AlertCircle,
-  ExternalLink,
-  Image as ImageIcon,
-  Loader2,
-  Sparkles,
-  RefreshCw
-} from 'lucide-react'
+import { File, FileCode2, FileSpreadsheet, FileText, FolderOpen, Image as ImageIcon, Loader2, PenLine, X } from 'lucide-react'
 import type { DocKind } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
 import { DocxViewer } from './DocxViewer'
@@ -26,18 +13,79 @@ const UniverSheetEditor = lazy(() =>
 import { TextMarkdownEditor } from './TextMarkdownEditor'
 import { LiveDraftView } from './LiveDraftView'
 import { LIVE_DRAFT_TAB_ID } from '../../utils/liveDraft'
+import { BarButton, BarMeta, OutlineButton, PaneBar, PaneEmpty, PaneNotice, PrimaryButton } from '../ui/controls'
 
 interface DocumentStudioTabProps {
   isLight: boolean
 }
 
-function getKindIcon(kind: DocKind): React.JSX.Element {
-  if (kind === 'docx') return <FileText className="h-3.5 w-3.5 shrink-0 text-blue-400" />
-  if (kind === 'excel') return <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-  if (kind === 'pdf') return <FileText className="h-3.5 w-3.5 shrink-0 text-red-400" />
-  if (kind === 'image') return <ImageIcon className="h-3.5 w-3.5 shrink-0 text-purple-400" />
-  if (kind === 'json') return <FileCode2 className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-  return <FileText className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
+function KindIcon({ kind }: { kind: DocKind }): React.JSX.Element {
+  const Icon =
+    kind === 'excel'
+      ? FileSpreadsheet
+      : kind === 'image'
+        ? ImageIcon
+        : kind === 'json'
+          ? FileCode2
+          : kind === 'unknown'
+            ? File
+            : FileText
+  return <Icon className="h-4 w-4 shrink-0 text-muted" />
+}
+
+/** Một tệp đang mở: chọn để xem, dấu × để đóng. */
+function DocTab({
+  title,
+  hint,
+  icon,
+  selected,
+  onSelect,
+  onClose
+}: {
+  title: string
+  hint: string
+  icon: React.JSX.Element
+  selected: boolean
+  onSelect: () => void
+  onClose: () => void
+}): React.JSX.Element {
+  return (
+    <div
+      ref={(el) => {
+        // Tệp vừa mở có thể nằm ngoài khung khi có nhiều tệp.
+        if (el && selected) el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }}
+      className={`group flex h-full max-w-60 shrink-0 items-center gap-1 border-b border-r border-r-line pl-3 pr-1.5 text-[13px] transition-colors ${
+        selected
+          ? 'border-b-surface bg-surface font-medium text-ink'
+          : 'border-b-line text-muted hover:bg-canvas hover:text-ink'
+      }`}
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={selected}
+        title={hint}
+        onClick={onSelect}
+        className={`flex h-full min-w-0 items-center gap-2 transition-opacity ${
+          selected ? '' : 'opacity-60 group-hover:opacity-100 focus-visible:opacity-100'
+        }`}
+      >
+        {icon}
+        <span className="truncate">{title}</span>
+      </button>
+      <button
+        type="button"
+        aria-label={`Đóng ${title}`}
+        onClick={onClose}
+        className={`press flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-muted hover:bg-sunken hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 ${
+          selected ? '' : 'opacity-0'
+        }`}
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  )
 }
 
 export function DocumentStudioTab({ isLight }: DocumentStudioTabProps): React.JSX.Element {
@@ -118,6 +166,15 @@ export function DocumentStudioTab({ isLight }: DocumentStudioTabProps): React.JS
     }
   }
 
+  const askAi = (doc: { path: string; name: string }, text: string, type: 'file' | 'image' = 'file'): void =>
+    sendFileToChatComposer({ type, path: doc.path, name: doc.name }, text)
+  const startCreate = (kind: 'docx' | 'excel'): void => {
+    setCreatingKind(kind)
+    setNewFileName(kind === 'docx' ? 'bao-cao-moi.docx' : 'bang-tong-hop.xlsx')
+    setCreateError(null)
+  }
+  const hasTabs = Boolean(liveDraft) || openedDocs.length > 0
+
   return (
     <div
       className="relative flex min-h-0 flex-1 flex-col"
@@ -129,373 +186,197 @@ export function DocumentStudioTab({ isLight }: DocumentStudioTabProps): React.JS
       onDrop={(e) => void handleDropFiles(e)}
     >
       {isDragging && (
-        <div className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-blue-500 bg-blue-500/10 backdrop-blur-xs">
-          <div className="rounded-xl bg-surface px-4 py-2.5 text-xs font-medium text-blue-200 shadow-lg">
-            Thả tệp Word, Excel, PDF hoặc Văn bản vào đây để mở ngay
-          </div>
+        <div className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-lg border-2 border-dashed border-brand bg-surface/90 text-[13px] text-ink">
+          Thả tệp vào đây để mở
         </div>
       )}
 
-      {/* Opened Document Tabs Strip */}
-      <div
-        className={`flex items-center justify-between gap-1 border-b px-2 py-1.5 ${
-          isLight ? 'border-line bg-sunken' : 'border-line bg-canvas'
-        }`}
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-          {liveDraft && (
-            <div
-              onClick={() => setActiveDocPath(LIVE_DRAFT_TAB_ID)}
-              title={liveDraft.title}
-              className={`group flex max-w-[200px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
-                isLiveDraftSelected
-                  ? isLight
-                    ? 'bg-surface text-ink ring-1 ring-brand/40'
-                    : 'bg-sunken text-white ring-1 ring-brand/50'
-                  : isLight
-                    ? 'text-brand hover:bg-sunken'
-                    : 'text-brand hover:bg-sunken'
-              }`}
-            >
-              {liveDraft.streaming ? (
-                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-brand" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand" />
-              )}
-              <span className="truncate">{liveDraft.title}</span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  dismissLiveDraft()
-                }}
-                title="Đóng bản nháp trực tiếp"
-                className="press rounded p-0.5 opacity-60 hover:bg-black/15 hover:opacity-100"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
-          )}
-          {openedDocs.map((doc) => {
-            const selected = doc.path === activeDocPath
-            return (
-              <div
+      {/* Các tệp đang mở */}
+      {hasTabs && (
+        <div className="flex h-10 shrink-0 items-stretch border-b border-line bg-sunken">
+          <div role="tablist" aria-label="Tệp đang mở" className="-mb-px flex min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {liveDraft && (
+              <DocTab
+                title={liveDraft.title}
+                hint={`Bản nháp: ${liveDraft.title}`}
+                icon={
+                  liveDraft.streaming ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand" />
+                  ) : (
+                    <PenLine className="h-4 w-4 shrink-0 text-muted" />
+                  )
+                }
+                selected={isLiveDraftSelected}
+                onSelect={() => setActiveDocPath(LIVE_DRAFT_TAB_ID)}
+                onClose={dismissLiveDraft}
+              />
+            )}
+            {openedDocs.map((doc) => (
+              <DocTab
                 key={doc.path}
-                onClick={() => setActiveDocPath(doc.path)}
-                title={doc.path}
-                className={`group flex max-w-[180px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
-                  selected
-                    ? isLight
-                      ? 'bg-surface text-ink ring-1 ring-line'
-                      : 'bg-sunken text-white'
-                    : isLight
-                      ? 'text-muted hover:bg-sunken'
-                      : 'text-faint hover:bg-sunken hover:text-ink'
-                }`}
-              >
-                {getKindIcon(doc.kind)}
-                <span className="truncate">{doc.name}</span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    closeDocTab(doc.path)
-                  }}
-                  className="press rounded p-0.5 opacity-60 hover:bg-black/15 hover:opacity-100"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            )
-          })}
-        </div>
-
-        <button
-          onClick={() => void handlePickOpen()}
-          disabled={opening}
-          title="Mở tệp Word, Excel, PDF hoặc Văn bản..."
-          className={`press flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
-            isLight
-              ? 'text-blue-700 hover:bg-blue-100'
-              : 'text-blue-400 hover:bg-blue-500/15'
-          }`}
-        >
-          {opening ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <FolderOpen className="h-3.5 w-3.5" />
-          )}
-          <span>Mở tệp</span>
-        </button>
-      </div>
-
-      {/* Loading Error */}
-      {docLoadingError && (
-        <div className="m-3 flex items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{docLoadingError}</span>
+                title={doc.name}
+                hint={doc.path}
+                icon={<KindIcon kind={doc.kind} />}
+                selected={doc.path === activeDocPath}
+                onSelect={() => setActiveDocPath(doc.path)}
+                onClose={() => closeDocTab(doc.path)}
+              />
+            ))}
           </div>
-          <button
-            onClick={() => setDocLoadingError(null)}
-            className="press rounded p-0.5 hover:bg-red-500/20"
+          <BarButton
+            onClick={() => void handlePickOpen()}
+            disabled={opening}
+            title="Mở tệp Word, Excel, PDF hoặc văn bản"
+            className="mx-1 self-center"
           >
-            <X className="h-3.5 w-3.5" />
-          </button>
+            {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderOpen className="h-4 w-4" />}
+            Mở tệp
+          </BarButton>
         </div>
       )}
 
-      {/* Active Document Content OR Live Realtime Draft OR Empty Studio Launcher */}
+      {docLoadingError && (
+        <PaneNotice tone="error">
+          <span className="min-w-0 flex-1 break-words">{docLoadingError}</span>
+          <button
+            type="button"
+            aria-label="Ẩn thông báo"
+            onClick={() => setDocLoadingError(null)}
+            className="shrink-0 rounded-[4px]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </PaneNotice>
+      )}
+
       {isLiveDraftSelected && liveDraft ? (
-        <LiveDraftView draft={liveDraft} isLight={isLight} />
+        <LiveDraftView draft={liveDraft} />
       ) : !activeDoc ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-          <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
-              <FileText className="h-5 w-5" />
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-              <FileSpreadsheet className="h-5 w-5" />
-            </div>
-          </div>
-          <h3 className="text-sm font-semibold">Không gian Tài liệu, Word &amp; Excel</h3>
-          <p className="mt-1 max-w-xs text-xs text-faint">
-            Bấm <strong>Mở tệp</strong>, kéo-thả tệp vào đây, hoặc bấm vào tệp đính kèm / liên kết trong khung chat để xem &amp; chỉnh sửa trực tiếp.
-          </p>
-
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <button
-              onClick={() => void handlePickOpen()}
-              disabled={opening}
-              className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500"
-            >
-              {opening ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <FolderOpen className="h-3.5 w-3.5" />
+        <PaneEmpty
+          title="Chưa mở văn bản nào"
+          actions={
+            <>
+              <PrimaryButton onClick={() => void handlePickOpen()} disabled={opening}>
+                {opening && <Loader2 className="h-4 w-4 animate-spin" />}
+                Mở tệp
+              </PrimaryButton>
+              {activeProject && (
+                <>
+                  <OutlineButton onClick={() => startCreate('docx')}>Tạo tệp Word</OutlineButton>
+                  <OutlineButton onClick={() => startCreate('excel')}>Tạo bảng tính</OutlineButton>
+                </>
               )}
-              <span>Mở Word / Excel / Văn bản</span>
-            </button>
-          </div>
-
-          {activeProject && (
-            <div className="mt-5 w-full max-w-sm">
-              <div className="mb-2 text-[11px] font-medium text-faint">
-                Hoặc tạo nhanh tệp mới trong dự án:
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => {
-                    setCreatingKind('docx')
-                    setNewFileName('bao-cao-moi.docx')
-                  }}
-                  className={`press flex flex-col items-center gap-1 rounded-xl border p-2.5 text-[11px] font-medium transition ${
-                    isLight
-                      ? 'border-line bg-surface hover:border-blue-400'
-                      : 'border-line bg-surface hover:border-blue-500/50'
-                  }`}
-                >
-                  <FileText className="h-4 w-4 text-brand" />
-                  <span>Word .docx</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setCreatingKind('excel')
-                    setNewFileName('bang-tong-hop.xlsx')
-                  }}
-                  className={`press flex flex-col items-center gap-1 rounded-xl border p-2.5 text-[11px] font-medium transition ${
-                    isLight
-                      ? 'border-line bg-surface hover:border-emerald-400'
-                      : 'border-line bg-surface hover:border-emerald-500/50'
-                  }`}
-                >
-                  <FileSpreadsheet className="h-4 w-4 text-brand" />
-                  <span>Excel .xlsx</span>
-                </button>
-              </div>
-
               {creatingKind && (
-                <div
-                  className={`mt-3 rounded-xl border p-3 text-left ${
-                    isLight ? 'border-line bg-surface' : 'border-line-strong bg-surface'
-                  }`}
+                <form
+                  className="mt-3 w-full"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void handleCreateDoc()
+                  }}
                 >
-                  <div className="mb-1.5 text-[11px] font-medium">Nhập tên tệp mới:</div>
-                  <div className="flex gap-1.5">
+                  <label className="block text-[13px]">
+                    <span className="mb-1.5 block text-ink">Tên tệp mới</span>
                     <input
+                      autoFocus
                       type="text"
                       value={newFileName}
                       onChange={(e) => setNewFileName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') void handleCreateDoc()
-                      }}
-                      className={`flex-1 rounded-lg border px-2.5 py-1.5 text-xs outline-none ${
-                        isLight
-                          ? 'border-line-strong bg-canvas text-ink'
-                          : 'border-line-strong bg-canvas text-ink'
-                      }`}
+                      aria-invalid={Boolean(createError)}
+                      className="pane-input"
                     />
-                    <button
-                      onClick={() => void handleCreateDoc()}
-                      className="press rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
-                    >
+                  </label>
+                  {createError && <p className="mt-1 text-[12px] text-danger">{createError}</p>}
+                  <div className="mt-2 flex justify-end gap-1">
+                    <BarButton onClick={() => setCreatingKind(null)}>Hủy</BarButton>
+                    <PrimaryButton type="submit" disabled={!newFileName.trim()}>
                       Tạo
-                    </button>
-                    <button
-                      onClick={() => setCreatingKind(null)}
-                      className="press rounded-lg px-2 py-1.5 text-xs text-faint hover:bg-sunken"
-                    >
-                      Hủy
-                    </button>
+                    </PrimaryButton>
                   </div>
-                  {createError && <div className="mt-1 text-[11px] text-red-400">{createError}</div>}
-                </div>
+                </form>
               )}
-            </div>
-          )}
-        </div>
+            </>
+          }
+        >
+          Văn bản AI soạn sẽ hiện ở đây. Bạn cũng có thể kéo tệp Word, Excel, PDF vào khung này để xem và sửa.
+        </PaneEmpty>
       ) : activeDoc.parseError ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-          <AlertCircle className="mb-2 h-8 w-8 text-amber-400" />
-          <div className="text-sm font-semibold">{activeDoc.name}</div>
-          <p className="mt-1.5 max-w-sm text-xs text-faint">{activeDoc.parseError}</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <button
-              onClick={() => void refreshActiveDoc()}
-              className={`press flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
-                isLight
-                  ? 'border-line-strong bg-surface text-muted hover:bg-sunken'
-                  : 'border-line-strong text-ink hover:bg-sunken'
-              }`}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Thử tải lại</span>
-            </button>
-            <button
-              onClick={() => void window.googleAI.openPath(activeDoc.path)}
-              className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>Mở bằng ứng dụng Windows</span>
-            </button>
-            <button
-              onClick={() =>
-                sendFileToChatComposer(
-                  { type: 'file', path: activeDoc.path, name: activeDoc.name },
-                  `Hãy đọc và phân tích tệp "${activeDoc.name}" giúp tôi.`
-                )
-              }
-              className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Gửi {edition.productName} xử lý</span>
-            </button>
-          </div>
-        </div>
+        <PaneEmpty
+          title={`Không đọc được ${activeDoc.name}`}
+          actions={
+            <>
+              <PrimaryButton onClick={() => void window.googleAI.openPath(activeDoc.path)}>
+                Mở bằng ứng dụng khác
+              </PrimaryButton>
+              <OutlineButton onClick={() => void refreshActiveDoc()}>Tải lại</OutlineButton>
+              <OutlineButton
+                onClick={() => askAi(activeDoc, `Hãy đọc và phân tích tệp "${activeDoc.name}" giúp tôi.`)}
+              >
+                Gửi {edition.productName} xử lý
+              </OutlineButton>
+            </>
+          }
+        >
+          {activeDoc.parseError}
+        </PaneEmpty>
       ) : activeDoc.kind === 'excel' && activeDoc.workbook ? (
         <Suspense
-          fallback={<div className="flex flex-1 items-center justify-center text-xs text-faint">Đang mở trình bảng tính…</div>}
+          fallback={
+            <div className="flex flex-1 items-center justify-center text-[13px] text-muted">Đang mở bảng tính…</div>
+          }
         >
           <UniverSheetEditor doc={activeDoc} workbook={activeDoc.workbook} isLight={isLight} />
         </Suspense>
       ) : activeDoc.kind === 'excel' ? (
-        <ExcelEditor doc={activeDoc} isLight={isLight} />
+        <ExcelEditor doc={activeDoc} />
       ) : activeDoc.kind === 'docx' ? (
-        <DocxViewer doc={activeDoc} isLight={isLight} />
+        <DocxViewer doc={activeDoc} />
       ) : activeDoc.kind === 'pdf' && activeDoc.dataUrl ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div
-            className={`flex items-center justify-between border-b px-3 py-2 ${
-              isLight ? 'border-line bg-canvas' : 'border-line bg-surface'
-            }`}
-          >
-            <span className="truncate text-xs font-medium">{activeDoc.name}</span>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => void window.googleAI.openPath(activeDoc.path)}
-                className={`press flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] transition ${
-                  isLight
-                    ? 'border-line-strong bg-surface text-muted hover:bg-sunken'
-                    : 'border-line-strong text-ink hover:bg-sunken'
-                }`}
-              >
-                <ExternalLink className="h-3 w-3" />
-                <span>Mở ngoài</span>
-              </button>
-              <button
-                onClick={() =>
-                  sendFileToChatComposer(
-                    { type: 'file', path: activeDoc.path, name: activeDoc.name },
-                    `Hãy đọc và tóm tắt tài liệu PDF "${activeDoc.name}" giúp tôi.`
-                  )
-                }
-                className="press flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-500"
-              >
-                <Sparkles className="h-3 w-3" />
-                <span>Hỏi AI</span>
-              </button>
-            </div>
-          </div>
-          <iframe src={activeDoc.dataUrl} title={activeDoc.name} className="min-h-0 flex-1 w-full bg-surface" />
+          <PaneBar label="Công cụ PDF">
+            <BarMeta>PDF, chỉ xem</BarMeta>
+            <span className="flex-1" />
+            <BarButton
+              onClick={() => askAi(activeDoc, `Hãy đọc và tóm tắt tài liệu PDF "${activeDoc.name}" giúp tôi.`)}
+            >
+              Hỏi AI
+            </BarButton>
+            <BarButton onClick={() => void window.googleAI.openPath(activeDoc.path)}>Mở bằng ứng dụng khác</BarButton>
+          </PaneBar>
+          <iframe src={activeDoc.dataUrl} title={activeDoc.name} className="min-h-0 w-full flex-1 bg-surface" />
         </div>
       ) : activeDoc.kind === 'image' && activeDoc.dataUrl ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div
-            className={`flex items-center justify-between border-b px-3 py-2 ${
-              isLight ? 'border-line bg-canvas' : 'border-line bg-surface'
-            }`}
-          >
-            <span className="truncate text-xs font-medium">{activeDoc.name}</span>
-            <button
-              onClick={() =>
-                sendFileToChatComposer(
-                  { type: 'image', path: activeDoc.path, name: activeDoc.name },
-                  `Hãy phân tích nội dung hình ảnh "${activeDoc.name}" giúp tôi.`
-                )
-              }
-              className="press flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-500"
+          <PaneBar label="Công cụ ảnh">
+            <BarMeta>Ảnh, chỉ xem</BarMeta>
+            <span className="flex-1" />
+            <BarButton
+              onClick={() => askAi(activeDoc, `Hãy phân tích nội dung hình ảnh "${activeDoc.name}" giúp tôi.`, 'image')}
             >
-              <Sparkles className="h-3 w-3" />
-              <span>Hỏi AI</span>
-            </button>
-          </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4">
-            <img
-              src={activeDoc.dataUrl}
-              alt={activeDoc.name}
-              className="max-h-full max-w-full rounded-lg object-contain shadow-md"
-            />
+              Hỏi AI
+            </BarButton>
+          </PaneBar>
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-sunken p-4">
+            <img src={activeDoc.dataUrl} alt={activeDoc.name} className="max-h-full max-w-full object-contain" />
           </div>
         </div>
       ) : activeDoc.kind === 'markdown' || activeDoc.kind === 'text' || activeDoc.kind === 'json' ? (
-        <TextMarkdownEditor doc={activeDoc} isLight={isLight} />
+        <TextMarkdownEditor doc={activeDoc} />
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-          <FileText className="mb-2 h-8 w-8 text-faint" />
-          <div className="text-sm font-medium">{activeDoc.name}</div>
-          <p className="mt-1 text-xs text-faint">
-            Định dạng {activeDoc.ext || 'tệp này'} chưa hỗ trợ xem trực tiếp trong ứng dụng.
-          </p>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => void window.googleAI.openPath(activeDoc.path)}
-              className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>Mở trên Windows</span>
-            </button>
-            <button
-              onClick={() =>
-                sendFileToChatComposer(
-                  { type: 'file', path: activeDoc.path, name: activeDoc.name },
-                  `Hãy hỗ trợ xử lý tệp "${activeDoc.name}".`
-                )
-              }
-              className="press flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-500"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Gửi AI</span>
-            </button>
-          </div>
-        </div>
+        <PaneEmpty
+          title={`Chưa xem được ${activeDoc.name} tại đây`}
+          actions={
+            <>
+              <PrimaryButton onClick={() => void window.googleAI.openPath(activeDoc.path)}>
+                Mở bằng ứng dụng khác
+              </PrimaryButton>
+              <OutlineButton onClick={() => askAi(activeDoc, `Hãy hỗ trợ xử lý tệp "${activeDoc.name}".`)}>
+                Gửi {edition.productName} xử lý
+              </OutlineButton>
+            </>
+          }
+        >
+          Định dạng {activeDoc.ext || 'này'} cần mở bằng ứng dụng trên máy.
+        </PaneEmpty>
       )}
     </div>
   )

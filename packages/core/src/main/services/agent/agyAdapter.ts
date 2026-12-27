@@ -104,13 +104,13 @@ export function buildSessionPreamble(
 
   if (!payload.unattended && options?.acp) {
     sections.push(
-      '[Quyền trong trò chuyện: mọi lệnh chạy trên máy và việc ghi/sửa tệp đều hiện hộp xin phép để người dùng duyệt từng lần. Chỉ chạy lệnh hoặc ghi tệp khi người dùng yêu cầu hoặc thật sự cần để hoàn thành việc, và nói rõ mục đích bằng một câu. Nếu người dùng từ chối thì dừng thao tác đó và đề xuất cách khác, không tìm cách vòng qua. Liệt kê, tìm và đọc tệp bằng công cụ đọc của lõi.]'
+      '[Quyền trong trò chuyện: mọi lệnh chạy trên máy đều hiện hộp xin phép để người dùng duyệt từng lần; việc sửa tệp trong dự án đã được người dùng cho phép. Chỉ chạy lệnh hoặc ghi tệp khi người dùng yêu cầu hoặc thật sự cần để hoàn thành việc, và nói rõ mục đích bằng một câu. Nếu người dùng từ chối thì dừng thao tác đó và đề xuất cách khác, không tìm cách vòng qua. Liệt kê, tìm và đọc tệp bằng công cụ đọc của lõi.]'
     )
   } else if (!payload.unattended) {
     const writeRule =
       payload.mode === 'accept-edits'
         ? ''
-        : ' Công cụ ghi/sửa tệp của lõi cũng bị chặn; nếu người dùng muốn AI sửa tệp trong dự án thì nhắc họ chọn "Tự sửa tệp" ở mục "Cách làm".'
+        : ' Công cụ ghi/sửa tệp của lõi cũng bị chặn; nếu người dùng muốn AI sửa tệp trong dự án thì KHÔNG thử ghi, chỉ nói ngắn gọn sẽ sửa gì rồi kết bằng đúng câu: Cần chuyển sang "Tự sửa tệp" để làm việc này. Ứng dụng tự hiện nút xin phép ngay dưới câu trả lời, nên không hướng dẫn họ đổi ở mục khác hay nhắn lại.'
     sections.push(
       `[Quyền trong trò chuyện: ứng dụng chặn chạy lệnh (run_command). KHÔNG thử chạy lệnh hay tìm cách vòng qua; liệt kê, tìm và đọc tệp bằng công cụ đọc của lõi.${writeRule}]`
     )

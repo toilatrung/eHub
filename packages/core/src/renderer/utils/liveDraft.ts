@@ -141,9 +141,12 @@ export interface WrittenToolFile {
 /**
  * Trích xuất đường dẫn tệp tài liệu mà AI đang tạo/chỉnh sửa qua công cụ file.
  */
+export function isFileWriteTool(toolName: string): boolean {
+  return FILE_WRITE_TOOLS.has(toolName.toLowerCase().split('/').pop() ?? '')
+}
+
 export function extractWrittenFileFromToolCall(toolCall: ToolCallBlock): WrittenToolFile | null {
-  const normalizedTool = toolCall.toolName.toLowerCase().split('/').pop() ?? ''
-  if (!FILE_WRITE_TOOLS.has(normalizedTool)) return null
+  if (!isFileWriteTool(toolCall.toolName)) return null
   const params = toolCall.parameters
   if (!params || typeof params !== 'object') return null
 

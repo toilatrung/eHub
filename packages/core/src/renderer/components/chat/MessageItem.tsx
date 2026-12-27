@@ -1,23 +1,8 @@
 import edition from '@ehub/edition'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import {
-  User,
-  Copy,
-  Check,
-  Brain,
-  Paperclip,
-  AlertCircle,
-  Loader2,
-  Bookmark,
-  FileText,
-  FileSpreadsheet,
-  Pencil,
-  RotateCcw,
-  Globe,
-  Scale
-} from 'lucide-react'
+import { Paperclip, AlertCircle, Loader2, Bookmark, FileText, FileSpreadsheet, RotateCcw, Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { EditionMark as EgovMark } from '../brand/EditionMark'
 import type { ChatMessage } from '@ehub/shared/types'
@@ -30,6 +15,7 @@ import { ToolTimeline } from './ToolCallCard'
 import { classifyImageSrc, markdownUrlTransform } from '../../utils/markdownSafety'
 import { extractLegalReferences, vbplSearchUrl } from '../../utils/legalRefs'
 import { SourceChips } from './SourceChips'
+import { isDeniedEditNote } from '../../utils/editPermission'
 import { splitDocBlocks, type MessageSegment } from '@ehub/shared/docBlocks'
 import {
   LIVE_DRAFT_TAB_ID,
@@ -41,20 +27,21 @@ import { scanPlaceholders } from '@ehub/shared/draftMarkdown'
 import { breakAwareComponents } from '../../utils/markdownBreaks'
 import { DocumentCard } from './DocumentCard'
 import { parsePlanBlock, stripPlanBlock } from '@ehub/shared/docPlan'
-import { ListChecks } from 'lucide-react'
 import type { Components } from 'react-markdown'
 
 const actionBtn =
-  'press flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-faint hover:bg-sunken hover:text-ink disabled:pointer-events-none disabled:opacity-40'
+  'press flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-faint hover:bg-sunken hover:text-ink disabled:pointer-events-none disabled:opacity-40'
 
 interface MessageItemProps {
   message: ChatMessage
   isLight: boolean
   /** Last message of the conversation — gets "Tạo lại" / "Thử lại" */
   isLast?: boolean
+  /** Khung xin phép sửa tệp, khi lượt này bị chặn ghi tệp. */
+  editPermission?: ReactNode
 }
 
-export function MessageItem({ message, isLight, isLast = false }: MessageItemProps): React.JSX.Element {
+export function MessageItem({ message, isLight, isLast = false, editPermission }: MessageItemProps): React.JSX.Element {
   const { t } = useTranslation()
   const openFileInStudio = useAppStore((s) => s.openFileInStudio)
   const activeProject = useAppStore((s) =>
@@ -169,11 +156,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
             <div className="flex flex-wrap justify-end gap-1.5">
               {message.activeSkill && (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                    isLight
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
-                  }`}
+                  className={"inline-flex items-center gap-1 text-[12px] text-muted"}
                 >
                   <Bookmark className="h-3 w-3" />
                   {message.activeSkill.code ? `[${message.activeSkill.code}] ` : ''}
@@ -184,14 +167,10 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                 <button
                   key={att.path}
                   onClick={() => att.type !== 'folder' && void openFileInStudio(att.path)}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] transition ${
-                    isLight
-                      ? 'bg-sunken text-muted hover:bg-blue-100 hover:text-blue-700'
-                      : 'bg-sunken text-muted ring-1 ring-line-strong hover:bg-blue-500/20 hover:text-blue-300'
-                  }`}
+                  className={"press inline-flex items-center gap-1 rounded-[4px] bg-sunken px-2 py-0.5 text-[12px] text-muted hover:text-ink"}
                   title={`Bấm để mở trong Tài liệu: ${att.path}`}
                 >
-                  <Paperclip className="h-3 w-3 text-blue-400" />
+                  <Paperclip className="h-3.5 w-3.5" />
                   <span className="max-w-[180px] truncate">{att.name}</span>
                 </button>
               ))}
@@ -200,7 +179,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
 
           <div className="group flex items-start justify-end gap-2.5">
             {editing ? (
-              <div className="w-full rounded-xl border border-line-strong bg-surface p-2 focus-within:border-brand/45 focus-within:shadow-[0_0_0_3px_var(--egov-brand-soft)]">
+              <div className="w-full rounded-lg border border-line-strong bg-surface p-2 focus-within:border-brand/45 focus-within:shadow-[0_0_0_3px_var(--egov-brand-soft)]">
                 <textarea
                   ref={editRef}
                   value={draft}
@@ -233,7 +212,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                   <button
                     onClick={submitEdit}
                     disabled={!draft.trim() || convBusy}
-                    className="press h-8 shrink-0 whitespace-nowrap rounded-md bg-brand px-3.5 text-[13px] font-medium text-white hover:brightness-110 disabled:bg-sunken disabled:text-faint"
+                    className="press h-8 shrink-0 whitespace-nowrap rounded-md bg-brand-fill px-3.5 text-[13px] font-medium text-white hover:bg-brand-fill-hover disabled:bg-sunken disabled:text-faint"
                   >
                     Gửi lại
                   </button>
@@ -250,21 +229,13 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                   title="Sửa yêu cầu và gửi lại"
                   className={`${actionBtn} mt-1.5 opacity-0 focus-visible:opacity-100 group-hover:opacity-100`}
                 >
-                  <Pencil className="h-3 w-3" />
                   <span>Sửa</span>
                 </button>
-                <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-sunken px-4 py-2.5 text-[14px] leading-relaxed text-ink">
+                <div className="max-w-[85%] rounded-lg bg-sunken px-4 py-2.5 text-[14px] leading-relaxed text-ink">
                   <div className="whitespace-pre-wrap break-words">{message.content}</div>
                 </div>
               </>
             )}
-            <div
-              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                isLight ? 'bg-sunken text-muted' : 'bg-sunken text-muted'
-              }`}
-            >
-              <User className="h-4 w-4" />
-            </div>
           </div>
         </div>
       </div>
@@ -296,7 +267,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                           void window.googleAI.openExternalUrl(cls.url)
                         }}
                         title={`Ảnh không tự tải để tránh lộ dữ liệu. Bấm để mở bằng trình duyệt: ${cls.url}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-line bg-sunken px-1.5 py-px text-[12.5px] text-muted no-underline hover:text-ink"
+                        className="inline-flex items-center gap-1 rounded-md border border-line bg-sunken px-1.5 py-px text-[13px] text-muted no-underline hover:text-ink"
                       >
                         <Globe className="h-3 w-3 shrink-0" />
                         <span>
@@ -307,7 +278,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                     )
                   }
                   return (
-                    <span className="text-[12.5px] text-faint">[Ảnh bị chặn{alt ? `: ${alt}` : ''}]</span>
+                    <span className="text-[13px] text-faint">[Ảnh bị chặn{alt ? `: ${alt}` : ''}]</span>
                   )
                 },
                 code: ({ className, children, ...props }) => {
@@ -324,7 +295,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                           setTimeout(() => requestPlaceholderFocus(text.trim()), 120)
                         }}
                         title="Bấm để nhảy tới chỗ cần điền trong văn bản"
-                        className="press inline rounded border border-amber-300 bg-amber-50 px-1 font-mono text-[12.5px] text-amber-900 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+                        className="inline rounded-[2px] bg-mark px-0.5 text-ink hover:underline"
                       >
                         {text}
                       </button>
@@ -373,7 +344,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
   const streamingStatusText = hasContent
     ? 'Đang soạn thảo nội dung…'
     : activeTool
-      ? `Đang chuẩn bị · ${activeToolLabel} (chưa bắt đầu viết)`
+      ? `Đang chuẩn bị: ${activeToolLabel}`
       : hasTools
         ? 'Đang tổng hợp để bắt đầu soạn…'
         : t('chat.thinking')
@@ -383,19 +354,18 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
       {/* Header: mark, name and status share one baseline row */}
       <div className="flex h-7 items-center gap-2.5">
         <EgovMark size={26} />
-        <span className="font-brand text-[14px] font-bold tracking-[-0.01em] text-ink">{edition.productName}</span>
+        <span className="font-brand text-[14px] font-semibold text-ink">{edition.productName}</span>
         {isStreaming && (
           <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" />
             <span>{streamingStatusText}</span>
             {streamElapsedSec > 0 && (
-              <span className="tabular text-[12px] text-faint">· {streamElapsedSec}s</span>
+              <span className="tabular text-[12px] text-faint">{streamElapsedSec} giây</span>
             )}
           </span>
         )}
         {!isStreaming && message.thinkingSeconds && message.thinkingSeconds > 0.2 && (
           <span className="tabular inline-flex items-center gap-1.5 text-[13px] text-faint">
-            <Brain className="h-3.5 w-3.5" />
             <span>{t('chat.thoughtFor', { seconds: message.thinkingSeconds.toFixed(1) })}</span>
           </span>
         )}
@@ -405,10 +375,10 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
       <div className="min-w-0 space-y-3 pl-9">
         {hasTools && <ToolTimeline toolCalls={message.toolCalls!} isStreaming={isStreaming} />}
 
-        {message.statusNote && (
+        {message.statusNote && !(editPermission && isDeniedEditNote(message.statusNote)) && (
           <div
             role="status"
-            className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800"
+            className="flex items-start gap-2 rounded-lg border border-line-strong bg-sunken px-3 py-2 text-[13px] text-warn"
           >
             <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
             <span>{message.statusNote}</span>
@@ -419,18 +389,16 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
           <button
             type="button"
             onClick={() => useAppStore.setState({ auxOpen: true, auxTab: 'plan' })}
-            className="press flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-left shadow-xs hover:border-brand/40"
+            className="press flex w-full items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 py-3 text-left hover:bg-sunken"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
-              {planInfo.closed ? <ListChecks className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
-            </span>
+            {!planInfo.closed && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand" />}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-semibold text-ink">
+              <span className="block truncate text-[15px] font-medium text-ink">
                 {planInfo.parsed?.name ?? 'Kế hoạch soạn văn bản'}
               </span>
               <span className="block text-[12px] text-faint">
                 {planInfo.closed
-                  ? `Đã lập danh sách ${planInfo.parsed?.steps.length ?? 0} văn bản — mở tab Kế hoạch để kiểm tra và bấm Soạn`
+                  ? `Đã lập danh sách ${planInfo.parsed?.steps.length ?? 0} văn bản. Mở tab Kế hoạch để kiểm tra và soạn`
                   : 'Đang lập danh sách văn bản…'}
               </span>
             </span>
@@ -441,7 +409,7 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
         {segments.map((seg, i) =>
           seg.type === 'doc' && seg.edit && !isStreaming ? (
             <div key={`edit-${i}`} className="text-[13px] text-muted">
-              Lượt sửa văn bản bị dừng giữa chừng — văn bản chưa thay đổi.
+              Lượt sửa bị dừng giữa chừng, văn bản chưa thay đổi.
             </div>
           ) : seg.type === 'doc' && seg.edit ? (
             <DocumentCard
@@ -488,20 +456,12 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                   key={f.path}
                   onClick={() => void openFileInStudio(f.path)}
                   title={`Mở trực tiếp trong Tài liệu: ${f.path}`}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                    isExcel
-                      ? isLight
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                      : isLight
-                        ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-                        : 'border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20'
-                  }`}
+                  className="press inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-[13px] text-ink hover:bg-sunken"
                 >
                   {isExcel ? (
-                    <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                    <FileSpreadsheet className="h-4 w-4 shrink-0 text-muted" />
                   ) : (
-                    <FileText className="h-3.5 w-3.5 shrink-0" />
+                    <FileText className="h-4 w-4 shrink-0 text-muted" />
                   )}
                   <span className="max-w-[240px] truncate">Mở {f.label}</span>
                 </button>
@@ -514,7 +474,6 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
         {legalRefs.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             <span className="mr-0.5 inline-flex items-center gap-1 text-[12px] text-faint">
-              <Scale className="h-3.5 w-3.5" />
               Văn bản được viện dẫn
             </span>
             {legalRefs.map((ref) => (
@@ -536,14 +495,14 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
 
         {/* Error Box */}
         {message.status === 'error' && message.error && (
-          <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+          <div className="flex items-start gap-2 rounded-lg border border-line-strong bg-danger-soft px-3.5 py-2.5 text-[13px] text-danger">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
             <div className="min-w-0 flex-1 whitespace-pre-wrap break-words">{message.error}</div>
             {isLast && (
               <button
                 onClick={() => void regenerateMessage(message.id)}
                 disabled={convBusy}
-                className="press flex shrink-0 items-center gap-1 rounded-md border border-red-500/30 px-2 py-0.5 text-[11.5px] font-medium hover:bg-red-500/10 disabled:opacity-40"
+                className="press flex shrink-0 items-center gap-1 rounded-md border border-line-strong px-2 py-0.5 text-[12px] font-medium hover:bg-danger-soft disabled:opacity-40"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Thử lại</span>
@@ -554,22 +513,22 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
 
         {/* Aborted notice */}
         {message.status === 'aborted' && (
-          <div className="text-xs italic text-faint">{t('chat.aborted')}</div>
+          <div className="text-[13px] text-muted">{t('chat.aborted')}</div>
         )}
+
+        {editPermission}
 
         {/* Footer Actions & Token Usage */}
         {!isStreaming && (message.content || (isLast && message.status === 'aborted')) && (
-          <div className="flex items-center gap-1 pt-1 text-[11px] text-faint">
+          <div className="flex items-center gap-1 pt-1 text-[12px] text-faint">
             {message.content && (
               <button onClick={handleCopy} className={actionBtn}>
                 {copied ? (
                   <>
-                    <Check className="h-3 w-3 text-ok" />
                     <span className="text-ok">{t('chat.copied')}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3" />
                     <span>{t('chat.copy')}</span>
                   </>
                 )}
@@ -583,13 +542,12 @@ export function MessageItem({ message, isLight, isLast = false }: MessageItemPro
                 title="Tạo lại câu trả lời này"
                 className={actionBtn}
               >
-                <RotateCcw className="h-3 w-3" />
                 <span>Tạo lại</span>
               </button>
             )}
 
             {message.usage && message.usage.totalTokens > 0 && (
-              <span className="ml-2 opacity-70">
+              <span className="tabular ml-2">
                 {message.usage.totalTokens.toLocaleString('vi-VN')} token
               </span>
             )}

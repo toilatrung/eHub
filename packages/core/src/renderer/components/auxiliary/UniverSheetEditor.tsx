@@ -1,12 +1,11 @@
-import edition from '@ehub/edition'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ExternalLink, RefreshCw, RotateCcw, Save, Sparkles } from 'lucide-react'
 import { createUniver, LocaleType, mergeLocales, CommandType } from '@univerjs/presets'
 import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core'
 import sheetsCoreViVN from '@univerjs/preset-sheets-core/locales/vi-VN'
 import '@univerjs/preset-sheets-core/lib/index.css'
 import type { OpenedDocument, WorkbookModel } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
+import { ActionMenu, BarButton, BarMeta, PaneBar, PaneNotice, PrimaryButton } from '../ui/controls'
 import { pathKey, useOfficeStore } from '../../stores/useOfficeStore'
 import { applyBefore, modelToUniver, univerToModel, type Highlight } from '../../utils/univerWorkbook'
 
@@ -179,80 +178,52 @@ export function UniverSheetEditor({ doc, workbook, isLight }: Props): React.JSX.
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [handleSave])
 
-  const btn = isLight
-    ? 'border-line bg-surface text-muted hover:bg-sunken'
-    : 'border-line-strong bg-surface text-muted hover:bg-sunken'
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2 ${isLight ? 'border-line bg-canvas' : 'border-line bg-surface'}`}>
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => void handleSave()}
-            disabled={saving}
-            className={`press flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-              dirty ? 'bg-blue-600 text-white hover:bg-blue-500' : `border ${btn}`
-            }`}
-          >
-            {savedToast ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
-            <span>{savedToast ? 'Đã lưu' : dirty ? 'Lưu*' : 'Lưu'}</span>
-          </button>
-          <button onClick={() => void refreshActiveDoc()} title="Tải lại từ đĩa" className="press rounded-lg p-1.5 transition hover:bg-sunken">
-            <RefreshCw className="h-3.5 w-3.5 text-faint" />
-          </button>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => void window.googleAI.openPath(doc.path)}
-            title="Mở bằng ứng dụng bảng tính trên máy (Excel, eOffice…)"
-            className={`press flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${btn}`}
-          >
-            <ExternalLink className="h-3 w-3" />
-            <span>Mở ngoài</span>
-          </button>
-          <button
-            onClick={() =>
-              sendFileToChatComposer(
-                { type: 'file', path: doc.path, name: doc.name },
-                `Hãy kiểm tra, đối chiếu số liệu và rà soát bảng tính "${doc.name}" này giúp tôi.`
-              )
-            }
-            title={`Đưa bảng tính này vào khung chat để ${edition.productName} xử lý`}
-            className="press flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-blue-500"
-          >
-            <Sparkles className="h-3 w-3" />
-            <span>Hỏi AI</span>
-          </button>
-        </div>
-      </div>
+      <PaneBar label="Công cụ bảng tính">
+        <BarMeta>{savedToast ? 'Đã lưu' : dirty ? 'Chưa lưu' : 'Bảng tính'}</BarMeta>
+        <span className="flex-1" />
+        <BarButton
+          onClick={() =>
+            sendFileToChatComposer(
+              { type: 'file', path: doc.path, name: doc.name },
+              `Hãy kiểm tra, đối chiếu số liệu và rà soát bảng tính "${doc.name}" này giúp tôi.`
+            )
+          }
+          title="Đưa bảng tính vào khung chat để AI xử lý"
+        >
+          Hỏi AI
+        </BarButton>
+        <ActionMenu
+          label="Việc khác với tệp này"
+          items={[
+            {
+              label: 'Mở bằng Excel',
+              hint: 'Mở bằng ứng dụng bảng tính trên máy (Excel, eOffice…)',
+              onSelect: () => void window.googleAI.openPath(doc.path)
+            },
+            { label: 'Tải lại tệp', onSelect: () => void refreshActiveDoc() }
+          ]}
+        />
+        <PrimaryButton onClick={() => void handleSave()} disabled={saving || !dirty} title="Lưu (Ctrl S)">
+          Lưu
+        </PrimaryButton>
+      </PaneBar>
 
-      {error && (
-        <div className="border-b border-red-500/30 bg-red-500/10 px-3 py-1.5 text-[11px] text-red-500">{error}</div>
-      )}
+      {error && <PaneNotice tone="error">{error}</PaneNotice>}
 
       <div ref={hostRef} className="relative min-h-0 flex-1" />
 
       {pending && changedCount > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-gold bg-gold/15 px-3 py-1.5 text-xs">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-gold" />
-          <span className="text-ink">
-            <b>AI đã thay đổi {changedCount} ô</b>
-            {pending[0]?.createdNew ? ' — đây là bản sao, tệp gốc giữ nguyên' : ''}
+        <div className="flex h-12 shrink-0 items-center gap-1 border-t border-line bg-surface px-3 text-[13px]">
+          <span className="min-w-0 flex-1 truncate text-ink">
+            AI đã sửa <mark className="tabular rounded-[2px] bg-mark px-1 text-ink">{changedCount}</mark> ô
+            {pending[0]?.createdNew ? ' trên bản sao, tệp gốc giữ nguyên' : ''}
           </span>
-          <div className="flex-1" />
-          <button
-            onClick={() => void handleUndoAi()}
-            className={`press flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] transition ${btn}`}
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>Hoàn tác</span>
-          </button>
-          <button
-            onClick={handleKeepAll}
-            className="press rounded-lg bg-gold px-2.5 py-1 text-[11px] font-semibold text-[#3b2c00] transition hover:brightness-95"
-          >
+          <BarButton onClick={() => void handleUndoAi()}>Hoàn tác</BarButton>
+          <BarButton onClick={handleKeepAll} className="bg-sunken text-ink">
             Giữ tất cả
-          </button>
+          </BarButton>
         </div>
       )}
     </div>

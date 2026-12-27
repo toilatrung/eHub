@@ -1,131 +1,131 @@
 import { useState } from 'react'
-import {
-  INCIDENT_PRESETS,
-  MAX_INCIDENTS,
-  normalizeIncidents,
-  type ReviewDepth
-} from '@ehub/shared/review'
+import { INCIDENT_PRESETS, MAX_INCIDENTS, normalizeIncidents, type ReviewDepth } from '@ehub/shared/review'
+import { OutlineButton } from '../ui/controls'
 
-const MODES: readonly { depth: Exclude<ReviewDepth, 'incident'>; label: string; hint: string }[] = [
-  { depth: 'quick', label: 'Nhanh', hint: '2 tác nhân: thể thức, văn phong' },
-  { depth: 'event', label: 'Sự kiện', hint: '4 tác nhân + Chủ tọa: thể thức, ngân sách, rủi ro, nội dung' },
-  { depth: 'full', label: 'Đầy đủ', hint: '6 tác nhân + Chủ tọa, có tra cứu web' }
+export const DEPTH_LABELS: Record<ReviewDepth, string> = {
+  quick: 'Nhanh',
+  event: 'Sự kiện',
+  full: 'Đầy đủ',
+  incident: 'Mô phỏng sự cố'
+}
+
+const MODES: readonly { depth: ReviewDepth; hint: string }[] = [
+  { depth: 'quick', hint: 'Hai tác nhân: thể thức và văn phong. Không lập biên bản.' },
+  { depth: 'event', hint: 'Cho kế hoạch, dự toán sự kiện. Bốn tác nhân và Chủ tọa.' },
+  { depth: 'full', hint: 'Sáu tác nhân và Chủ tọa, có tra cứu web về căn cứ pháp lý.' },
+  { depth: 'incident', hint: `Đối chiếu kế hoạch với 1 đến ${MAX_INCIDENTS} sự cố.` }
 ]
 
 /** Chọn chế độ thẩm định; chế độ mô phỏng sự cố cần chọn hoặc nhập 1 đến 3 sự cố. */
 export function ReviewModePicker({
-  buttonClass,
-  onStart,
-  onCancel
+  depth,
+  incidents,
+  onDepth,
+  onIncidents
 }: {
-  buttonClass: string
-  onStart: (depth: ReviewDepth, incidents?: string[]) => void
-  onCancel: () => void
+  depth: ReviewDepth
+  incidents: readonly string[]
+  onDepth: (depth: ReviewDepth) => void
+  onIncidents: (incidents: string[]) => void
 }): React.JSX.Element {
-  const [simulating, setSimulating] = useState(false)
-  const [incidents, setIncidents] = useState<string[]>([])
-  const [custom, setCustom] = useState('')
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[13px] font-semibold text-ink">Chế độ thẩm định</legend>
+      <div className="border-b border-line">
+        {MODES.map((m) => {
+          const on = depth === m.depth
+          return (
+            <div key={m.depth} className={`border-t border-line ${on ? 'bg-sunken' : ''}`}>
+              <label className="flex cursor-pointer gap-2.5 px-3 py-2.5 hover:bg-sunken">
+                <input
+                  type="radio"
+                  name="review-depth"
+                  checked={on}
+                  onChange={() => onDepth(m.depth)}
+                  className="choice mt-0.5"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[13px] text-ink">{DEPTH_LABELS[m.depth]}</span>
+                  <span className="mt-0.5 block text-[12px] leading-snug text-muted">{m.hint}</span>
+                </span>
+              </label>
+              {on && m.depth === 'incident' && <IncidentPicker incidents={incidents} onChange={onIncidents} />}
+            </div>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
 
+function IncidentPicker({
+  incidents,
+  onChange
+}: {
+  incidents: readonly string[]
+  onChange: (incidents: string[]) => void
+}): React.JSX.Element {
+  const [custom, setCustom] = useState('')
+  const full = incidents.length >= MAX_INCIDENTS
+  const options = [...INCIDENT_PRESETS, ...incidents.filter((x) => !INCIDENT_PRESETS.includes(x))]
   const toggle = (text: string): void =>
-    setIncidents((list) =>
-      list.includes(text) ? list.filter((x) => x !== text) : normalizeIncidents([...list, text])
-    )
+    onChange(incidents.includes(text) ? incidents.filter((x) => x !== text) : normalizeIncidents([...incidents, text]))
   const addCustom = (): void => {
-    if (custom.trim()) setIncidents((list) => normalizeIncidents([...list, custom]))
+    if (custom.trim()) onChange(normalizeIncidents([...incidents, custom]))
     setCustom('')
   }
-  const full = incidents.length >= MAX_INCIDENTS
 
   return (
-    <div className="shrink-0 border-b border-line bg-sunken px-3 py-2 text-[11.5px] text-muted">
-      <p>Văn bản và tệp đính kèm của hội thoại sẽ được gửi lên dịch vụ AI. Không dùng cho tài liệu mật.</p>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        {MODES.map((m) => (
-          <button
-            key={m.depth}
-            type="button"
-            title={m.hint}
-            className={buttonClass}
-            onClick={() => onStart(m.depth)}
-          >
-            <span>{m.label}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          title="Chọn 1 đến 3 sự cố, tác nhân đối chiếu kế hoạch với từng sự cố"
-          aria-pressed={simulating}
-          className={buttonClass}
-          onClick={() => setSimulating((v) => !v)}
-        >
-          <span>Mô phỏng sự cố…</span>
-        </button>
-        <button type="button" className={buttonClass} onClick={onCancel}>
-          <span>Hủy</span>
-        </button>
+    <div className="pb-3 pl-[38px] pr-3">
+      <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">
+        <span>Sự cố cần đối chiếu</span>
+        <span aria-live="polite" className="tabular shrink-0">
+          {full ? `Đã đủ ${MAX_INCIDENTS} sự cố` : `Đã chọn ${incidents.length} trên ${MAX_INCIDENTS}`}
+        </span>
       </div>
-
-      {simulating && (
-        <div className="mt-2 space-y-1.5">
-          <div className="flex flex-wrap gap-1.5">
-            {INCIDENT_PRESETS.map((text) => {
-              const on = incidents.includes(text)
-              return (
-                <button
-                  key={text}
-                  type="button"
-                  aria-pressed={on}
+      <ul className="overflow-hidden rounded-md border border-line-strong bg-surface">
+        {options.map((text) => {
+          const on = incidents.includes(text)
+          return (
+            <li key={text} className="border-t border-line first:border-t-0">
+              <label
+                className={`flex min-h-9 items-center gap-2.5 px-3 py-1.5 text-[13px] leading-snug transition-colors duration-150 ${
+                  !on && full ? 'cursor-not-allowed text-faint' : 'cursor-pointer text-ink hover:bg-sunken'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={on}
                   disabled={!on && full}
-                  onClick={() => toggle(text)}
-                  className={`${buttonClass} ${on ? 'border-brand text-ink' : ''}`}
-                >
-                  <span>{text}</span>
-                </button>
-              )
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <input
-              value={custom}
-              maxLength={200}
-              disabled={full}
-              onChange={(e) => setCustom(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addCustom()}
-              placeholder="Nhập sự cố khác (ví dụ: nhà tài trợ rút vốn)"
-              aria-label="Sự cố khác"
-              className="h-7 min-w-0 flex-1 rounded-md border border-line bg-canvas px-2 text-[11.5px] text-ink disabled:opacity-45"
-            />
-            <button type="button" className={buttonClass} disabled={full || !custom.trim()} onClick={addCustom}>
-              <span>Thêm</span>
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={incidents.length === 0}
-              onClick={() => onStart('incident', incidents)}
-            >
-              <span>Chạy mô phỏng ({incidents.length}/{MAX_INCIDENTS})</span>
-            </button>
-          </div>
-          {incidents.filter((x) => !INCIDENT_PRESETS.includes(x)).length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {incidents
-                .filter((x) => !INCIDENT_PRESETS.includes(x))
-                .map((x) => (
-                  <button
-                    key={x}
-                    type="button"
-                    aria-label={`Bỏ sự cố ${x}`}
-                    onClick={() => toggle(x)}
-                    className={`${buttonClass} border-brand text-ink`}
-                  >
-                    <span>{x} ×</span>
-                  </button>
-                ))}
-            </div>
-          )}
-        </div>
-      )}
+                  onChange={() => toggle(text)}
+                  className="choice"
+                />
+                <span className="min-w-0 break-words">{text}</span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      <label className="mt-3 block">
+        <span className="mb-1.5 block text-[12px] text-muted">Sự cố khác</span>
+        <span className="flex gap-2">
+          <input
+            value={custom}
+            maxLength={200}
+            disabled={full}
+            onChange={(e) => setCustom(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) addCustom()
+            }}
+            placeholder="Nhà tài trợ rút vốn"
+            className="pane-input min-w-0 flex-1"
+          />
+          <OutlineButton disabled={full || !custom.trim()} onClick={addCustom}>
+            Thêm
+          </OutlineButton>
+        </span>
+      </label>
+      {full && <p className="mt-1.5 text-[12px] text-muted">Bỏ bớt một sự cố để chọn sự cố khác.</p>}
     </div>
   )
 }

@@ -665,14 +665,39 @@ describe('AgentRouter', () => {
     const acp = stub()
     let protocol: 'acp' | 'stream-json' = 'acp'
     const router = new AgentRouter(sj.adapter, acp.adapter, () => protocol)
-    await router.sendPrompt(makePayload(), undefined, () => {})
+    const edit = makePayload({ mode: 'accept-edits' })
+    await router.sendPrompt(edit, undefined, () => {})
     expect(acp.calls).toEqual(['send:conv-1'])
     await router.sendPrompt(makePayload({ unattended: true, conversationId: 'job' }), undefined, () => {})
     expect(sj.calls).toEqual(['send:job'])
     protocol = 'stream-json'
-    await router.sendPrompt(makePayload(), undefined, () => {})
+    await router.sendPrompt(edit, undefined, () => {})
     // đổi giao thức: đóng phiên bên ACP của hội thoại đó trước khi chạy bên stream-json
     expect(acp.calls).toEqual(['send:conv-1', 'abort:conv-1'])
     expect(sj.calls).toEqual(['send:job', 'send:conv-1'])
+  })
+
+  it('chỉ dùng ACP khi đã chọn Tự sửa tệp, vì ACP không chặn được việc ghi tệp', () => {
+    const router = new AgentRouter(stub().adapter, stub().adapter, () => 'acp')
+    expect(router.protocolFor(makePayload({ mode: 'accept-edits' }))).toBe('acp')
+    expect(router.protocolFor(makePayload({ mode: 'default' }))).toBe('stream-json')
+    expect(router.protocolFor(makePayload({ mode: 'plan' }))).toBe('stream-json')
+    expect(router.protocolFor(makePayload({ mode: undefined }))).toBe('stream-json')
+    expect(router.protocolFor(makePayload({ mode: 'default', prompt: '/goal sửa mọi tệp' }))).toBe('stream-json')
+    expect(router.protocolFor(makePayload({ mode: 'default', prompt: '/compact' }))).toBe('acp')
+  })
+
+  it('đổi đường thì đóng hẳn phiên ACP đang rảnh, không chỉ huỷ lượt', async () => {
+    const { adapter, spawned: servers } = setup({ prompts: ['simple.ndjson', 'simple.ndjson'] })
+    const router = new AgentRouter(stub().adapter, adapter, () => 'acp')
+    const events: AgyStreamEvent[] = []
+    await router.sendPrompt(makePayload({ mode: 'accept-edits' }), undefined, (e) => events.push(e))
+    await waitFor(() => events.some((e) => e.type === 'result'))
+    expect(servers[0].killed()).toBe(false)
+    await router.sendPrompt(makePayload({ mode: 'default', agyConversationId: 'SID-1' }), undefined, () => {})
+    expect(servers[0].killed()).toBe(true)
+    await router.sendPrompt(makePayload({ mode: 'accept-edits', agyConversationId: 'SID-1' }), undefined, () => {})
+    await waitFor(() => servers.length === 2 && servers[1].methods().includes('session/load'))
+    adapter.abortAll()
   })
 })

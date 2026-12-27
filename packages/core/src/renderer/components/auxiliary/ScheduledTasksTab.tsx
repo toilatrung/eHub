@@ -1,14 +1,26 @@
 import edition from '@ehub/edition'
 import { useState } from 'react'
-import { Clock, Plus, Play, Trash2, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { ScheduledTask } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
+import { ActionMenu, BarButton, BarMeta, Field, PaneBar, PaneEmpty, PrimaryButton, Switch } from '../ui/controls'
+import { Select } from '../ui/Select'
 
-interface ScheduledTasksTabProps {
-  isLight: boolean
+const INTERVALS = [
+  [15, 'Mỗi 15 phút'],
+  [60, 'Mỗi giờ'],
+  [240, 'Mỗi 4 giờ'],
+  [1440, 'Mỗi ngày'],
+  [10080, 'Mỗi tuần']
+] as const
+
+function intervalText(minutes: number): string {
+  const known = INTERVALS.find(([m]) => m === minutes)
+  if (known) return known[1]
+  return minutes >= 1440 ? `Mỗi ${minutes / 1440} ngày` : `Mỗi ${minutes} phút`
 }
 
-export function ScheduledTasksTab({ isLight }: ScheduledTasksTabProps): React.JSX.Element {
+export function ScheduledTasksTab(): React.JSX.Element {
   const { projects, activeProjectId, scheduledTasks, setScheduledTasks } = useAppStore()
   const activeProject = projects.find((p) => p.id === activeProjectId)
 
@@ -55,188 +67,134 @@ export function ScheduledTasksTab({ isLight }: ScheduledTasksTabProps): React.JS
     setScheduledTasks(updated)
   }
 
+  if (projectTasks.length === 0 && !showForm) {
+    return (
+      <PaneEmpty
+        title="Chưa có lịch nào"
+        actions={
+          <PrimaryButton onClick={() => setShowForm(true)} disabled={!activeProject}>
+            Thêm lịch
+          </PrimaryButton>
+        }
+      >
+        Đặt lịch để {edition.productName} tự rà tiến độ hoặc tổng hợp báo cáo theo chu kỳ.
+      </PaneEmpty>
+    )
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div
-        className={`flex items-center justify-between border-b px-3 py-2 ${
-          isLight ? 'border-line bg-canvas' : 'border-line bg-surface'
-        }`}
-      >
-        <div className="flex items-center gap-1.5 text-xs font-semibold">
-          <Clock className="h-3.5 w-3.5 text-blue-400" />
-          <span>Tác vụ chạy định kỳ ({projectTasks.length})</span>
-        </div>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          disabled={!activeProject}
-          className="press flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-500 disabled:opacity-40"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          <span>Thêm lịch</span>
-        </button>
-      </div>
+      <PaneBar label="Lịch chạy">
+        <BarMeta>{projectTasks.length} lịch trong dự án này</BarMeta>
+        <span className="flex-1" />
+        {!showForm && (
+          <PrimaryButton onClick={() => setShowForm(true)} disabled={!activeProject}>
+            Thêm lịch
+          </PrimaryButton>
+        )}
+      </PaneBar>
 
-      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4">
         {showForm && (
-          <div
-            className={`space-y-2.5 rounded-xl border p-3 text-xs ${
-              isLight ? 'border-line bg-surface' : 'border-line-strong bg-surface'
-            }`}
+          <form
+            className="space-y-3 border-b border-line py-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void handleCreate()
+            }}
           >
-            <div>
-              <label className="block text-[11px] text-faint">Tên tác vụ</label>
+            <Field label="Tên việc">
               <input
+                autoFocus
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="VD: Kiểm tra hạn đầu việc hằng ngày"
-                className={`mt-1 w-full rounded-lg border px-2.5 py-1.5 text-xs outline-none ${
-                  isLight
-                    ? 'border-line-strong bg-canvas text-ink'
-                    : 'border-line-strong bg-canvas text-ink'
-                }`}
+                placeholder="Ví dụ: Rà hạn việc hằng ngày"
+                className="pane-input"
               />
-            </div>
-
-            <div>
-              <label className="block text-[11px] text-faint">
-                Yêu cầu giao cho {edition.productName} thực hiện
-              </label>
+            </Field>
+            <Field label={`Yêu cầu giao cho ${edition.productName}`}>
               <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 rows={3}
-                placeholder="VD: Dùng Skill 01 kiểm tra các đầu việc sắp đến hạn trong Thư mục làm việc AI và tóm tắt..."
-                className={`mt-1 w-full resize-none rounded-lg border px-2.5 py-1.5 text-xs outline-none ${
-                  isLight
-                    ? 'border-line-strong bg-canvas text-ink'
-                    : 'border-line-strong bg-canvas text-ink'
-                }`}
+                placeholder="Ví dụ: Kiểm tra các việc sắp đến hạn và tóm tắt"
+                className="pane-input h-auto resize-y py-1.5 leading-relaxed"
               />
-            </div>
-
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-faint">Chu kỳ lặp:</span>
-                <select
+            </Field>
+            <div className="flex items-end justify-between gap-3">
+              <Field label="Chạy lại">
+                <Select
                   value={intervalMinutes}
-                  onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-                  className={`rounded-lg border px-2 py-1 text-xs outline-none ${
-                    isLight
-                      ? 'border-line-strong bg-canvas text-ink'
-                      : 'border-line-strong bg-canvas text-ink'
-                  }`}
-                >
-                  <option value={15}>Mỗi 15 phút</option>
-                  <option value={60}>Mỗi 1 giờ</option>
-                  <option value={240}>Mỗi 4 giờ</option>
-                  <option value={1440}>Mỗi ngày (24 giờ)</option>
-                  <option value={10080}>Mỗi tuần</option>
-                </select>
-              </div>
-
-              <div className="flex gap-1.5">
-                <button
-                  onClick={() => setShowForm(false)}
-                  className="press rounded-lg px-2.5 py-1 text-xs text-faint hover:bg-sunken"
-                >
-                  Hủy
-                </button>
-                <button
-                  onClick={() => void handleCreate()}
-                  disabled={!name.trim() || !prompt.trim()}
-                  className="press rounded-lg bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-40"
-                >
+                  onChange={setIntervalMinutes}
+                  options={INTERVALS.map(([m, label]) => ({ value: m, label }))}
+                  className="w-40"
+                />
+              </Field>
+              <div className="flex gap-1">
+                <BarButton onClick={() => setShowForm(false)}>Hủy</BarButton>
+                <PrimaryButton type="submit" disabled={!name.trim() || !prompt.trim()}>
                   Lưu lịch
-                </button>
+                </PrimaryButton>
               </div>
             </div>
-          </div>
+          </form>
         )}
 
-        {projectTasks.length === 0 ? (
-          <div className="py-10 text-center text-xs text-faint">
-            Chưa có tác vụ định kỳ nào. Bạn có thể đặt lịch để {edition.productName} tự động rà soát tiến độ hoặc tổng hợp báo cáo theo chu kỳ.
-          </div>
-        ) : (
-          projectTasks.map((task) => {
-            const showOut = expandedOutputId === task.id
-            return (
-              <div
-                key={task.id}
-                className={`rounded-xl border p-3 text-xs ${
-                  isLight ? 'border-line bg-surface' : 'border-line bg-surface'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      {task.lastStatus === 'running' ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
-                      ) : task.lastStatus === 'success' ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                      ) : task.lastStatus === 'error' ? (
-                        <AlertCircle className="h-3.5 w-3.5 text-red-400" />
-                      ) : (
-                        <Clock className="h-3.5 w-3.5 text-faint" />
-                      )}
-                      <span className="truncate">{task.name}</span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] text-faint">{task.prompt}</p>
-                  </div>
-
-                  <input
-                    type="checkbox"
-                    checked={task.enabled}
-                    onChange={() => void handleToggle(task)}
-                    title="Bật / Tắt tự động chạy"
-                    className="mt-0.5 h-4 w-4 accent-blue-600"
-                  />
+        {projectTasks.map((task) => {
+          const showOut = expandedOutputId === task.id
+          const running = task.lastStatus === 'running'
+          return (
+            <article key={task.id} className="border-b border-line py-4 last:border-b-0">
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-[13px] font-medium text-ink">{task.name}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-[13px] text-muted">{task.prompt}</p>
                 </div>
-
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-[10px] text-faint">
-                  <span>
-                    Chu kỳ: {task.intervalMinutes >= 1440 ? `${task.intervalMinutes / 1440} ngày` : `${task.intervalMinutes} phút`}
-                    {task.lastRunAt
-                      ? ` · Chạy gần nhất: ${new Date(task.lastRunAt).toLocaleTimeString('vi-VN')}`
-                      : ''}
-                  </span>
-
-                  <div className="flex items-center gap-1.5">
-                    {task.lastOutput && (
-                      <button
-                        onClick={() => setExpandedOutputId(showOut ? null : task.id)}
-                        className="press rounded px-1.5 py-0.5 text-blue-400 hover:bg-blue-500/15"
-                      >
-                        {showOut ? 'Ẩn kết quả' : 'Xem kết quả'}
-                      </button>
-                    )}
-                    <button
-                      onClick={() => void window.googleAI.runScheduledTaskNow(task.id)}
-                      disabled={task.lastStatus === 'running'}
-                      className="press flex items-center gap-1 rounded bg-blue-600/20 px-2 py-0.5 font-medium text-blue-400 hover:bg-blue-600/30 disabled:opacity-40"
-                    >
-                      <Play className="h-2.5 w-2.5 fill-current" />
-                      <span>Chạy ngay</span>
-                    </button>
-                    <button
-                      onClick={() => void handleDelete(task.id)}
-                      className="press rounded p-1 text-faint hover:bg-red-500/15 hover:text-red-400"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-
-                {showOut && task.lastOutput && (
-                  <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-black/25 p-2.5 font-sans text-[11px] leading-relaxed">
-                    {task.lastOutput}
-                  </pre>
-                )}
+                <Switch
+                  label={`Tự chạy: ${task.name}`}
+                  checked={task.enabled}
+                  onChange={() => void handleToggle(task)}
+                />
               </div>
-            )
-          })
-        )}
+              <div className="mt-1 flex items-center gap-1">
+                <span className="tabular flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-muted">
+                  {running && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brand" />}
+                  <span className="truncate">
+                    {intervalText(task.intervalMinutes)}
+                    {running
+                      ? ', đang chạy'
+                      : task.lastRunAt
+                        ? `, lần gần nhất ${new Date(task.lastRunAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' })}`
+                        : ', chưa chạy lần nào'}
+                    {!running && task.lastStatus === 'error' && <span className="text-danger">, bị lỗi</span>}
+                  </span>
+                </span>
+                {task.lastOutput && (
+                  <BarButton aria-expanded={showOut} onClick={() => setExpandedOutputId(showOut ? null : task.id)}>
+                    {showOut ? 'Ẩn kết quả' : 'Xem kết quả'}
+                  </BarButton>
+                )}
+                <ActionMenu
+                  label={`Việc khác với ${task.name}`}
+                  items={[
+                    {
+                      label: 'Chạy ngay',
+                      disabled: running,
+                      onSelect: () => void window.googleAI.runScheduledTaskNow(task.id)
+                    },
+                    { label: 'Xóa lịch', danger: true, onSelect: () => void handleDelete(task.id) }
+                  ]}
+                />
+              </div>
+              {showOut && task.lastOutput && (
+                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-md bg-sunken p-3 font-sans text-[13px] leading-relaxed text-ink">
+                  {task.lastOutput}
+                </pre>
+              )}
+            </article>
+          )
+        })}
       </div>
     </div>
   )

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
+import { X } from 'lucide-react'
 import { addDocVersion, diffLines } from '@ehub/shared/docVersions'
 import { useAppStore } from '../../stores/useAppStore'
+import { IconButton, OutlineButton } from '../ui/controls'
 
 interface Props {
   conversationId: string
@@ -18,72 +20,74 @@ export function DocVersionPanel({ conversationId, current, onClose }: Props): Re
   const diff = useMemo(() => (selected ? diffLines(selected.content, current) : []), [selected, current])
 
   return (
-    <div className="border-b border-line bg-sunken px-4 py-3 text-[12px]">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-medium text-ink">Phiên bản của văn bản</span>
-        <button type="button" onClick={onClose} className="text-muted hover:text-ink">
-          Đóng
-        </button>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {versions.map((v, i) => (
-          <button
-            key={v.id}
-            type="button"
-            onClick={() => setSelectedId(v.id)}
-            className={`rounded-md border px-2 py-1 ${
-              v.id === selectedId ? 'border-brand text-brand' : 'border-line text-muted hover:text-ink'
-            }`}
-          >
-            v{i + 1} · {new Date(v.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
-          </button>
-        ))}
-        <span className="rounded-md bg-brand/10 px-2 py-1 text-brand">v{versions.length + 1} · hiện tại</span>
+    <section aria-label="Phiên bản của văn bản" className="shrink-0 border-b border-line bg-surface text-[13px]">
+      <div className="flex items-center gap-1 px-3 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          {versions.map((v, i) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={v.id === selectedId}
+              onClick={() => setSelectedId(v.id)}
+              className={`press tabular h-8 shrink-0 rounded-md px-2.5 ${
+                v.id === selectedId ? 'bg-sunken text-ink' : 'text-muted hover:bg-sunken hover:text-ink'
+              }`}
+            >
+              Bản {i + 1}, {new Date(v.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+            </button>
+          ))}
+          <span className="shrink-0 px-2 text-[12px] text-muted">so với bản {versions.length + 1} đang mở</span>
+        </div>
+        <IconButton label="Đóng phiên bản" onClick={onClose}>
+          <X className="h-4 w-4" />
+        </IconButton>
       </div>
       {selected && (
         <>
-          <div className="mt-2 max-h-56 overflow-auto rounded-md border border-line bg-canvas p-2 font-mono text-[11.5px] leading-5">
+          <div className="max-h-56 overflow-auto border-y border-line bg-canvas px-3 py-2 leading-relaxed">
             {diff.every((d) => d.type === 'same') ? (
-              <div className="text-muted">Giống bản hiện tại.</div>
+              <div className="text-muted">Giống bản đang mở.</div>
             ) : (
               diff.map((d, i) => (
                 <div
                   key={i}
-                  className={
+                  className={`flex gap-2 px-1 ${
                     d.type === 'add'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      ? 'bg-ok-soft text-ok'
                       : d.type === 'del'
-                        ? 'bg-red-500/15 text-red-700 line-through dark:text-red-300'
+                        ? 'bg-danger-soft text-danger line-through'
                         : 'text-muted'
-                  }
+                  }`}
                 >
-                  {d.type === 'add' ? '+ ' : d.type === 'del' ? '− ' : '  '}
-                  {d.text || ' '}
+                  <span aria-hidden="true" className="w-3 shrink-0 select-none text-center">
+                    {d.type === 'add' ? '+' : d.type === 'del' ? '−' : ''}
+                  </span>
+                  <span className="min-w-0 break-words">{d.text || ' '}</span>
                 </div>
               ))
             )}
           </div>
-          <div className="mt-1 text-[11px] text-faint">Dòng xanh là phần mới thêm, dòng đỏ là phần bản này có mà bản hiện tại không còn.</div>
-          <button
-            type="button"
-            onClick={() => {
-              // Giữ lại bản hiện tại trước khi quay lại, để không mất.
-              useAppStore.setState((st) => ({
-                conversations: st.conversations.map((c) =>
-                  c.id === conversationId
-                    ? { ...c, docVersions: addDocVersion(c.docVersions, { title: selected.title, content: current }, Date.now()) }
-                    : c
-                )
-              }))
-              updateLiveDraftContent(selected.content)
-              onClose()
-            }}
-            className="mt-2 rounded-md bg-brand px-2.5 py-1 font-medium text-white hover:opacity-90"
-          >
-            Quay lại phiên bản này
-          </button>
+          <div className="flex items-center justify-between gap-3 px-3 py-2">
+            <span className="text-[12px] text-muted">Xanh là phần mới thêm, đỏ là phần bản đang mở không còn.</span>
+            <OutlineButton
+              onClick={() => {
+                // Giữ lại bản hiện tại trước khi quay lại, để không mất.
+                useAppStore.setState((st) => ({
+                  conversations: st.conversations.map((c) =>
+                    c.id === conversationId
+                      ? { ...c, docVersions: addDocVersion(c.docVersions, { title: selected.title, content: current }, Date.now()) }
+                      : c
+                  )
+                }))
+                updateLiveDraftContent(selected.content)
+                onClose()
+              }}
+            >
+              Quay lại bản này
+            </OutlineButton>
+          </div>
         </>
       )}
-    </div>
+    </section>
   )
 }

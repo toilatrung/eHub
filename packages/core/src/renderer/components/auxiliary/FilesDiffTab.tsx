@@ -1,42 +1,55 @@
 import edition from '@ehub/edition'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  FolderOpen,
-  FileText,
-  FileSpreadsheet,
-  File,
-  GitBranch,
-  RefreshCw,
-  Search,
-  FolderKanban,
-  BookMarked,
-  Lightbulb,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink
-} from 'lucide-react'
+import { ChevronRight, File, FileSpreadsheet, FileText, FolderOpen, RefreshCw } from 'lucide-react'
 import type { AiWorkDirInfo, GitFileChange, WorkspaceEntry } from '@ehub/shared/types'
 import { useAppStore } from '../../stores/useAppStore'
+import { BarButton, BarMeta, IconButton, OutlineButton, PaneBar, PaneEmpty, PrimaryButton, Segmented } from '../ui/controls'
+import { Select } from '../ui/Select'
 
-interface FilesDiffTabProps {
-  isLight: boolean
+function FileIcon({ name }: { name: string }): React.JSX.Element {
+  const Icon = /\.(xlsx?|csv)$/i.test(name) ? FileSpreadsheet : /\.(docx?|md|txt|json)$/i.test(name) ? FileText : File
+  return <Icon className="h-4 w-4 shrink-0 text-muted" />
 }
 
-function getFileIcon(name: string): React.JSX.Element {
-  const lower = name.toLowerCase()
-  if (lower.endsWith('.docx') || lower.endsWith('.doc')) {
-    return <FileText className="h-3.5 w-3.5 shrink-0 text-blue-400" />
-  }
-  if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) {
-    return <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-  }
-  if (lower.endsWith('.md') || lower.endsWith('.txt') || lower.endsWith('.json')) {
-    return <FileText className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
-  }
-  return <File className="h-3.5 w-3.5 shrink-0 text-faint" />
+function FileRow({ name, detail, onOpen }: { name: string; detail?: string; onOpen: () => void }): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      title={detail ?? name}
+      className="press flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13px] text-ink hover:bg-sunken"
+    >
+      <FileIcon name={name} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{name}</span>
+        {detail && <span className="block truncate text-[12px] text-muted">{detail}</span>}
+      </span>
+    </button>
+  )
 }
 
-export function FilesDiffTab({ isLight }: FilesDiffTabProps): React.JSX.Element {
+function FileGroup({
+  title,
+  files,
+  onOpen
+}: {
+  title: string
+  files: { name: string; fullPath: string }[]
+  onOpen: (path: string) => void
+}): React.JSX.Element {
+  return (
+    <section>
+      <h3 className="mb-1 px-2 text-[13px] font-medium text-ink">{title}</h3>
+      {files.length === 0 ? (
+        <p className="px-2 text-[13px] text-muted">Chưa có tệp nào.</p>
+      ) : (
+        files.map((f) => <FileRow key={f.fullPath} name={f.name} onOpen={() => onOpen(f.fullPath)} />)
+      )}
+    </section>
+  )
+}
+
+export function FilesDiffTab(): React.JSX.Element {
   const { projects, activeProjectId, openFileInStudio } = useAppStore()
   const activeProject = projects.find((p) => p.id === activeProjectId)
 
@@ -101,417 +114,206 @@ export function FilesDiffTab({ isLight }: FilesDiffTabProps): React.JSX.Element 
     if (info) setWorkDir(info)
   }
 
+  const openFile = (path: string): void => void openFileInStudio(path)
+
   if (!activeProject) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-6 text-xs text-faint">
-        Hãy chọn một dự án trước.
-      </div>
-    )
+    return <PaneEmpty title="Chưa chọn dự án">Chọn một dự án ở thanh bên trái để xem hồ sơ và tệp của dự án đó.</PaneEmpty>
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Sub-navigation */}
-      <div
-        className={`flex items-center justify-between gap-2 border-b px-3 py-2 ${
-          isLight ? 'border-line bg-canvas' : 'border-line bg-surface'
-        }`}
-      >
-        <div className="flex items-center gap-1 text-[11px]">
-          <button
-            onClick={() => setSubTab('workdir')}
-            className={`press rounded-lg px-2 py-1 font-medium transition ${
-              subTab === 'workdir'
-                ? 'bg-blue-600 text-white'
-                : isLight
-                  ? 'text-muted hover:bg-sunken'
-                  : 'text-faint hover:bg-sunken hover:text-ink'
-            }`}
-          >
-            Thư mục AI
-          </button>
-          <button
-            onClick={() => setSubTab('files')}
-            className={`press rounded-lg px-2 py-1 font-medium transition ${
-              subTab === 'files'
-                ? 'bg-blue-600 text-white'
-                : isLight
-                  ? 'text-muted hover:bg-sunken'
-                  : 'text-faint hover:bg-sunken hover:text-ink'
-            }`}
-          >
-            Tệp dự án
-          </button>
-          <button
-            onClick={() => setSubTab('diff')}
-            className={`press flex items-center gap-1 rounded-lg px-2 py-1 font-medium transition ${
-              subTab === 'diff'
-                ? 'bg-blue-600 text-white'
-                : isLight
-                  ? 'text-muted hover:bg-sunken'
-                  : 'text-faint hover:bg-sunken hover:text-ink'
-            }`}
-          >
-            <GitBranch className="h-3 w-3" />
-            <span>Thay đổi</span>
-            {gitChanges.length > 0 && (
-              <span className="rounded-full bg-amber-500/20 px-1.5 text-[10px] text-amber-300">
-                {gitChanges.length}
-              </span>
-            )}
-          </button>
-        </div>
+      <PaneBar label="Hồ sơ của dự án">
+        <Segmented
+          label="Nhóm tệp"
+          value={subTab}
+          onChange={setSubTab}
+          options={[
+            { value: 'workdir', label: 'Hồ sơ việc' },
+            { value: 'files', label: 'Tệp dự án' },
+            { value: 'diff', label: 'Thay đổi', count: gitChanges.length }
+          ]}
+        />
+        <span className="flex-1" />
+        <IconButton label="Tải lại danh sách" onClick={() => void loadAll()}>
+          <RefreshCw className="h-4 w-4" />
+        </IconButton>
+      </PaneBar>
 
-        <button
-          onClick={() => void loadAll()}
-          title="Làm mới danh sách"
-          className={`press rounded-lg p-1.5 transition ${
-            isLight ? 'hover:bg-sunken' : 'hover:bg-sunken'
-          }`}
-        >
-          <RefreshCw className="h-3.5 w-3.5 text-faint" />
-        </button>
-      </div>
-
-      {/* SubTab 1: Thư mục làm việc AI (UBND Thiệu Toán) */}
-      {subTab === 'workdir' && (
-        <div className="min-h-0 flex-1 overflow-y-auto p-3 space-y-3">
-          {!workDir?.configured ? (
-            <div
-              className={`rounded-xl border border-dashed p-4 text-center text-xs ${
-                isLight ? 'border-line-strong bg-surface' : 'border-line-strong bg-surface'
-              }`}
-            >
-              <FolderKanban className="mx-auto mb-2 h-7 w-7 text-blue-400" />
-              <div className="font-semibold">Chưa liên kết Thư mục làm việc AI</div>
-              <p className="mt-1 text-[11px] text-faint">
-                Chọn thư mục <strong>&ldquo;Thư mục làm việc AI&rdquo;</strong> để tự động quản lý kho <em>Quy tắc</em>, <em>Kiến thức</em> và các hồ sơ phiên công việc (Word/Excel/Báo cáo) tương thích 100% với bộ skill xã Thiệu Toán.
-              </p>
-              <button
-                onClick={() => void handlePickAiWorkDir()}
-                className="press mt-3 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
+      {subTab === 'workdir' &&
+        (!workDir?.configured ? (
+          <PaneEmpty
+            title="Chưa chọn thư mục làm việc AI"
+            actions={<PrimaryButton onClick={() => void handlePickAiWorkDir()}>Chọn thư mục</PrimaryButton>}
+          >
+            Đây là thư mục chứa quy tắc, kiến thức và hồ sơ từng việc. {edition.productName} đọc và lưu kết quả vào đó.
+          </PaneEmpty>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+            <div className="mb-4 flex items-center gap-1 pl-2">
+              <BarMeta className="flex-1">
+                <span title={workDir.folderPath ?? undefined}>{workDir.folderPath}</span>
+              </BarMeta>
+              <IconButton
+                label="Mở trong File Explorer"
+                onClick={() => workDir.folderPath && void window.googleAI.openPath(workDir.folderPath)}
               >
-                <FolderOpen className="h-3.5 w-3.5" />
-                <span>Chọn Thư mục làm việc AI</span>
-              </button>
+                <FolderOpen className="h-4 w-4" />
+              </IconButton>
+              <BarButton onClick={() => void handlePickAiWorkDir()}>Đổi thư mục</BarButton>
             </div>
-          ) : (
-            <>
-              <div
-                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
-                  isLight ? 'border-line bg-surface' : 'border-line bg-surface'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="font-semibold text-blue-400">Thư mục làm việc AI</div>
-                  <div className="truncate font-mono text-[10px] text-faint">
-                    {workDir.folderPath}
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    onClick={() => workDir.folderPath && void window.googleAI.openPath(workDir.folderPath)}
-                    title="Mở trong File Explorer"
-                    className={`press rounded-lg p-1.5 transition ${
-                      isLight
-                        ? 'text-faint hover:bg-sunken hover:text-ink'
-                        : 'text-faint hover:bg-sunken hover:text-ink'
-                    }`}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={() => void handlePickAiWorkDir()}
-                    className={`press rounded-lg border px-2 py-1 text-[10px] transition ${
-                      isLight
-                        ? 'border-line-strong bg-surface text-muted hover:bg-sunken'
-                        : 'border-line-strong text-muted hover:bg-sunken'
-                    }`}
-                  >
-                    Đổi
-                  </button>
-                </div>
-              </div>
 
-              {/* Vaults: Quy tắc & Kiến thức */}
-              <div className="grid grid-cols-2 gap-2">
-                <div
-                  className={`rounded-xl border p-2.5 text-xs ${
-                    isLight ? 'border-line bg-surface' : 'border-line bg-surface'
-                  }`}
-                >
-                  <div className="mb-1.5 flex items-center gap-1.5 font-semibold">
-                    <BookMarked className="h-3.5 w-3.5 text-amber-400" />
-                    <span>Quy tắc ({workDir.rulesFiles.length})</span>
-                  </div>
-                  <div className="max-h-24 space-y-1 overflow-y-auto">
-                    {workDir.rulesFiles.length === 0 ? (
-                      <div className="text-[11px] text-faint">Chưa có mục nào</div>
-                    ) : (
-                      workDir.rulesFiles.map((f) => (
-                        <button
-                          key={f.fullPath}
-                          onClick={() => void openFileInStudio(f.fullPath)}
-                          className="press flex w-full items-center gap-1.5 rounded px-1.5 py-1 text-left text-[11px] hover:bg-blue-500/15"
-                        >
-                          {getFileIcon(f.name)}
-                          <span className="truncate">{f.name}</span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                <div
-                  className={`rounded-xl border p-2.5 text-xs ${
-                    isLight ? 'border-line bg-surface' : 'border-line bg-surface'
-                  }`}
-                >
-                  <div className="mb-1.5 flex items-center gap-1.5 font-semibold">
-                    <Lightbulb className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Kiến thức ({workDir.knowledgeFiles.length})</span>
-                  </div>
-                  <div className="max-h-24 space-y-1 overflow-y-auto">
-                    {workDir.knowledgeFiles.length === 0 ? (
-                      <div className="text-[11px] text-faint">Chưa có mục nào</div>
-                    ) : (
-                      workDir.knowledgeFiles.map((f) => (
-                        <button
-                          key={f.fullPath}
-                          onClick={() => void openFileInStudio(f.fullPath)}
-                          className="press flex w-full items-center gap-1.5 rounded px-1.5 py-1 text-left text-[11px] hover:bg-blue-500/15"
-                        >
-                          {getFileIcon(f.name)}
-                          <span className="truncate">{f.name}</span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Dated Case Sessions */}
-              <div>
-                <div className="mb-2 text-[11px] font-semibold text-faint">
-                  Hồ sơ đầu việc theo ngày ({workDir.sessions.length})
-                </div>
+            <div className="space-y-5">
+              <section>
+                <h3 className="mb-1 px-2 text-[13px] font-medium text-ink">Hồ sơ theo ngày</h3>
                 {workDir.sessions.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-faint">
-                    Chưa có phiên đầu việc nào. Khi bắt đầu xử lý hồ sơ, {edition.productName} sẽ tạo thư mục theo ngày tại đây.
-                  </div>
+                  <p className="px-2 text-[13px] text-muted">
+                    Chưa có hồ sơ nào. Khi bắt đầu xử lý việc, {edition.productName} tạo thư mục theo ngày tại đây.
+                  </p>
                 ) : (
-                  <div className="space-y-1.5">
-                    {workDir.sessions.map((sess) => {
-                      const isExpanded = expandedSessions[sess.fullPath] ?? true
-                      return (
-                        <div
-                          key={sess.fullPath}
-                          className={`rounded-xl border ${
-                            isLight ? 'border-line bg-surface' : 'border-line bg-surface'
-                          }`}
+                  workDir.sessions.map((sess) => {
+                    const isExpanded = expandedSessions[sess.fullPath] ?? true
+                    return (
+                      <div key={sess.fullPath}>
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          onClick={() => setExpandedSessions((prev) => ({ ...prev, [sess.fullPath]: !isExpanded }))}
+                          className="press flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-ink hover:bg-sunken"
                         >
-                          <button
-                            onClick={() =>
-                              setExpandedSessions((prev) => ({
-                                ...prev,
-                                [sess.fullPath]: !isExpanded
-                              }))
-                            }
-                            className="press flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium"
-                          >
-                            <span className="flex min-w-0 items-center gap-1.5">
-                              {isExpanded ? (
-                                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-faint" />
-                              ) : (
-                                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-faint" />
-                              )}
-                              <span className="truncate">{sess.name}</span>
-                            </span>
-                            <span className="shrink-0 text-[10px] text-faint">
-                              {sess.files.length} tệp
-                            </span>
-                          </button>
-
-                          {isExpanded && sess.files.length > 0 && (
-                            <div className="space-y-0.5 border-t border-line px-2 py-1.5">
-                              {sess.files.map((f) => (
-                                <button
-                                  key={f.fullPath}
-                                  onClick={() => void openFileInStudio(f.fullPath)}
-                                  className={`press flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${
-                                    isLight ? 'hover:bg-blue-50' : 'hover:bg-sunken'
-                                  }`}
-                                >
-                                  {getFileIcon(f.name)}
-                                  <span className="truncate">{f.relativePath}</span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
+                          <ChevronRight
+                            className={`h-4 w-4 shrink-0 text-muted transition-transform duration-150 ${isExpanded ? 'rotate-90' : ''}`}
+                          />
+                          <span className="min-w-0 flex-1 truncate">{sess.name}</span>
+                          <span className="tabular shrink-0 text-[12px] text-muted">{sess.files.length} tệp</span>
+                        </button>
+                        {isExpanded && sess.files.length > 0 && (
+                          <div className="ml-4 border-l border-line pl-2">
+                            {sess.files.map((f) => (
+                              <FileRow key={f.fullPath} name={f.relativePath} onOpen={() => openFile(f.fullPath)} />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })
                 )}
-              </div>
-            </>
-          )}
-        </div>
-      )}
+              </section>
+              <FileGroup title="Quy tắc" files={workDir.rulesFiles} onOpen={openFile} />
+              <FileGroup title="Kiến thức" files={workDir.knowledgeFiles} onOpen={openFile} />
+            </div>
+          </div>
+        ))}
 
-      {/* SubTab 2: Project Files with Docs/Excel filters */}
       {subTab === 'files' && (
-        <div className="flex min-h-0 flex-1 flex-col p-3">
-          <div className="relative mb-2">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 gap-2 px-3 py-3">
             <input
-              type="text"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm tên tệp trong dự án..."
-              className={`w-full rounded-lg border py-1.5 pl-8 pr-2.5 text-xs outline-none ${
-                isLight
-                  ? 'border-line bg-surface text-ink'
-                  : 'border-line bg-surface text-ink'
-              }`}
+              placeholder="Tìm tên tệp"
+              aria-label="Tìm tên tệp trong dự án"
+              className="pane-input min-w-0 flex-1"
+            />
+            <Select
+              aria-label="Loại tệp"
+              value={typeFilter}
+              onChange={setTypeFilter}
+              options={[
+                { value: 'all', label: 'Mọi loại tệp' },
+                { value: 'docx', label: 'Word' },
+                { value: 'excel', label: 'Bảng tính' },
+                { value: 'text', label: 'Văn bản thuần' }
+              ]}
+              className="w-36 shrink-0"
             />
           </div>
-
-          <div className="mb-2 flex flex-wrap gap-1 text-[11px]">
-            {(
-              [
-                ['all', 'Tất cả'],
-                ['docx', 'Word (.docx)'],
-                ['excel', 'Excel (.xlsx)'],
-                ['text', 'Văn bản / MD']
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setTypeFilter(key)}
-                className={`press rounded-md px-2.5 py-0.5 font-medium transition ${
-                  typeFilter === key
-                    ? 'bg-blue-600 text-white'
-                    : isLight
-                      ? 'bg-sunken text-muted hover:bg-sunken'
-                      : 'bg-sunken text-faint hover:text-ink'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
             {filteredFiles.length === 0 ? (
-              <div className="py-8 text-center text-xs text-faint">
-                Không tìm thấy tệp phù hợp.
-              </div>
+              <p className="px-2 text-[13px] text-muted">Không có tệp nào khớp.</p>
             ) : (
               filteredFiles.map((entry) => (
-                <button
+                <FileRow
                   key={entry.fullPath}
-                  onClick={() => void openFileInStudio(entry.fullPath)}
-                  className={`press flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
-                    isLight ? 'hover:bg-blue-50' : 'hover:bg-sunken'
-                  }`}
-                >
-                  {getFileIcon(entry.name)}
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{entry.name}</div>
-                    <div className="truncate text-[10px] text-faint">{entry.relativePath}</div>
-                  </div>
-                </button>
+                  name={entry.name}
+                  detail={entry.relativePath !== entry.name ? entry.relativePath : undefined}
+                  onOpen={() => openFile(entry.fullPath)}
+                />
               ))
             )}
           </div>
         </div>
       )}
 
-      {/* SubTab 3: Git Changed Files & Colored Diff */}
-      {subTab === 'diff' && (
-        <div className="flex min-h-0 flex-1 flex-col">
-          {gitChanges.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-faint">
-              Không có tệp nào thay đổi trong kho Git của dự án này.
+      {subTab === 'diff' &&
+        (gitChanges.length === 0 ? (
+          <PaneEmpty title="Chưa có tệp nào thay đổi">
+            Khi AI sửa hoặc tạo tệp trong kho Git của dự án, danh sách thay đổi hiện ở đây.
+          </PaneEmpty>
+        ) : (
+          <>
+            <div className="max-h-48 shrink-0 overflow-y-auto border-b border-line px-2 py-2">
+              {gitChanges.map((change) => {
+                const active = selectedDiffPath === change.path
+                const removed = change.status.includes('D')
+                const added = change.status.includes('?') || change.status.includes('A')
+                return (
+                  <button
+                    key={change.path}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => void handleSelectDiff(change)}
+                    className={`press flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] text-ink ${
+                      active ? 'bg-sunken' : 'hover:bg-sunken'
+                    }`}
+                  >
+                    <FileIcon name={change.path} />
+                    <span className="min-w-0 flex-1 truncate">{change.path}</span>
+                    <span className={`shrink-0 text-[12px] ${added ? 'text-ok' : removed ? 'text-danger' : 'text-muted'}`}>
+                      {change.label}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
-          ) : (
-            <>
-              <div className="max-h-48 shrink-0 space-y-1 overflow-y-auto border-b border-line p-2.5">
-                {gitChanges.map((change) => {
-                  const active = selectedDiffPath === change.path
-                  return (
+            {!selectedDiffPath ? (
+              <p className="p-4 text-[13px] text-muted">Chọn một tệp ở trên để xem phần đã thay đổi.</p>
+            ) : (
+              <>
+                <div className="flex shrink-0 items-center gap-2 px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate text-[12px] text-muted">{selectedDiffPath}</span>
+                  <OutlineButton
+                    onClick={() => {
+                      const hit = gitChanges.find((c) => c.path === selectedDiffPath)
+                      if (hit) openFile(hit.fullPath)
+                    }}
+                  >
+                    Mở tệp
+                  </OutlineButton>
+                </div>
+                <div className="min-h-0 flex-1 overflow-auto border-t border-line bg-surface py-2 font-mono text-[12px] leading-relaxed">
+                  {diffText
+                    .split(/\r?\n/)
+                    .filter((line) => !/^(diff --git|index |--- |\+\+\+ |@@)/.test(line))
+                    .map((line, i) => (
                     <div
-                      key={change.path}
-                      onClick={() => void handleSelectDiff(change)}
-                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs transition ${
-                        active
-                          ? isLight
-                            ? 'bg-blue-100 text-blue-900 font-medium'
-                            : 'bg-blue-500/15 text-blue-200 font-medium'
-                          : isLight
-                            ? 'hover:bg-sunken'
-                            : 'hover:bg-sunken'
+                      key={i}
+                      className={`whitespace-pre-wrap break-all px-3 ${
+                        line.startsWith('+')
+                          ? 'bg-ok-soft text-ok'
+                          : line.startsWith('-')
+                            ? 'bg-danger-soft text-danger'
+                            : 'text-muted'
                       }`}
                     >
-                      <div className="flex min-w-0 items-center gap-2">
-                        {getFileIcon(change.path)}
-                        <span className="truncate">{change.path}</span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                            change.status.includes('?') || change.status.includes('A')
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : change.status.includes('D')
-                                ? 'bg-red-500/15 text-red-400'
-                                : 'bg-amber-500/15 text-amber-400'
-                          }`}
-                        >
-                          {change.label}
-                        </span>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            void openFileInStudio(change.fullPath)
-                          }}
-                          title="Mở tệp trong trình soạn thảo"
-                          className="press rounded px-1.5 py-0.5 text-[10px] text-blue-400 hover:bg-blue-500/15"
-                        >
-                          Mở
-                        </button>
-                      </div>
+                      {line || ' '}
                     </div>
-                  )
-                })}
-              </div>
-
-              <div className="min-h-0 flex-1 overflow-auto p-3 font-mono text-[11px] leading-relaxed">
-                {!selectedDiffPath ? (
-                  <div className="py-8 text-center font-sans text-xs text-faint">
-                    Chọn một tệp ở danh sách trên để xem chi tiết thay đổi (Diff).
-                  </div>
-                ) : (
-                  diffText.split(/\r?\n/).map((line, i) => {
-                    const cls = line.startsWith('+')
-                      ? 'bg-emerald-500/15 text-emerald-400'
-                      : line.startsWith('-')
-                        ? 'bg-red-500/15 text-red-400'
-                        : line.startsWith('@@')
-                          ? 'bg-blue-500/15 text-blue-300'
-                          : 'opacity-80'
-                    return (
-                      <div key={i} className={`whitespace-pre-wrap break-all px-1.5 ${cls}`}>
-                        {line || ' '}
-                      </div>
-                    )
-                  })
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      )}
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        ))}
     </div>
   )
 }

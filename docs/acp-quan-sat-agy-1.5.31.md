@@ -33,6 +33,7 @@ Kết quả `session/prompt`: `{stopReason: "end_turn" | "cancelled", usage {inp
 ## Cấp quyền
 `session/request_permission` là yêu cầu từ lõi (`id` kiểu chuỗi, ví dụ `"1"`): `params.toolCall` (như `tool_call`, `status: "pending"`) và `options [{optionId: "allow", kind: "allow_once"}, {optionId: "deny", kind: "reject_once"}]`. Trả `{outcome: {outcome: "selected", optionId}}` hoặc `{outcome: {outcome: "cancelled"}}`.
 Quan sát: ở chế độ `default`, `read_file` và `write_file` trong thư mục dự án KHÔNG hỏi quyền; `run_command` (kind `execute`) có hỏi.
+Thử lại với agy 1.6.4 (27/12/2026): vẫn vậy, và `agy --settings {permissions: ask/deny} acp` bị bỏ qua. Vì thế `AgentRouter` chỉ dùng ACP khi người dùng chọn "Tự sửa tệp"; Trò chuyện và Lập kế hoạch đi stream-json, nơi luật `deny` có tác dụng.
 
 ## Chưa thấy / chưa dùng
 Sự kiện `plan` (danh sách bước) và dạng thẻ subagent chưa gặp trong các lượt thử ngắn; chưa làm phần hiển thị checklist/subagent. Lỗi quá tải (503) của máy chủ chưa gặp khi chạy ACP, nên chuyển mô hình dự phòng tự động mới có ở đường stream-json.

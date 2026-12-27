@@ -1,22 +1,9 @@
 import edition from '@ehub/edition'
 import { useEffect, useRef, useState } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  RotateCw,
-  X,
-  ExternalLink,
-  Globe,
-  Loader2,
-  Search,
-  Hand,
-  Bot,
-  Sparkles,
-  ChevronRight,
-  Trash2
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronRight, Loader2, RotateCw, X } from 'lucide-react'
 import { useAppStore } from '../../stores/useAppStore'
 import { useBrowserStore } from '../../stores/useBrowserStore'
+import { ActionMenu, BarButton, IconButton, OutlineButton } from '../ui/controls'
 
 interface WebBrowserTabProps {
   isLight: boolean
@@ -182,116 +169,69 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
           isLight ? 'bg-surface' : 'bg-surface/60'
         }`}
       >
-        <button
-          type="button"
-          disabled={!canBack}
-          onClick={() => webviewRef.current?.goBack()}
-          title="Quay lại"
-          className="press flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink disabled:opacity-35"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          disabled={!canForward}
-          onClick={() => webviewRef.current?.goForward()}
-          title="Tiến tới"
-          className="press flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink disabled:opacity-35"
-        >
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
+        <IconButton label="Quay lại" disabled={!canBack} onClick={() => webviewRef.current?.goBack()}>
+          <ArrowLeft className="h-4 w-4" />
+        </IconButton>
+        <IconButton label="Tiến tới" disabled={!canForward} onClick={() => webviewRef.current?.goForward()}>
+          <ArrowRight className="h-4 w-4" />
+        </IconButton>
+        <IconButton
+          label={loading ? 'Dừng tải' : 'Tải lại'}
           onClick={() => (loading ? webviewRef.current?.stop() : webviewRef.current?.reload())}
-          title={loading ? 'Dừng tải' : 'Tải lại'}
-          className="press flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink"
         >
-          {loading ? <X className="h-3.5 w-3.5" /> : <RotateCw className="h-3.5 w-3.5" />}
-        </button>
+          {loading ? <X className="h-4 w-4" /> : <RotateCw className="h-4 w-4" />}
+        </IconButton>
 
-        <form onSubmit={handleSubmit} className="relative flex min-w-0 flex-1 items-center">
-          <span className="pointer-events-none absolute left-2.5 text-faint">
-            {loading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" />
-            ) : (
-              <Search className="h-3.5 w-3.5" />
-            )}
-          </span>
+        <form onSubmit={handleSubmit} className="min-w-0 flex-1">
           <input
             type="text"
             value={addressInput}
             onChange={(e) => setAddressInput(e.target.value)}
-            placeholder="Nhập địa chỉ web hoặc từ khóa tìm kiếm..."
+            placeholder="Địa chỉ web hoặc từ khóa"
             aria-label="Địa chỉ trình duyệt tích hợp"
-            className="h-7 w-full rounded-md border border-line bg-canvas pl-8 pr-2.5 text-[12px] text-ink outline-none focus:border-brand/50"
+            className="pane-input"
           />
         </form>
 
-        <button
-          type="button"
-          onClick={() => requestControl(control === 'ai' ? 'user' : 'ai')}
-          title={
-            control === 'ai'
-              ? 'AI tạm dừng thao tác để bạn tự làm trên trang này'
-              : 'Cho AI tiếp tục điều khiển trình duyệt'
-          }
-          className={`press flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-[11.5px] font-medium ${
-            control === 'ai'
-              ? 'border-line text-muted hover:bg-sunken hover:text-ink'
-              : 'border-brand/40 bg-brand-soft text-brand'
-          }`}
-        >
-          {control === 'ai' ? <Hand className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
-          <span>{control === 'ai' ? 'Tôi tự thao tác' : 'Trả quyền cho AI'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setEffects(!effects)}
-          aria-pressed={effects}
-          title={
-            effects
-              ? 'Đang hiện con trỏ AI, khung tô sáng và gõ từng ký tự — bấm để tắt cho chạy nhanh'
-              : 'Hiệu ứng AI đang tắt — bấm để bật con trỏ, khung tô sáng và gõ từng ký tự'
-          }
-          className={`press flex h-7 w-7 items-center justify-center rounded-md hover:bg-sunken ${
-            effects ? 'text-brand' : 'text-faint'
-          }`}
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          disabled={!currentUrl}
-          onClick={() => currentUrl && void window.googleAI.openExternalUrl(currentUrl)}
-          title="Mở trang này bằng trình duyệt ngoài"
-          className="press flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink disabled:opacity-35"
-        >
-          <ExternalLink className="h-3.5 w-3.5" />
-        </button>
+        {control === 'ai' && (
+          <BarButton onClick={() => requestControl('user')} title="AI tạm dừng thao tác để bạn tự làm trên trang này">
+            Tự thao tác
+          </BarButton>
+        )}
+        <ActionMenu
+          label="Tùy chọn trình duyệt"
+          items={[
+            {
+              label: 'Mở bằng trình duyệt ngoài',
+              disabled: !currentUrl,
+              onSelect: () => currentUrl && void window.googleAI.openExternalUrl(currentUrl)
+            },
+            {
+              label: effects ? 'Tắt con trỏ AI cho chạy nhanh' : 'Hiện con trỏ AI khi thao tác',
+              hint: 'Con trỏ AI, khung tô sáng và gõ từng ký tự',
+              onSelect: () => setEffects(!effects)
+            }
+          ]}
+        />
       </div>
 
       {browserActivity && (
-        <div className="flex shrink-0 items-center gap-2 border-b border-brand/20 bg-brand-soft px-3 py-1.5 text-[12px] text-brand">
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
-          <span className="min-w-0 flex-1 truncate font-medium">AI {browserActivity.label.charAt(0).toLowerCase() + browserActivity.label.slice(1)}</span>
+        <div role="status" className="flex h-9 shrink-0 items-center gap-2 border-b border-line bg-sunken px-3 text-[13px] text-ink">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand" />
+          <span className="min-w-0 flex-1 truncate">
+            AI {browserActivity.label.charAt(0).toLowerCase() + browserActivity.label.slice(1)}
+          </span>
         </div>
       )}
 
       {control === 'user' && (
-        <div className="flex shrink-0 items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[12px] text-amber-600">
-          <Hand className="h-3.5 w-3.5 shrink-0" />
-          <span className="min-w-0 flex-1 truncate font-medium">
+        <div role="status" className="flex shrink-0 items-center gap-2 border-b border-line bg-sunken py-1.5 pl-3 pr-2 text-[13px] text-ink">
+          <span className="min-w-0 flex-1">
             {controlReason === 'user-input'
-              ? 'Bạn vừa thao tác trên trang — AI đã tạm dừng.'
-              : 'AI đang tạm dừng — bạn tự thao tác.'}
+              ? 'Bạn vừa thao tác trên trang nên AI đã tạm dừng.'
+              : 'AI đang tạm dừng để bạn tự thao tác.'}
           </span>
-          <button
-            type="button"
-            onClick={() => requestControl('ai')}
-            className="press shrink-0 rounded-md bg-brand px-2 py-0.5 text-[11.5px] font-semibold text-white hover:opacity-90"
-          >
-            Trả quyền cho AI
-          </button>
+          <OutlineButton onClick={() => requestControl('ai')}>Để AI làm tiếp</OutlineButton>
         </div>
       )}
 
@@ -309,8 +249,8 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
                   type="button"
                   onClick={() => navigateTo(step.url)}
                   title={`Quay lại trang này: ${step.url}`}
-                  className={`press rounded px-1.5 py-0.5 text-[11.5px] hover:bg-sunken hover:text-brand ${
-                    i === steps.length - 1 ? 'font-semibold text-ink' : 'text-muted'
+                  className={`press rounded-[4px] px-1.5 py-1 text-[12px] hover:bg-sunken hover:text-ink ${
+                    i === steps.length - 1 ? 'text-ink' : 'text-muted'
                   }`}
                 >
                   {step.label}
@@ -322,9 +262,9 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
             type="button"
             onClick={clearSteps}
             title="Xóa dòng thời gian"
-            className="press flex h-5 w-5 shrink-0 items-center justify-center rounded text-faint hover:bg-sunken hover:text-ink"
+            className="press flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-muted hover:bg-sunken hover:text-ink"
           >
-            <Trash2 className="h-3 w-3" />
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -332,30 +272,26 @@ export function WebBrowserTab({ isLight, visible }: WebBrowserTabProps): React.J
       {/* Main WebView Surface */}
       <div className="relative min-h-0 flex-1 bg-canvas">
         {showLanding && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-              <Globe className="h-6 w-6" />
-            </div>
-            <div className="max-w-sm space-y-1">
-              <h3 className="text-[14px] font-semibold text-ink">
-                Trình duyệt tích hợp ngay trong {edition.productName}
-              </h3>
-              <p className="text-[12.5px] leading-relaxed text-muted">
-                Trợ lý AI có thể mở, đọc và tra cứu trang web trực tiếp tại đây mà không cần mở trình duyệt ngoài. Bạn cũng có thể tự duyệt hoặc đăng nhập ngay trên khung này.
+          <div className="absolute inset-0 z-10 overflow-y-auto bg-canvas px-6 pt-[14vh]">
+            <div className="mx-auto max-w-sm">
+              <h3 className="text-[15px] font-semibold text-ink">Mở một trang để tra cứu</h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
+                {edition.productName} đọc và tra cứu trang web ngay tại đây. Trang nào cần đăng nhập, bạn tự đăng nhập
+                trong khung này.
               </p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {QUICK_BOOKMARKS.map((bm) => (
-                <button
-                  key={bm.url}
-                  type="button"
-                  onClick={() => navigateTo(bm.url)}
-                  className="press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink hover:border-brand/40 hover:text-brand"
-                >
-                  <Globe className="h-3.5 w-3.5 text-brand" />
-                  <span>{bm.label}</span>
-                </button>
-              ))}
+              <div className="-mx-2 mt-4">
+                {QUICK_BOOKMARKS.map((bm) => (
+                  <button
+                    key={bm.url}
+                    type="button"
+                    onClick={() => navigateTo(bm.url)}
+                    className="press flex w-full items-baseline justify-between gap-3 rounded-md px-2 py-2 text-left text-[13px] text-ink hover:bg-sunken"
+                  >
+                    <span>{bm.label}</span>
+                    <span className="truncate text-[12px] text-muted">{bm.url.replace(/^https?:\/\/(www\.)?|\/.*$/g, '')}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

@@ -104,13 +104,13 @@ export function ChipSelect<V extends string>({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={`press flex h-7 max-w-[180px] items-center gap-1.5 rounded-md border pl-2.5 pr-2 text-[12.5px] ${chipClassName ?? ''} ${
+        className={`press flex h-8 max-w-[180px] items-center gap-1.5 rounded-md px-2 text-[13px] ${chipClassName ?? ''} ${
           open
-            ? 'border-line-strong bg-sunken text-ink'
-            : 'border-line text-muted hover:bg-sunken hover:text-ink'
+            ? 'bg-sunken text-ink'
+            : 'text-muted hover:bg-sunken hover:text-ink'
         }`}
       >
-        <Icon className="h-[13px] w-[13px] shrink-0" />
+        <Icon className="h-4 w-4 shrink-0" />
         <span className="truncate">
           {current ? (current.short ?? current.label.replace(/\s*\([^)]*\)$/, '')) : (placeholder ?? label)}
         </span>
@@ -124,7 +124,7 @@ export function ChipSelect<V extends string>({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="egov-pop absolute bottom-full left-0 z-30 mb-2 max-h-[min(320px,60vh)] w-max min-w-[220px] max-w-[320px] overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 text-ink"
+          className="egov-pop absolute bottom-full left-0 z-30 mb-2 max-h-[min(320px,60vh)] w-max min-w-[220px] max-w-[320px] overflow-y-auto rounded-lg border border-line-strong bg-surface p-1.5 text-ink"
         >
           <div className="px-2.5 pb-1 pt-1 text-[12px] font-medium text-faint">{label}</div>
           {options.map((opt, i) => {

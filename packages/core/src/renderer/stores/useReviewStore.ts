@@ -1,4 +1,4 @@
-/** Trạng thái đợt thẩm định đang hiện trên tab Tài liệu (mỗi lúc một đợt). */
+/** Trạng thái đợt thẩm định đang hiện trên tab Thẩm định (mỗi lúc một đợt). */
 import { create } from 'zustand'
 import { applyDocEdits, findEditRanges } from '@ehub/shared/docEdits'
 import {
@@ -17,6 +17,12 @@ import {
   type SavedReview
 } from '@ehub/shared/review'
 import { useAppStore } from './useAppStore'
+
+/** Lúc giao diện nhận sự kiện bắt đầu và kết thúc của một tác nhân. */
+export interface AgentTiming {
+  startedAt?: number
+  endedAt?: number
+}
 
 export interface ReviewRun {
   reviewId: string
@@ -50,6 +56,15 @@ export interface ReviewRun {
   restored?: boolean
   /** Số góp ý không lưu được (quá dài hoặc quá nhiều). */
   omitted?: number
+  /** Lúc bấm thẩm định. Các mốc giờ dưới đây không được lưu nên kết quả mở lại không có. */
+  startedAt?: number
+  /** Lúc nhận sự kiện tác nhân đầu tiên: đã đọc tệp và quét dấu độ mật xong. */
+  preparedAt?: number
+  /** Lúc đợt kết thúc: xong, bị chặn hoặc lỗi. */
+  finishedAt?: number
+  times?: Partial<Record<AgentId, AgentTiming>>
+  /** Tên các tệp đính kèm gửi đi đối chiếu. */
+  attachmentNames?: string[]
   /** Kết quả lần áp dụng gần nhất. */
   notice?: string
   /** Văn bản trước và sau lần áp dụng gần nhất, để hoàn tác. */
@@ -144,7 +159,9 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
       .flatMap((m) => m.attachments ?? [])
       .filter((a) => a.type !== 'folder')
       .map((a) => a.path)
-    const reviewId = `review-${Date.now()}`
+    const paths = [...new Set(attachments)]
+    const startedAt = Date.now()
+    const reviewId = `review-${startedAt}`
     const projectPath = app.projects.find((p) => p.id === app.activeProjectId)?.path ?? ''
     set({
       run: {
@@ -156,7 +173,9 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         title: draft.title,
         projectPath,
         incidents,
-        createdAt: Date.now(),
+        createdAt: startedAt,
+        startedAt,
+        attachmentNames: paths.map((p) => p.split(/[\\/]/).pop() ?? p),
         status: 'running',
         reviewers: agentsForDepth(depth).map((id) => ({ id, state: 'queued' })),
         findings: [],
@@ -174,7 +193,7 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         projectPath,
         title: draft.title,
         content: draft.content,
-        attachments: [...new Set(attachments)],
+        attachments: paths,
         depth,
         ...(depth === 'incident' ? { incidents } : {})
       })
@@ -190,10 +209,22 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
   handleEvent: (event) => {
     const run = get().run
     if (!run || event.reviewId !== run.reviewId) return
+    const now = Date.now()
     if (event.type === 'reviewer') {
+      const time = run.times?.[event.reviewer]
       set({
         run: {
           ...run,
+          preparedAt: run.preparedAt ?? now,
+          times: {
+            ...run.times,
+            [event.reviewer]:
+              event.state === 'running'
+                ? { startedAt: now }
+                : event.state === 'queued'
+                  ? {}
+                  : { ...time, endedAt: now }
+          },
           reviewers: run.reviewers.map((r) =>
             r.id === event.reviewer ? { id: r.id, state: event.state, error: event.error } : r
           )
@@ -230,12 +261,13 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         skippedAttachments,
         minutes,
         chairError,
-        createdAt: Date.now()
+        createdAt: now,
+        finishedAt: now
       }
       set({ run: next })
       persist(next)
     } else if (event.type === 'blocked' || event.type === 'error') {
-      set({ run: { ...run, status: event.type, message: event.message } })
+      set({ run: { ...run, status: event.type, message: event.message, finishedAt: now } })
     } else {
       set({ run: null })
     }

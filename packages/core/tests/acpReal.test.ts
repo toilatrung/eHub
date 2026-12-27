@@ -3,12 +3,16 @@
  *   set EGOVAI_ACP_REAL=1 && pnpm vitest run packages/core/tests/acpReal.test.ts
  * Tốn một vài lượt rất ngắn của hạn mức; kết quả (các sự kiện thật gặp) in ra màn hình.
  */
-import { mkdtempSync, rmSync } from 'fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { AcpAgyAdapter } from '../src/main/services/agent/acpAdapter'
-import type { AgyStreamEvent, SendPromptPayload } from '@ehub/shared/types'
+import { AgentRouter } from '../src/main/services/agent/agentRouter'
+import { AgyCliAdapter } from '../src/main/services/agent/agyAdapter'
+import { deniedActionsNote } from '../src/renderer/utils/conversationTools'
+import { editApprovedPrompt, editPermissionNeeded } from '../src/renderer/utils/editPermission'
+import type { AgyStreamEvent, SendPromptPayload, ToolCallBlock } from '@ehub/shared/types'
 
 const real = process.env.EGOVAI_ACP_REAL === '1'
 const dir = real ? mkdtempSync(join(tmpdir(), 'egovai-acp-real-')) : ''
@@ -110,4 +114,44 @@ describe.runIf(real)('ACP với agy thật', () => {
     expect(ev3.some((e) => e.type === 'result')).toBe(true)
     a.abortAll()
   }, 300000)
+
+  it('Trò chuyện không ghi được tệp và xin phép; đồng ý thì sửa tiếp trong cùng hội thoại', async () => {
+    const file = join(dir, 'ghi-chu.md')
+    writeFileSync(file, 'Mau: do\n')
+    const router = new AgentRouter(new AgyCliAdapter(), new AcpAgyAdapter(), () => 'acp')
+    const run = async (over: Partial<SendPromptPayload>): Promise<AgyStreamEvent[]> => {
+      const ev: AgyStreamEvent[] = []
+      await router.sendPrompt(
+        { conversationId: 'real-3', messageId: 'q', projectPath: dir, prompt: '', effort: 'low', computerUseEnabled: false, ...over },
+        undefined,
+        (e) => ev.push(e)
+      )
+      await waitFor(() => done(ev), 100000)
+      return ev
+    }
+    const textOf = (ev: AgyStreamEvent[]): string =>
+      ev.filter((e) => e.type === 'text_delta').map((e) => (e as { delta: string }).delta).join('')
+
+    const ev1 = await run({ messageId: 'q1', mode: 'default', prompt: 'Sửa tệp ghi-chu.md: đổi chữ "do" thành "xanh".' })
+    const tools = new Map<number, ToolCallBlock>()
+    for (const e of ev1) if (e.type === 'tool_update') tools.set(e.toolCall.stepIndex, { ...tools.get(e.toolCall.stepIndex), ...e.toolCall })
+    const result = ev1.find((e) => e.type === 'result') as Extract<AgyStreamEvent, { type: 'result' }>
+    console.log('LẦN 1', JSON.stringify([...tools.values()]), JSON.stringify(result.deniedActions), textOf(ev1))
+    expect(readFileSync(file, 'utf8')).toBe('Mau: do\n')
+    const need = editPermissionNeeded({
+      id: 'q1', role: 'assistant', createdAt: 1, status: 'done', content: textOf(ev1) || (result.response ?? ''),
+      toolCalls: [...tools.values()],
+      statusNote: result.deniedActions?.length ? deniedActionsNote(result.deniedActions) : undefined
+    })
+    console.log('XIN PHÉP', JSON.stringify(need))
+    expect(need).not.toBeNull()
+
+    const ev2 = await run({
+      messageId: 'q2', mode: 'accept-edits', agyConversationId: result.agyConversationId, prompt: editApprovedPrompt(need!.files)
+    })
+    console.log('LẦN 2', JSON.stringify(ev2.map((e) => e.type)), textOf(ev2))
+    expect(ev2.some((e) => e.type === 'error')).toBe(false)
+    expect(readFileSync(file, 'utf8')).toBe('Mau: xanh\n')
+    router.abortAll()
+  }, 220000)
 })

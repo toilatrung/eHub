@@ -732,6 +732,14 @@ export class AcpAgyAdapter {
     return true
   }
 
+  /** Đóng hẳn phiên, kể cả khi đang rảnh; lần sau mở lại bằng session/load. */
+  release(conversationId: string): void {
+    this.abort(conversationId)
+    const session = this.sessions.get(conversationId)
+    if (session) this.closeSession(session, true)
+    this.drain()
+  }
+
   abortAll(): void {
     this.waiting = []
     for (const id of [...this.sessions.keys()]) {
